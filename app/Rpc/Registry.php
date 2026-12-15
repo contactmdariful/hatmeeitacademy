@@ -4,6 +4,7 @@ namespace App\Rpc;
 
 use App\Rpc\Handlers\AccessHandlers;
 use App\Rpc\Handlers\AuthHandlers;
+use App\Rpc\Handlers\CmsHandlers;
 use App\Rpc\Handlers\LearningHandlers;
 use App\Rpc\Handlers\LmsHandlers;
 use App\Rpc\Handlers\MembershipHandlers;
@@ -30,6 +31,7 @@ class Registry
             StudentHandlers::routes(),
             MembershipHandlers::routes(),
             StudentsHandlers::routes(),
+            CmsHandlers::routes(),
             PaymentsHandlers::routes(),
         );
     }
