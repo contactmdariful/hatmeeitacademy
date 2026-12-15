@@ -1,18 +1,25 @@
 #!/usr/bin/env bash
 set -uo pipefail
-echo "== task start $(date -u +%FT%TZ)"
 PHP=/opt/cpanel/ea-php84/root/usr/bin/php
-ROOT="$HOME/hatmeeitacademy.com"
-[ "$(realpath "$ROOT")" = "/home/zabelyco/hatmeeitacademy.com" ] || { echo "ABORT: unexpected docroot"; exit 1; }
-WPDB="$(grep -oE "DB_NAME'[^']*'[^']*'" "$ROOT/wp-config.php" | head -1 | sed -E "s/.*, '([^']*)'/\1/")"
-NEWDB="$(grep -E '^DB_DATABASE=' "$HOME/hatmee_app/.env" | cut -d= -f2- | tr -d '"')"
-echo "wp db: $WPDB | app db: $NEWDB"
-if [ "$WPDB" = "zabelyco_hatmee" ] && [ "$WPDB" != "$NEWDB" ]; then
-  uapi --output=json Mysql delete_database name="$WPDB" 2>&1 | $PHP -r '$j=json_decode(stream_get_contents(STDIN),true);echo "  delete_database status=",$j["result"]["status"]??"?"," ",json_encode($j["result"]["errors"]??null),"\n";'
-else echo "ABORT: db names unexpected"; exit 1; fi
-echo "remaining DBs with wpbg_ tables check:"
-uapi --output=json Mysql list_databases 2>/dev/null | $PHP -r '$j=json_decode(stream_get_contents(STDIN),true);foreach(($j["result"]["data"]??[]) as $d) echo "  ",$d["database"],"\n";' | grep -i hatmee
-echo "clearing WordPress files from $ROOT (keeping cgi-bin, .well-known, php.ini, .user.ini)"
-find "$ROOT" -mindepth 1 -maxdepth 1 ! -name cgi-bin ! -name .well-known ! -name php.ini ! -name .user.ini -exec rm -rf {} +
-echo "left:"; ls -A "$ROOT"
+APP="$HOME/hatmee_app"
+echo "== task start $(date -u +%FT%TZ)"
+cd "$APP" || { echo "app folder missing"; exit 1; }
+# 1) Encryption key: generated on the server, stored only in ~/hatmee_app/.env, never printed.
+if grep -q '^CREDENTIALS_ENCRYPTION_KEY=.\+' .env; then echo "encryption key already present"; else
+  printf '\nCREDENTIALS_ENCRYPTION_KEY="%s"\n' "$(openssl rand -hex 32)" >> .env && echo "encryption key created"
+fi
+$PHP artisan config:cache 2>&1 | tail -1
+# 2) Scheduler cron line (idempotent; existing lines are kept unchanged).
+LINE="* * * * * cd $APP && $PHP artisan schedule:run >> /dev/null 2>&1 # hatmee-scheduler"
+CUR="$(crontab -l 2>/dev/null || true)"
+echo "crontab lines before: $(printf '%s' "$CUR" | grep -c .)"
+if printf '%s\n' "$CUR" | grep -q "hatmee-scheduler"; then echo "scheduler line already present"; else
+  { [ -n "$CUR" ] && printf '%s\n' "$CUR"; printf '%s\n' "$LINE"; } | crontab - && echo "scheduler line added"
+fi
+echo "crontab lines after: $(crontab -l 2>/dev/null | grep -c .)"
+echo "hatmee lines: $(crontab -l 2>/dev/null | grep -c hatmee-scheduler)"
+$PHP artisan schedule:list 2>&1 | cut -c1-160
+# 3) Check the key works (round trip through the app's own encrypt/decrypt, nothing stored).
+$PHP artisan tinker --execute='$k=hash("sha256",config("hatmee.env.CREDENTIALS_ENCRYPTION_KEY"),true);$e=App\Support\Creds::encrypt($k,"x");echo App\Support\Creds::decrypt($k,$e["ciphertext"],$e["iv"])==="x"?"key roundtrip OK":"key roundtrip FAIL";' 2>&1 | tail -1
+$PHP artisan hatmee:smoke 2>&1 | grep -v "^OK" | cut -c1-200
 echo "== task end"
