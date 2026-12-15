@@ -52,6 +52,7 @@ import { Route as AuthenticatedAdminCouponsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminCurriculumRouteImport } from './routes/_authenticated/admin.curriculum'
 import { Route as AuthenticatedAdminEmailSettingsRouteImport } from './routes/_authenticated/admin.email-settings'
 import { Route as AuthenticatedAdminEnrollmentsRouteImport } from './routes/_authenticated/admin.enrollments'
+import { Route as AuthenticatedAdminExamsRouteImport } from './routes/_authenticated/admin.exams'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin.finance'
 import { Route as AuthenticatedAdminGradingRouteImport } from './routes/_authenticated/admin.grading'
 import { Route as AuthenticatedAdminHomepageRouteImport } from './routes/_authenticated/admin.homepage'
@@ -337,6 +338,11 @@ const AuthenticatedAdminEnrollmentsRoute =
     path: '/enrollments',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminExamsRoute = AuthenticatedAdminExamsRouteImport.update({
+  id: '/exams',
+  path: '/exams',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminFinanceRoute =
   AuthenticatedAdminFinanceRouteImport.update({
     id: '/finance',
@@ -731,6 +737,7 @@ export interface FileRoutesByFullPath {
   '/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
+  '/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/grading': typeof AuthenticatedAdminGradingRoute
   '/admin/homepage': typeof AuthenticatedAdminHomepageRoute
@@ -832,6 +839,7 @@ export interface FileRoutesByTo {
   '/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
+  '/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/grading': typeof AuthenticatedAdminGradingRoute
   '/admin/homepage': typeof AuthenticatedAdminHomepageRoute
@@ -937,6 +945,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/_authenticated/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/_authenticated/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
+  '/_authenticated/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/grading': typeof AuthenticatedAdminGradingRoute
   '/_authenticated/admin/homepage': typeof AuthenticatedAdminHomepageRoute
@@ -1042,6 +1051,7 @@ export interface FileRouteTypes {
     | '/admin/curriculum'
     | '/admin/email-settings'
     | '/admin/enrollments'
+    | '/admin/exams'
     | '/admin/finance'
     | '/admin/grading'
     | '/admin/homepage'
@@ -1143,6 +1153,7 @@ export interface FileRouteTypes {
     | '/admin/curriculum'
     | '/admin/email-settings'
     | '/admin/enrollments'
+    | '/admin/exams'
     | '/admin/finance'
     | '/admin/grading'
     | '/admin/homepage'
@@ -1247,6 +1258,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/curriculum'
     | '/_authenticated/admin/email-settings'
     | '/_authenticated/admin/enrollments'
+    | '/_authenticated/admin/exams'
     | '/_authenticated/admin/finance'
     | '/_authenticated/admin/grading'
     | '/_authenticated/admin/homepage'
@@ -1640,6 +1652,13 @@ declare module '@tanstack/react-router' {
       path: '/enrollments'
       fullPath: '/admin/enrollments'
       preLoaderRoute: typeof AuthenticatedAdminEnrollmentsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/exams': {
+      id: '/_authenticated/admin/exams'
+      path: '/exams'
+      fullPath: '/admin/exams'
+      preLoaderRoute: typeof AuthenticatedAdminExamsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/finance': {
@@ -2071,6 +2090,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminCurriculumRoute: typeof AuthenticatedAdminCurriculumRoute
   AuthenticatedAdminEmailSettingsRoute: typeof AuthenticatedAdminEmailSettingsRoute
   AuthenticatedAdminEnrollmentsRoute: typeof AuthenticatedAdminEnrollmentsRoute
+  AuthenticatedAdminExamsRoute: typeof AuthenticatedAdminExamsRoute
   AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
   AuthenticatedAdminGradingRoute: typeof AuthenticatedAdminGradingRoute
   AuthenticatedAdminHomepageRoute: typeof AuthenticatedAdminHomepageRoute
@@ -2121,6 +2141,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminCurriculumRoute: AuthenticatedAdminCurriculumRoute,
   AuthenticatedAdminEmailSettingsRoute: AuthenticatedAdminEmailSettingsRoute,
   AuthenticatedAdminEnrollmentsRoute: AuthenticatedAdminEnrollmentsRoute,
+  AuthenticatedAdminExamsRoute: AuthenticatedAdminExamsRoute,
   AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
   AuthenticatedAdminGradingRoute: AuthenticatedAdminGradingRoute,
   AuthenticatedAdminHomepageRoute: AuthenticatedAdminHomepageRoute,

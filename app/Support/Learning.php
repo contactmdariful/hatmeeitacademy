@@ -38,9 +38,11 @@ class Learning
         }
     }
 
-    public static function recordProgress(string $userId, string $lessonId, string $courseId, bool $done): array
+    public static function recordProgress(string $userId, string $lessonId, string $courseId, bool $done, bool $recheckOnly = false): array
     {
-        if ($done) {
+        if ($recheckOnly) {
+            // nothing to record: just re-evaluate completion (e.g. after passing a required exam)
+        } elseif ($done) {
             DB::table('lesson_progress')->updateOrInsert(['user_id' => $userId, 'lesson_id' => $lessonId], ['course_id' => $courseId]);
         } else {
             DB::table('lesson_progress')->where('user_id', $userId)->where('lesson_id', $lessonId)->delete();
@@ -61,6 +63,14 @@ class Learning
         }
         foreach ($lessons as $l) {
             if (! isset($done[$l->id]) || ($l->lesson_type === 'assignment' && ! isset($reviewed[$l->id]))) {
+                return false;
+            }
+        }
+        // Exams flagged "required for certificate" must be passed too.
+        $required = DB::table('exams')->where('course_id', $courseId)->where('is_published', 1)->where('required_for_certificate', 1)->pluck('id');
+        if ($required->isNotEmpty()) {
+            $passed = DB::table('exam_attempts')->where('user_id', $userId)->whereIn('exam_id', $required)->where('passed', 1)->distinct()->count('exam_id');
+            if ($passed < $required->count()) {
                 return false;
             }
         }

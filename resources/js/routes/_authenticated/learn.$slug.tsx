@@ -1,3 +1,4 @@
+import { ExamsPanel } from "@/components/learn/ExamsPanel";
 import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useCallback, useRef, useState } from "react";
@@ -134,6 +135,7 @@ function Player() {
           <Progress value={pct} className="mt-2" />
         </div>
         <CourseFeed courseId={data.course.id} />
+        {data.canLearn && <ExamsPanel courseId={data.course.id} />}
         <nav className="pb-6">
           {data.outline.map((s) => (
             <div key={s.id ?? "none"}>
