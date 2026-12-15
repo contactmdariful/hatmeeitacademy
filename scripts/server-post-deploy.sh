@@ -39,7 +39,11 @@ foreach ($all as $x) { if (is_array($x) && ($x["domain"] ?? "") === getenv("SITE
 if [ -z "$DOCROOT" ]; then echo "WARNING: domain $SITE_DOMAIN not found in cPanel; app uploaded but not published."; exit 0; fi
 case "$DOCROOT" in "$HOME/public_html"|"$HOME/public_html/"|"$HOME"|"$HOME/") echo "REFUSING: docroot of $SITE_DOMAIN is the main site's folder."; exit 1;; esac
 mkdir -p "$DOCROOT"
-cp -a "$APP_DIR/public/." "$DOCROOT/"
+# keep cPanel's own .htaccess / php.ini / .user.ini / cgi-bin / .well-known untouched; merge Laravel rules into .htaccess
+for f in "$APP_DIR/public/"* ; do cp -a "$f" "$DOCROOT/"; done
+if ! grep -q "BEGIN HATMEE LARAVEL" "$DOCROOT/.htaccess" 2>/dev/null; then
+  { cat "$DOCROOT/.htaccess" 2>/dev/null; echo; echo "# BEGIN HATMEE LARAVEL"; cat "$APP_DIR/public/.htaccess"; echo "# END HATMEE LARAVEL"; } > "$DOCROOT/.htaccess.new" && mv "$DOCROOT/.htaccess.new" "$DOCROOT/.htaccess"
+fi
 # point the front controller at the app folder outside the web root
 sed -i "s#__DIR__\.'/\.\./#'${APP_DIR}/#g" "$DOCROOT/index.php"
 echo "Published to docroot of $SITE_DOMAIN"
