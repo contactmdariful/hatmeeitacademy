@@ -7,7 +7,6 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "inertiajs/inertia-laravel": "^3.8",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.5",
         "laravel/tinker": "^3.0"

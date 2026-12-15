@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Rpc\Handlers;
+
+use App\Models\User;
+use App\Rpc\Ctx;
+use App\Rpc\RpcException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+class AuthHandlers
+{
+    public const GENERIC_LOGIN = 'Incorrect login details. Please check and try again.';
+    public const GENERIC_SIGNUP = 'Could not create your account. Please sign in or try again.';
+
+    public static function routes(): array
+    {
+        return [
+            'auth:session' => fn (Ctx $c) => ['user' => self::sessionUser(Auth::user())],
+            'auth:signIn' => [self::class, 'signIn'],
+            'auth:signOut' => [self::class, 'signOut'],
+            'auth:updateUser' => [self::class, 'updateUser'],
+            'auth:requestPasswordReset' => [self::class, 'requestPasswordReset'],
+            'auth:resendVerification' => fn () => ['ok' => true],
+            'lib/auth.functions:registerAccount' => [self::class, 'registerAccount'],
+            'lib/auth.functions:signInWithIdentifier' => [self::class, 'signInWithIdentifier'],
+        ];
+    }
+
+    // ---------- validation helpers (ports of src/lib/validation.ts) ----------
+
+    public static function normalizePhone(string $input): ?string
+    {
+        $d = preg_replace('/\D/', '', $input);
+        if (str_starts_with($d, '880')) {
+            $d = substr($d, 2);
+        } elseif (str_starts_with($d, '88')) {
+            $d = substr($d, 2);
+        }
+        return preg_match('/^01[3-9]\d{8}$/', $d) ? $d : null;
+    }
+
+    public static function parseIdentifier(string $raw): ?array
+    {
+        $v = trim($raw);
+        if (str_contains($v, '@')) {
+            $e = strtolower($v);
+            return filter_var($e, FILTER_VALIDATE_EMAIL) ? ['email', $e] : null;
+        }
+        $p = self::normalizePhone($v);
+        return $p ? ['phone', $p] : null;
+    }
+
+    public static function sessionUser(?User $u): ?array
+    {
+        if (! $u) {
+            return null;
+        }
+        $meta = $u->raw_user_meta_data ?? [];
+        return [
+            'id' => $u->id,
+            'email' => $u->email,
+            'phone' => $u->phone,
+            'email_confirmed_at' => $u->email_verified_at?->toIso8601String(),
+            'user_metadata' => (object) $meta,
+            'app_metadata' => (object) ($u->raw_app_meta_data ?? []),
+        ];
+    }
+
+    /** Verifies a bcrypt hash (imported hashes use the $2a$ prefix, which Laravel's Hash::check rejects). */
+    public static function checkPassword(User $u, string $plain): bool
+    {
+        if (! password_verify($plain, $u->password)) {
+            return false;
+        }
+        if (! str_starts_with($u->password, '$2y$')) {
+            $u->forceFill(['password' => Hash::make($plain)])->save();
+        }
+        return true;
+    }
+
+    private static function loginAllowed(?User $u): bool
+    {
+        if (! $u || ($u->banned_until && $u->banned_until->isFuture())) {
+            return false;
+        }
+        return DB::table('profiles')->where('id', $u->id)->where('status', 'active')->exists();
+    }
+
+    private static function startSession(User $u): void
+    {
+        Auth::login($u);
+        request()->session()->regenerate();
+        $u->forceFill(['last_sign_in_at' => now()])->save();
+    }
+
+    private static function accessPayload(Ctx $c): array
+    {
+        $profile = DB::table('profiles')->where('id', $c->userId)->first(['id', 'full_name', 'email', 'phone', 'avatar_url', 'status']);
+        return ['profile' => $profile, 'roles' => $c->roles(), 'permissions' => $c->permissions(), 'accessType' => $c->accessType()];
+    }
+
+    // ---------- handlers ----------
+
+    public static function signIn(Ctx $c, $d): array
+    {
+        $email = strtolower(trim((string) ($d['email'] ?? '')));
+        $u = User::where('email', $email)->first();
+        if (! $u || ! self::checkPassword($u, (string) ($d['password'] ?? '')) || ! self::loginAllowed($u)) {
+            throw new RpcException('Invalid login credentials', 400);
+        }
+        self::startSession($u);
+        return ['ok' => true];
+    }
+
+    public static function signOut(): array
+    {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+        return ['ok' => true];
+    }
+
+    public static function updateUser(Ctx $c, $d): array
+    {
+        $u = Auth::user();
+        if (! $u) {
+            throw new RpcException('Unauthorized', 401);
+        }
+        $pw = (string) ($d['password'] ?? '');
+        if (mb_strlen($pw) < 8 || mb_strlen($pw) > 72) {
+            throw new RpcException('Password must be at least 8 characters');
+        }
+        $u->forceFill(['password' => Hash::make($pw)])->save();
+        return ['ok' => true];
+    }
+
+    public static function requestPasswordReset(Ctx $c, $d): array
+    {
+        // Always succeeds so account existence is never revealed. Delivery goes through the comms outbox.
+        $email = strtolower(trim((string) ($d['email'] ?? '')));
+        $u = $email ? User::where('email', $email)->first() : null;
+        if ($u && self::loginAllowed($u)) {
+            $token = Str::random(64);
+            DB::table('password_reset_tokens')->updateOrInsert(['email' => $email], ['token' => Hash::make($token), 'created_at' => now()]);
+            \App\Rpc\Comms::passwordReset($u, $token);
+        }
+        return ['ok' => true];
+    }
+
+    public static function registerAccount(Ctx $c, $d): array
+    {
+        $name = trim((string) ($d['fullName'] ?? ''));
+        $email = strtolower(trim((string) ($d['email'] ?? '')));
+        $phone = self::normalizePhone((string) ($d['phone'] ?? ''));
+        $pw = (string) ($d['password'] ?? '');
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || ! filter_var($email, FILTER_VALIDATE_EMAIL) || ! $phone || mb_strlen($pw) < 8 || mb_strlen($pw) > 72) {
+            throw new RpcException('Please check your details and try again.', 422);
+        }
+        if (DB::table('profiles')->where('phone', $phone)->exists() || User::where('email', $email)->exists()) {
+            return ['ok' => false, 'error' => self::GENERIC_SIGNUP];
+        }
+        $id = (string) Str::uuid();
+        DB::transaction(function () use ($id, $name, $email, $phone, $pw) {
+            DB::table('users')->insert([
+                'id' => $id, 'email' => $email, 'phone' => null, 'password' => Hash::make($pw),
+                'email_verified_at' => now(), 'raw_user_meta_data' => json_encode(['full_name' => $name, 'phone' => $phone]),
+                'raw_app_meta_data' => json_encode(['provider' => 'email', 'providers' => ['email']]), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            DB::table('profiles')->insert(['id' => $id, 'full_name' => $name, 'email' => $email, 'phone' => $phone]);
+            $role = DB::table('roles')->where('key', 'student')->value('id');
+            DB::table('user_roles')->insert(['user_id' => $id, 'role_id' => $role]);
+        });
+        \App\Rpc\Comms::notify('welcome', $id, "welcome:{$id}", ['url' => rtrim(config('app.url'), '/').'/courses']);
+        return ['ok' => true, 'email' => $email];
+    }
+
+    public static function signInWithIdentifier(Ctx $c, $d): array
+    {
+        $portal = in_array($d['portal'] ?? 'student', ['student', 'admin'], true) ? ($d['portal'] ?? 'student') : 'student';
+        $id = self::parseIdentifier((string) ($d['identifier'] ?? ''));
+        if (! $id) {
+            return ['ok' => false, 'error' => self::GENERIC_LOGIN];
+        }
+        $email = $id[0] === 'email' ? $id[1] : DB::table('profiles')->where('phone', $id[1])->value('email');
+        $u = $email ? User::where('email', $email)->first() : null;
+        if (! $u || ! self::checkPassword($u, (string) ($d['password'] ?? ''))) {
+            return ['ok' => false, 'error' => self::GENERIC_LOGIN];
+        }
+        $p = DB::table('profiles')->where('id', $u->id)->first();
+        if (! $p || $p->status !== 'active' || ! self::loginAllowed($u)) {
+            return ['ok' => false, 'error' => 'This account is unavailable. Please contact the Academy.'];
+        }
+        $ctx = new Ctx($u->id);
+        $type = $ctx->accessType();
+        $perms = $ctx->permissions();
+        $allowed = $portal === 'admin' ? in_array($type, ['super_admin', 'staff'], true) && in_array('dashboard.view', $perms, true) : in_array($type, ['student', 'mentor'], true);
+        if (! $allowed) {
+            return ['ok' => false, 'error' => $portal === 'admin'
+                ? 'This account cannot use admin sign-in. Students and Mentors should use the main sign-in page.'
+                : 'Staff and admin accounts must sign in from the admin sign-in page.'];
+        }
+        self::startSession($u);
+        $dest = $type === 'mentor' ? '/mentor' : (in_array($type, ['staff', 'super_admin'], true) ? '/admin' : '/dashboard');
+        return [
+            'ok' => true, 'access_token' => 'cookie', 'refresh_token' => 'cookie', 'accessType' => $type, 'destination' => $dest,
+            'access' => ['profile' => DB::table('profiles')->where('id', $u->id)->first(['id', 'full_name', 'email', 'phone', 'avatar_url', 'status']), 'roles' => $ctx->roles(), 'permissions' => $perms, 'accessType' => $type],
+        ];
+    }
+}

@@ -1,13 +1,17 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="en" class="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $seo['title'] ?? config('app.name') }}</title>
+    @isset($seo['description'])<meta name="description" content="{{ $seo['description'] }}">@endisset
+    @isset($seo['canonical'])<link rel="canonical" href="{{ $seo['canonical'] }}">@endisset
+    <link rel="icon" href="/favicon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
     @viteReactRefresh
-    @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
-    @inertiaHead
+    @vite(['resources/js/main.tsx'])
 </head>
-<body class="antialiased" style="font-family:'Plus Jakarta Sans Variable','Noto Sans Bengali Variable',sans-serif">
-    @inertia
+<body>
+    <div id="root"></div>
 </body>
 </html>

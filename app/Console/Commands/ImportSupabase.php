@@ -91,9 +91,10 @@ class ImportSupabase extends Command
             $myCols = collect(Schema::getColumns($t))->keyBy('name');
             // Generated flag columns exist only in MySQL.
             $stmt = $pg->query($this->sourceSelect($t));
+            $pgMeta = $this->nativeTypes($stmt);
             $pgHashes = [];
             while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
-                $pgHashes[] = $this->rowHash($row, $myCols);
+                $pgHashes[] = $this->rowHash($row, $myCols, $pgMeta);
             }
             $srcCols = $this->sourceColumns($pg, $t);
             $myHashes = [];
@@ -124,6 +125,7 @@ class ImportSupabase extends Command
             $mine[$r['id'] ?? md5(json_encode($r))] = $r;
         }
         $stmt = $pg->query($this->sourceSelect($t));
+        $pgMeta = $this->nativeTypes($stmt);
         while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
             $id = $row['id'] ?? null;
             $other = $mine[$id] ?? null;
@@ -139,6 +141,9 @@ class ImportSupabase extends Command
                 $scale = null;
                 if ($type === 'decimal' && preg_match('/,(\d+)\)/', $myCols[$c]['type'], $m)) {
                     $scale = (int) $m[1];
+                }
+                if (($pgMeta[$c] ?? '') === '_text' && $v !== null) {
+                    $v = json_encode(SupabaseSource::parsePgArray((string) $v), JSON_UNESCAPED_UNICODE);
                 }
                 $a = RowNormalizer::canon($v, $type, $scale);
                 $b = RowNormalizer::canon($other[$c] ?? null, $type, $scale);
@@ -160,13 +165,27 @@ class ImportSupabase extends Command
         return array_values(array_intersect($cols, array_column(Schema::getColumns($t), 'name')));
     }
 
-    private function rowHash(array $row, $myCols): string
+    private function nativeTypes(\PDOStatement $stmt): array
+    {
+        $m = [];
+        for ($i = 0; $i < $stmt->columnCount(); $i++) {
+            $x = $stmt->getColumnMeta($i);
+            $m[$x['name']] = $x['native_type'] ?? 'text';
+        }
+
+        return $m;
+    }
+
+    private function rowHash(array $row, $myCols, array $pgMeta = []): string
     {
         ksort($row);
         $parts = [];
         foreach ($row as $c => $v) {
             if (! $myCols->has($c)) {
                 continue;
+            }
+            if (($pgMeta[$c] ?? '') === '_text' && $v !== null) {
+                $v = json_encode(SupabaseSource::parsePgArray((string) $v), JSON_UNESCAPED_UNICODE);
             }
             $type = $myCols[$c]['type_name'];
             $scale = null;

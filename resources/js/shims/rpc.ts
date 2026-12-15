@@ -1,0 +1,43 @@
+// Browser side of the server-function bridge: every former TanStack "server function" is now a
+// JSON call to Laravel at POST /_rpc/<id>. The ids are injected at build time by vite-plugins/server-fn.mjs.
+function xsrf(): string {
+  const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
+  return m ? decodeURIComponent(m[1]!) : "";
+}
+
+export class RpcError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function rpc<T = unknown>(id: string, data?: unknown): Promise<T> {
+  const res = await fetch("/_rpc", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", Accept: "application/json", "X-XSRF-TOKEN": xsrf(), "X-Requested-With": "XMLHttpRequest" },
+    body: JSON.stringify({ id, data: data ?? null }),
+  });
+  let body: { result?: T; error?: { message?: string; status?: number; redirect?: string } } | null = null;
+  try {
+    body = await res.json();
+  } catch {
+    /* non-JSON error page */
+  }
+  if (!res.ok || body?.error) {
+    throw new RpcError(body?.error?.message || `Request failed (${res.status})`, body?.error?.status || res.status);
+  }
+  return body?.result as T;
+}
+
+type Opts = { method?: string };
+type Callable = ((input?: { data?: unknown; headers?: unknown; signal?: AbortSignal } | unknown) => Promise<any>) & { __id: string };
+
+/** Replaces `createServerFn(...).….handler(...)` — the handler now lives in Laravel (app/Rpc). */
+export function __sfn(id: string, _opts: Opts = {}): Callable {
+  const fn = (async (input?: any) => rpc(id, input && typeof input === "object" && "data" in input ? input.data : input)) as Callable;
+  fn.__id = id;
+  return fn;
+}
