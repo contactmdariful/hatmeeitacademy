@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/site/Logo";
+import { rpc } from "@/shims/rpc";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordSchema } from "@/lib/validation";
 
@@ -42,7 +43,12 @@ function ResetPassword() {
     setBusy(true);
     setFailure("");
     try {
-      const { error } = await supabase.auth.updateUser({ password: r.data });
+      const q = new URLSearchParams(window.location.search);
+      let error: unknown = null;
+      try {
+        await rpc("auth:resetPassword", { email: q.get("email") ?? "", token: q.get("token") ?? "", password: r.data });
+        await supabase.auth.setSession();
+      } catch (e) { error = e; }
       if (error) { setFailure("Your password could not be changed. This link may be invalid or expired. Request a new reset link, open the newest email and try again. If it still fails, contact the Academy."); return; }
       toast.success("Password updated");
       navigate({ to: "/dashboard", replace: true });

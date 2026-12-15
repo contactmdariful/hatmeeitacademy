@@ -23,6 +23,7 @@ class AuthHandlers
             'auth:signOut' => [self::class, 'signOut'],
             'auth:updateUser' => [self::class, 'updateUser'],
             'auth:requestPasswordReset' => [self::class, 'requestPasswordReset'],
+            'auth:resetPassword' => [self::class, 'resetPassword'],
             'auth:resendVerification' => fn () => ['ok' => true],
             'lib/auth.functions:registerAccount' => [self::class, 'registerAccount'],
             'lib/auth.functions:signInWithIdentifier' => [self::class, 'signInWithIdentifier'],
@@ -147,6 +148,31 @@ class AuthHandlers
             DB::table('password_reset_tokens')->updateOrInsert(['email' => $email], ['token' => Hash::make($token), 'created_at' => now()]);
             \App\Rpc\Comms::passwordReset($u, $token);
         }
+        return ['ok' => true];
+    }
+
+    /** Completes a reset link (token + email from the mailed URL). Tokens are single-use and expire after 60 minutes. */
+    public static function resetPassword(Ctx $c, $d): array
+    {
+        $email = strtolower(trim((string) ($d['email'] ?? '')));
+        $token = (string) ($d['token'] ?? '');
+        $pw = (string) ($d['password'] ?? '');
+        $bad = new RpcException('This reset link is invalid or expired.', 400);
+        if ($email === '' || ! preg_match('/^[A-Za-z0-9]{64}$/', $token)) {
+            throw $bad;
+        }
+        if (mb_strlen($pw) < 8 || mb_strlen($pw) > 72) {
+            throw new RpcException('Password must be at least 8 characters', 422);
+        }
+        $row = DB::table('password_reset_tokens')->where('email', $email)->first();
+        $u = User::where('email', $email)->first();
+        if (! $row || ! $u || ! Hash::check($token, $row->token) || \Carbon\CarbonImmutable::parse($row->created_at, 'UTC')->addMinutes(60)->isPast() || ! self::loginAllowed($u)) {
+            throw $bad;
+        }
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+        $u->forceFill(['password' => Hash::make($pw)])->save();
+        DB::table('sessions')->where('user_id', $u->getAuthIdentifier())->delete();
+        self::startSession($u);
         return ['ok' => true];
     }
 

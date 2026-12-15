@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PaymentCallbackController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RpcController;
 use App\Http\Controllers\SpaController;
 use Illuminate\Support\Facades\Route;
@@ -11,7 +12,14 @@ Route::post('/_rpc', RpcController::class)->middleware('throttle:240,1');
 Route::get('/api/public/payments/bkash/callback', [PaymentCallbackController::class, 'bkash']);
 Route::match(['GET', 'POST'], '/api/public/payments/paystation/callback', [PaymentCallbackController::class, 'paystation']);
 
+Route::get('/sitemap.xml', [PublicController::class, 'sitemap']);
+Route::get('/robots.txt', [PublicController::class, 'robots']);
+Route::get('/manifest.webmanifest', [PublicController::class, 'manifest']);
+Route::get('/api/public/health', [PublicController::class, 'health']);
+Route::post('/api/public/comms/dispatch', [PublicController::class, 'dispatch']);
+Route::get('/api/public/support/events', [PublicController::class, 'supportEvents']);
+
 Route::get('/media/uploads/{name}', [MediaController::class, 'show'])->where('name', '[\w.-]+');
 
 // Everything else is the single-page React app (client-side TanStack Router).
-Route::get('/{any?}', SpaController::class)->where('any', '^(?!_rpc|api/|build/|storage/|media/).*$');
+Route::get('/{any?}', SpaController::class)->where('any', '^(?!_rpc|api/|build/|storage/|media/|sitemap\.xml|robots\.txt|manifest\.webmanifest).*$');

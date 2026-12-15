@@ -224,6 +224,7 @@ class LmsHandlers
             $id = (string) Str::uuid();
             DB::table('course_sections')->insert($row + ['id' => $id]);
         }
+        \App\Support\Cms::bumpRevision();
         return Shape::row('course_sections', DB::table('course_sections')->where('id', $id)->first());
     }
 
@@ -259,6 +260,7 @@ class LmsHandlers
             $id = (string) Str::uuid();
             DB::table('lessons')->insert($row + ['id' => $id]);
         }
+        \App\Support\Cms::bumpRevision();
         return Shape::row('lessons', DB::table('lessons')->where('id', $id)->first());
     }
 
@@ -275,6 +277,7 @@ class LmsHandlers
         } catch (\Illuminate\Database\QueryException $e) {
             throw new RpcException('Could not delete');
         }
+        \App\Support\Cms::bumpRevision();
         return ['ok' => true];
     }
 
