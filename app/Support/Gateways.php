@@ -291,7 +291,7 @@ class Gateways
                         DB::table('enrollments')->insert(['id' => (string) Str::uuid(), 'user_id' => $o->user_id, 'course_id' => $o->course_id, 'status' => 'active', 'source' => 'payment', 'expires_at' => $exp, 'note' => 'Order '.$o->order_number]);
                     }
                 }
-                DB::table('audit_logs')->insert(['id' => (string) Str::uuid(), 'actor_id' => $o->user_id, 'action' => 'payment.verified', 'entity_type' => 'order', 'entity_id' => $o->id,
+                DB::table('audit_logs')->insert(['actor_id' => $o->user_id, 'action' => 'payment.verified', 'entity_type' => 'order', 'entity_id' => $o->id,
                     'details' => json_encode(['gateway' => $a->gateway, 'trx_id' => $trxId, 'amount' => $amount])]);
                 return 'paid';
             });

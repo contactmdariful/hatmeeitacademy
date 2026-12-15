@@ -71,7 +71,7 @@ class AccessHandlers
                 throw new RpcException('Mentor not found.', 404);
             }
         }
-        DB::table('audit_logs')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'actor_id' => $c->uid(), 'action' => 'mentor.account.link', 'entity_type' => 'mentor', 'entity_id' => $mid, 'details' => json_encode(['user_id' => $uid])]);
+        DB::table('audit_logs')->insert(['actor_id' => $c->uid(), 'action' => 'mentor.account.link', 'entity_type' => 'mentor', 'entity_id' => $mid, 'details' => json_encode(['user_id' => $uid])]);
         return ['id' => $mid, 'user_id' => $uid];
     }
 
@@ -137,7 +137,7 @@ class AccessHandlers
             if ($uid === $c->uid() && ! $isActorSuper) {
                 throw new RpcException('Cannot change your own Super Admin access');
             }
-            DB::table('audit_logs')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'actor_id' => $c->uid(), 'action' => 'role.change', 'entity_type' => 'user', 'entity_id' => $uid, 'details' => json_encode(['role' => $key, 'grant' => $grant])]);
+            DB::table('audit_logs')->insert(['actor_id' => $c->uid(), 'action' => 'role.change', 'entity_type' => 'user', 'entity_id' => $uid, 'details' => json_encode(['role' => $key, 'grant' => $grant])]);
             return ['id' => $uid, 'roles' => (new Ctx($uid))->roles()];
         });
     }

@@ -28,7 +28,7 @@ class Tracking
 
     private static function claim(string $eventId, string $name, string $dest): bool
     {
-        return DB::table('tracking_events')->insertOrIgnore(['id' => (string) Str::uuid(), 'event_id' => $eventId, 'event_name' => $name, 'destination' => $dest, 'status' => 'sending']) > 0;
+        return DB::table('tracking_events')->insertOrIgnore(['event_id' => $eventId, 'event_name' => $name, 'destination' => $dest, 'status' => 'sending']) > 0;
     }
 
     public static function serverStatus(): array

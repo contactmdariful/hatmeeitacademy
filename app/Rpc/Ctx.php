@@ -93,6 +93,28 @@ class Ctx
             ->where('cm.course_id', $courseId)->where('m.user_id', $this->userId)->exists();
     }
 
+    /** Course ids this account may act on with $permission: null = every course (staff), [] = none. */
+    public function teachScope(string $permission): ?array
+    {
+        if (! $this->can($permission)) {
+            return [];
+        }
+        $type = $this->accessType();
+        if (in_array($type, ['staff', 'super_admin'], true)) {
+            return null;
+        }
+        return $type === 'mentor'
+            ? DB::table('course_mentors as cm')->join('mentors as m', 'm.id', '=', 'cm.mentor_id')->where('m.user_id', $this->userId)->pluck('cm.course_id')->all()
+            : [];
+    }
+
+    public function requireTeach(string $courseId, string $permission): void
+    {
+        if (! $this->canTeach($courseId, $permission)) {
+            throw new RpcException('You do not have permission for this course.', 403);
+        }
+    }
+
     public function requireStudent(): void
     {
         if ($this->accessType() !== 'student') {

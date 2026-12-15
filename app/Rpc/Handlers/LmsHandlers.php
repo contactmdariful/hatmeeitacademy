@@ -299,7 +299,7 @@ class LmsHandlers
 
     public static function audit(?string $actor, string $action, string $type, ?string $entity, array $details = []): void
     {
-        DB::table('audit_logs')->insert(['id' => (string) Str::uuid(), 'actor_id' => $actor, 'action' => $action, 'entity_type' => $type, 'entity_id' => $entity, 'details' => json_encode($details, JSON_UNESCAPED_UNICODE)]);
+        DB::table('audit_logs')->insert(['actor_id' => $actor, 'action' => $action, 'entity_type' => $type, 'entity_id' => $entity, 'details' => json_encode($details, JSON_UNESCAPED_UNICODE)]);
     }
 
     public static function grantEnrollment(Ctx $c, $d)

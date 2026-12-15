@@ -4,10 +4,13 @@ namespace App\Rpc;
 
 use App\Rpc\Handlers\AccessHandlers;
 use App\Rpc\Handlers\AuthHandlers;
+use App\Rpc\Handlers\LearningHandlers;
 use App\Rpc\Handlers\LmsHandlers;
+use App\Rpc\Handlers\MembershipHandlers;
 use App\Rpc\Handlers\PaymentsHandlers;
 use App\Rpc\Handlers\PublicHandlers;
 use App\Rpc\Handlers\SiteHandlers;
+use App\Rpc\Handlers\StudentHandlers;
 
 /** Maps RPC ids (see inventory.php) to PHP callables fn(Ctx, mixed $data): mixed. */
 class Registry
@@ -22,6 +25,9 @@ class Registry
             PublicHandlers::routes(),
             SiteHandlers::routes(),
             LmsHandlers::routes(),
+            LearningHandlers::routes(),
+            StudentHandlers::routes(),
+            MembershipHandlers::routes(),
             PaymentsHandlers::routes(),
         );
     }
