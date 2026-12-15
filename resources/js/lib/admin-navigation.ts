@@ -1,4 +1,4 @@
-import { LayoutDashboard, Settings, Users, ScrollText, ArrowLeft, LogOut, BookOpen, FolderTree, GraduationCap, FileText, Newspaper, Tags, Menu, HelpCircle, ArrowRightLeft, Image, Inbox, ListTree, UserCheck, Wallet, ClipboardCheck, CalendarClock, LifeBuoy, Crown, Send, BarChart3, HandCoins, Home, MessageSquareQuote, Phone, KeyRound, Mail, MessageSquare, CreditCard, Search, Bell, ShieldCheck, Activity, Cookie, Target, Music2, Facebook, TicketPercent, Layers, Star, ShoppingCart, BellRing, Clapperboard } from "lucide-react";
+import { Download, LayoutDashboard, Settings, Users, ScrollText, ArrowLeft, LogOut, BookOpen, FolderTree, GraduationCap, FileText, Newspaper, Tags, Menu, HelpCircle, ArrowRightLeft, Image, Inbox, ListTree, UserCheck, Wallet, ClipboardCheck, CalendarClock, LifeBuoy, Crown, Send, BarChart3, HandCoins, Home, MessageSquareQuote, Phone, KeyRound, Mail, MessageSquare, CreditCard, Search, Bell, ShieldCheck, Activity, Cookie, Target, Music2, Facebook, TicketPercent, Layers, Star, ShoppingCart, BellRing, Clapperboard } from "lucide-react";
 export type AdminItem = { to: string; label: string; icon: typeof Users; perm: string; exact?: boolean; resource?: string };
 export const adminItems: AdminItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, perm: "dashboard.view", exact: true },
@@ -9,6 +9,8 @@ export const adminItems: AdminItem[] = [
   { to: "/admin/grading", label: "Assignments", icon: ClipboardCheck, perm: "learning.grade" },
   { to: "/admin/classroom", label: "Live & announcements", icon: CalendarClock, perm: "learning.announce" },
   { to: "/admin/exams", label: "Exams & question bank", icon: ClipboardCheck, perm: "mentor.curriculum.manage" },
+  { to: "/admin/import-export", label: "Import & export", icon: Download, perm: "enrollments.manage" },
+  { to: "/admin/analytics", label: "Learning analytics", icon: BarChart3, perm: "reports.view" },
   { to: "/admin/batches", label: "Batches & attendance", icon: CalendarClock, perm: "courses.view" },
   { to: "/admin/payments", label: "Payments", icon: Wallet, perm: "payments.view" },
   { to: "/admin/finance", label: "Finance & reports", icon: BarChart3, perm: "reports.view" },
@@ -70,7 +72,7 @@ export const adminGroups: AdminGroup[] = [
  { label: "Website Content", icon: Home, keys: [], children: [{ label: "Website Content", icon: Home, keys: ["/admin/homepage", "pages", "/admin/policies", "nav_items", "faqs", "testimonials", "/admin/media"] }] },
  { label: "Blog Management", icon: Newspaper, keys: [], children: [{ label: "Blog Management", icon: Newspaper, keys: ["blog_posts", "blog_categories"] }] },
  { label: "Users & Roles", icon: Users, keys: [], children: [{ label: "Users & Roles", icon: Users, keys: ["/admin/access", "/admin/audit"] }] },
- { label: "Analytics & Reports", icon: BarChart3, keys: [], children: [{ label: "Analytics & Reports", icon: BarChart3, keys: ["/admin/finance"] }] },
+ { label: "Analytics & Reports", icon: BarChart3, keys: [], children: [{ label: "Analytics & Reports", icon: BarChart3, keys: ["/admin/finance", "/admin/analytics", "/admin/import-export"] }] },
  { label: "Marketing & Tracking", icon: Send, keys: [], children: [{ label: "Marketing & Tracking", icon: Send, keys: ["/admin/tracking/meta", "/admin/tracking/google", "/admin/tracking/tiktok", "/admin/tracking/events", "/admin/tracking/consent"] }] },
  { label: "Settings", icon: Settings, keys: [], children: [{ label: "Settings", icon: Settings, keys: ["/admin/settings", "/admin/contact-settings", "/admin/email-settings", "/admin/sms-settings", "/admin/campaigns", "/admin/study-reminders", "/admin/video-hosting", "/admin/payment-settings", "/admin/seo-settings", "redirects", "/admin/notification-settings", "/admin/system"] }] },
 ];

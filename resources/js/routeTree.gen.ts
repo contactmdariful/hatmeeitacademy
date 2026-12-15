@@ -41,6 +41,7 @@ import { Route as MentorsIndexRouteImport } from './routes/mentors.index'
 import { Route as MentorsSlugRouteImport } from './routes/mentors.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAccessRouteImport } from './routes/_authenticated/admin.access'
+import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin.audit'
 import { Route as AuthenticatedAdminBatchesRouteImport } from './routes/_authenticated/admin.batches'
 import { Route as AuthenticatedAdminBundlesRouteImport } from './routes/_authenticated/admin.bundles'
@@ -56,6 +57,7 @@ import { Route as AuthenticatedAdminExamsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin.finance'
 import { Route as AuthenticatedAdminGradingRouteImport } from './routes/_authenticated/admin.grading'
 import { Route as AuthenticatedAdminHomepageRouteImport } from './routes/_authenticated/admin.homepage'
+import { Route as AuthenticatedAdminImportExportRouteImport } from './routes/_authenticated/admin.import-export'
 import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
 import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authenticated/admin.media'
 import { Route as AuthenticatedAdminMembershipsRouteImport } from './routes/_authenticated/admin.memberships'
@@ -273,6 +275,12 @@ const AuthenticatedAdminAccessRoute =
     path: '/access',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminAnalyticsRoute =
+  AuthenticatedAdminAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
@@ -359,6 +367,12 @@ const AuthenticatedAdminHomepageRoute =
   AuthenticatedAdminHomepageRouteImport.update({
     id: '/homepage',
     path: '/homepage',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminImportExportRoute =
+  AuthenticatedAdminImportExportRouteImport.update({
+    id: '/import-export',
+    path: '/import-export',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminIntegrationsRoute =
@@ -726,6 +740,7 @@ export interface FileRoutesByFullPath {
   '/membership/': typeof MembershipIndexRoute
   '/mentors/': typeof MentorsIndexRoute
   '/admin/access': typeof AuthenticatedAdminAccessRoute
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
@@ -741,6 +756,7 @@ export interface FileRoutesByFullPath {
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/grading': typeof AuthenticatedAdminGradingRoute
   '/admin/homepage': typeof AuthenticatedAdminHomepageRoute
+  '/admin/import-export': typeof AuthenticatedAdminImportExportRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/memberships': typeof AuthenticatedAdminMembershipsRoute
@@ -828,6 +844,7 @@ export interface FileRoutesByTo {
   '/membership': typeof MembershipIndexRoute
   '/mentors': typeof MentorsIndexRoute
   '/admin/access': typeof AuthenticatedAdminAccessRoute
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
@@ -843,6 +860,7 @@ export interface FileRoutesByTo {
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/grading': typeof AuthenticatedAdminGradingRoute
   '/admin/homepage': typeof AuthenticatedAdminHomepageRoute
+  '/admin/import-export': typeof AuthenticatedAdminImportExportRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/memberships': typeof AuthenticatedAdminMembershipsRoute
@@ -934,6 +952,7 @@ export interface FileRoutesById {
   '/membership/': typeof MembershipIndexRoute
   '/mentors/': typeof MentorsIndexRoute
   '/_authenticated/admin/access': typeof AuthenticatedAdminAccessRoute
+  '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
   '/_authenticated/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/_authenticated/admin/bundles': typeof AuthenticatedAdminBundlesRoute
@@ -949,6 +968,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/grading': typeof AuthenticatedAdminGradingRoute
   '/_authenticated/admin/homepage': typeof AuthenticatedAdminHomepageRoute
+  '/_authenticated/admin/import-export': typeof AuthenticatedAdminImportExportRoute
   '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/_authenticated/admin/media': typeof AuthenticatedAdminMediaRoute
   '/_authenticated/admin/memberships': typeof AuthenticatedAdminMembershipsRoute
@@ -1040,6 +1060,7 @@ export interface FileRouteTypes {
     | '/membership/'
     | '/mentors/'
     | '/admin/access'
+    | '/admin/analytics'
     | '/admin/audit'
     | '/admin/batches'
     | '/admin/bundles'
@@ -1055,6 +1076,7 @@ export interface FileRouteTypes {
     | '/admin/finance'
     | '/admin/grading'
     | '/admin/homepage'
+    | '/admin/import-export'
     | '/admin/integrations'
     | '/admin/media'
     | '/admin/memberships'
@@ -1142,6 +1164,7 @@ export interface FileRouteTypes {
     | '/membership'
     | '/mentors'
     | '/admin/access'
+    | '/admin/analytics'
     | '/admin/audit'
     | '/admin/batches'
     | '/admin/bundles'
@@ -1157,6 +1180,7 @@ export interface FileRouteTypes {
     | '/admin/finance'
     | '/admin/grading'
     | '/admin/homepage'
+    | '/admin/import-export'
     | '/admin/integrations'
     | '/admin/media'
     | '/admin/memberships'
@@ -1247,6 +1271,7 @@ export interface FileRouteTypes {
     | '/membership/'
     | '/mentors/'
     | '/_authenticated/admin/access'
+    | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/audit'
     | '/_authenticated/admin/batches'
     | '/_authenticated/admin/bundles'
@@ -1262,6 +1287,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/finance'
     | '/_authenticated/admin/grading'
     | '/_authenticated/admin/homepage'
+    | '/_authenticated/admin/import-export'
     | '/_authenticated/admin/integrations'
     | '/_authenticated/admin/media'
     | '/_authenticated/admin/memberships'
@@ -1577,6 +1603,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAccessRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/analytics': {
+      id: '/_authenticated/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/audit': {
       id: '/_authenticated/admin/audit'
       path: '/audit'
@@ -1680,6 +1713,13 @@ declare module '@tanstack/react-router' {
       path: '/homepage'
       fullPath: '/admin/homepage'
       preLoaderRoute: typeof AuthenticatedAdminHomepageRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/import-export': {
+      id: '/_authenticated/admin/import-export'
+      path: '/import-export'
+      fullPath: '/admin/import-export'
+      preLoaderRoute: typeof AuthenticatedAdminImportExportRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/integrations': {
@@ -2079,6 +2119,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAccessRoute: typeof AuthenticatedAdminAccessRoute
+  AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
   AuthenticatedAdminAuditRoute: typeof AuthenticatedAdminAuditRoute
   AuthenticatedAdminBatchesRoute: typeof AuthenticatedAdminBatchesRoute
   AuthenticatedAdminBundlesRoute: typeof AuthenticatedAdminBundlesRoute
@@ -2094,6 +2135,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
   AuthenticatedAdminGradingRoute: typeof AuthenticatedAdminGradingRoute
   AuthenticatedAdminHomepageRoute: typeof AuthenticatedAdminHomepageRoute
+  AuthenticatedAdminImportExportRoute: typeof AuthenticatedAdminImportExportRoute
   AuthenticatedAdminIntegrationsRoute: typeof AuthenticatedAdminIntegrationsRoute
   AuthenticatedAdminMediaRoute: typeof AuthenticatedAdminMediaRoute
   AuthenticatedAdminMembershipsRoute: typeof AuthenticatedAdminMembershipsRoute
@@ -2129,6 +2171,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAccessRoute: AuthenticatedAdminAccessRoute,
+  AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
   AuthenticatedAdminAuditRoute: AuthenticatedAdminAuditRoute,
   AuthenticatedAdminBatchesRoute: AuthenticatedAdminBatchesRoute,
   AuthenticatedAdminBundlesRoute: AuthenticatedAdminBundlesRoute,
@@ -2145,6 +2188,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
   AuthenticatedAdminGradingRoute: AuthenticatedAdminGradingRoute,
   AuthenticatedAdminHomepageRoute: AuthenticatedAdminHomepageRoute,
+  AuthenticatedAdminImportExportRoute: AuthenticatedAdminImportExportRoute,
   AuthenticatedAdminIntegrationsRoute: AuthenticatedAdminIntegrationsRoute,
   AuthenticatedAdminMediaRoute: AuthenticatedAdminMediaRoute,
   AuthenticatedAdminMembershipsRoute: AuthenticatedAdminMembershipsRoute,
