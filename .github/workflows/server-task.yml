@@ -1,0 +1,78 @@
+name: Server task (runs tasks/run.sh on the cPanel server)
+
+on:
+  push:
+    branches: [server-task]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: server-task
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare SSH key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_PASSPHRASE: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -p -P "$SSH_KEY_PASSPHRASE" -N "" -f ~/.ssh/deploy_key >/dev/null || echo "key passphrase problem"
+          ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Run task on server (with retries)
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CREDENTIALS_ENCRYPTION_KEY: ${{ secrets.CREDENTIALS_ENCRYPTION_KEY }}
+        run: |
+          mkdir -p reports/out
+          q() { printf "%q" "$1"; }
+          {
+            echo "export DB_DATABASE=$(q "$DB_DATABASE") DB_USERNAME=$(q "$DB_USERNAME") DB_PASSWORD=$(q "$DB_PASSWORD")"
+            echo "export SUPABASE_URL=$(q "$SUPABASE_URL") SUPABASE_DB_URL=$(q "$SUPABASE_DB_URL") SUPABASE_SERVICE_ROLE_KEY=$(q "$SUPABASE_SERVICE_ROLE_KEY") CREDENTIALS_ENCRYPTION_KEY=$(q "$CREDENTIALS_ENCRYPTION_KEY")"
+          } > /tmp/task.env
+          cp /tmp/task.env tasks/.env.task
+          tar -czf /tmp/tasks.tgz tasks
+          SSHC="ssh -i $HOME/.ssh/deploy_key -p ${SSH_PORT:-22} -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes"
+          ok=0
+          for attempt in 1 2 3 4; do
+            if cat /tmp/tasks.tgz | $SSHC "$SSH_USER@$SSH_HOST" 'rm -rf ~/.hatmee_tasks && mkdir -p ~/.hatmee_tasks/out && tar -xzf - -C ~/.hatmee_tasks && chmod 600 ~/.hatmee_tasks/tasks/.env.task && cd ~/.hatmee_tasks && (set -a; . tasks/.env.task; set +a; bash tasks/run.sh) 2>&1' > reports/task-output.txt 2>&1; then ok=1; break; fi
+            echo "attempt $attempt failed" >> reports/task-attempts.txt; sleep 20
+          done
+          [ "$ok" = 1 ] || echo "TASK_FAILED_OR_SSH_UNREACHABLE" >> reports/task-output.txt
+          $SSHC "$SSH_USER@$SSH_HOST" 'cd ~/.hatmee_tasks/out 2>/dev/null && tar -czf - . ; rm -rf ~/.hatmee_tasks' 2>/dev/null | tar -xzf - -C reports/out 2>/dev/null || true
+          # Redact anything that looks like a secret value, then trim.
+          for v in "$DB_PASSWORD" "$SUPABASE_SERVICE_ROLE_KEY" "$CREDENTIALS_ENCRYPTION_KEY"; do
+            [ -n "$v" ] && sed -i "s|$(printf '%s' "$v" | sed 's/[][\\.*^$|/]/\\&/g')|***|g" reports/task-output.txt
+          done
+          sed -i -E 's#(postgres(ql)?://[^:@/ ]+:)[^@ ]+@#\1***@#g; s#[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}#x.x.x.x#g' reports/task-output.txt
+          head -c 400000 reports/task-output.txt > reports/task-output.trim && mv reports/task-output.trim reports/task-output.txt
+          rm -f tasks/.env.task /tmp/task.env
+
+      - name: Commit reports
+        run: |
+          git config user.name "server-task"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f reports
+          git commit -m "task report [skip ci]" || true
+          git push origin HEAD:server-task
