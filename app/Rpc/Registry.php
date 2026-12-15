@@ -4,6 +4,8 @@ namespace App\Rpc;
 
 use App\Rpc\Handlers\AccessHandlers;
 use App\Rpc\Handlers\AuthHandlers;
+use App\Rpc\Handlers\PublicHandlers;
+use App\Rpc\Handlers\SiteHandlers;
 
 /** Maps RPC ids (see inventory.php) to PHP callables fn(Ctx, mixed $data): mixed. */
 class Registry
@@ -15,6 +17,8 @@ class Registry
         return $map ??= array_merge(
             AuthHandlers::routes(),
             AccessHandlers::routes(),
+            PublicHandlers::routes(),
+            SiteHandlers::routes(),
         );
     }
 
