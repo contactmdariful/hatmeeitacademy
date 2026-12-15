@@ -14,11 +14,13 @@ export class RpcError extends Error {
 }
 
 export async function rpc<T = unknown>(id: string, data?: unknown): Promise<T> {
+  const isForm = typeof FormData !== "undefined" && data instanceof FormData;
+  if (isForm) (data as FormData).set("id", id);
   const res = await fetch("/_rpc", {
     method: "POST",
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json", Accept: "application/json", "X-XSRF-TOKEN": xsrf(), "X-Requested-With": "XMLHttpRequest" },
-    body: JSON.stringify({ id, data: data ?? null }),
+    headers: { ...(isForm ? {} : { "Content-Type": "application/json" }), Accept: "application/json", "X-XSRF-TOKEN": xsrf(), "X-Requested-With": "XMLHttpRequest" },
+    body: isForm ? (data as FormData) : JSON.stringify({ id, data: data ?? null }),
   });
   let body: { result?: T; error?: { message?: string; status?: number; redirect?: string } } | null = null;
   try {

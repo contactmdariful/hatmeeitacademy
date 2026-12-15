@@ -2,21 +2,180 @@
 
 namespace App\Rpc;
 
-/** Entry points to the notification outbox. Filled in when the comms module is ported. */
+use App\Models\User;
+use App\Support\Creds;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
+/** Port of lib/server/comms.server.ts + staff-email.server.ts: templates -> outbox (idempotent by event_key) -> Resend / BulkSMS BD, with retries. */
 class Comms
 {
+    public const MAX_ATTEMPTS = 5;
+
+    public static function siteOrigin(): string
+    {
+        return rtrim((string) (config('hatmee.site_url') ?: config('app.url')), '/');
+    }
+
+    public static function emailConfigured(): bool
+    {
+        return (bool) (Creds::get('RESEND_API_KEY') && Creds::get('EMAIL_FROM'));
+    }
+
+    public static function smsConfigured(): bool
+    {
+        return (bool) (Creds::get('BULKSMSBD_API_KEY') && Creds::get('BULKSMSBD_SENDER_ID'));
+    }
+
+    public static function render(string $text, array $vars): string
+    {
+        return preg_replace_callback('/\{\{\s*(\w+)\s*\}\}/', fn ($m) => (string) ($vars[$m[1]] ?? ''), $text);
+    }
+
+    public static function normalizePhone(?string $in): ?string
+    {
+        if (! $in) {
+            return null;
+        }
+        $d = preg_replace('/\D/', '', $in);
+        return preg_match('/^(?:880|0)?(1[3-9]\d{8})$/', $d, $m) ? '880'.$m[1] : null;
+    }
+
+    public static function retryDelayMinutes(int $attempts): int
+    {
+        return [1, 5, 30, 120][min(max($attempts, 1), 4) - 1];
+    }
+
+    public static function sendEmail(string $to, string $subject, string $body): string
+    {
+        $r = Http::timeout(15)->withToken((string) Creds::get('RESEND_API_KEY'))->acceptJson()->post('https://api.resend.com/emails',
+            ['from' => Creds::get('EMAIL_FROM'), 'to' => [$to], 'subject' => $subject, 'text' => $body]);
+        if (! $r->ok() || ! $r->json('id')) {
+            throw new \RuntimeException('Resend '.$r->status().': '.($r->json('message') ?: 'send failed'));
+        }
+        return $r->json('id');
+    }
+
+    public static function sendSms(string $to, string $body): string
+    {
+        $r = Http::timeout(15)->post((Creds::get('BULKSMSBD_BASE_URL') ?: 'https://bulksmsbd.net/api/smsapi').'?'.http_build_query([
+            'api_key' => Creds::get('BULKSMSBD_API_KEY'), 'type' => 'text', 'number' => $to, 'senderid' => Creds::get('BULKSMSBD_SENDER_ID'), 'message' => $body,
+        ]));
+        if ((int) $r->json('response_code') !== 202) {
+            throw new \RuntimeException('BulkSMS BD '.($r->json('response_code') ?? $r->status()).': '.($r->json('error_message') ?? $r->json('success_message') ?? 'send failed'));
+        }
+        return (string) ($r->json('message_id') ?? $r->json('success_message') ?? 'ok');
+    }
+
+    /** Attempts delivery of one outbox row and records the outcome. Never throws. */
+    public static function deliver(object $row): string
+    {
+        $ready = $row->channel === 'email' ? self::emailConfigured() : self::smsConfigured();
+        if (! $ready) {
+            DB::table('message_outbox')->where('id', $row->id)->update(['status' => 'skipped', 'last_error' => ($row->channel === 'email' ? 'Email' : 'SMS').' provider not configured']);
+            return 'skipped';
+        }
+        $attempts = $row->attempts + 1;
+        try {
+            $ref = $row->channel === 'email' ? self::sendEmail($row->recipient, $row->subject, $row->body) : self::sendSms($row->recipient, $row->body);
+            DB::table('message_outbox')->where('id', $row->id)->update(['status' => 'sent', 'attempts' => $attempts, 'provider' => $row->channel === 'email' ? 'resend' : 'bulksmsbd', 'provider_ref' => $ref, 'sent_at' => now(), 'last_error' => null]);
+            return 'sent';
+        } catch (\Throwable $e) {
+            $failed = $attempts >= self::MAX_ATTEMPTS;
+            DB::table('message_outbox')->where('id', $row->id)->update(['status' => $failed ? 'failed' : 'queued', 'attempts' => $attempts, 'last_error' => mb_substr($e->getMessage(), 0, 500),
+                'next_attempt_at' => now()->addMinutes(self::retryDelayMinutes($attempts))]);
+            return $failed ? 'failed' : 'queued';
+        }
+    }
+
+    /** Insert-if-absent by event_key; returns the new row or null when it already existed. */
+    private static function enqueue(array $row): ?object
+    {
+        $id = (string) Str::uuid();
+        $n = DB::table('message_outbox')->insertOrIgnore($row + ['id' => $id]);
+        return $n ? DB::table('message_outbox')->where('id', $id)->first(['id', 'channel', 'recipient', 'subject', 'body', 'attempts']) : null;
+    }
+
     public static function notify(string $template, string $userId, string $eventKey, array $vars = []): void
     {
-        // Ported with lib/server/comms.server.ts (outbox + Resend/BulkSMS dispatch).
+        try {
+            $tpls = DB::table('message_templates')->where('key', $template)->where('is_active', 1)->get(['channel', 'subject', 'body']);
+            $p = DB::table('profiles')->where('id', $userId)->first(['full_name', 'email', 'phone']);
+            if ($tpls->isEmpty() || ! $p) {
+                return;
+            }
+            $vars = ['name' => (explode(' ', trim((string) $p->full_name))[0] ?: 'there')] + $vars;
+            foreach ($tpls as $t) {
+                $recipient = $t->channel === 'email' ? $p->email : self::normalizePhone($p->phone);
+                if (! $recipient) {
+                    continue;
+                }
+                $row = self::enqueue([
+                    'event_key' => "{$eventKey}:{$t->channel}", 'channel' => $t->channel, 'template_key' => $template, 'user_id' => $userId, 'recipient' => $recipient,
+                    'subject' => mb_substr(self::render($t->subject, $vars), 0, 300), 'body' => mb_substr(self::render($t->body, $vars), 0, $t->channel === 'sms' ? 1000 : 20000),
+                ]);
+                if ($row) {
+                    self::deliver($row);
+                }
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
+    public static function dispatchDue(int $limit = 25): array
+    {
+        $out = [];
+        foreach (DB::table('message_outbox')->where('status', 'queued')->where('next_attempt_at', '<=', now())->orderBy('next_attempt_at')->limit($limit)->get(['id', 'channel', 'recipient', 'subject', 'body', 'attempts']) as $r) {
+            $s = self::deliver($r);
+            $out[$s] = ($out[$s] ?? 0) + 1;
+        }
+        return $out;
+    }
+
+    /** Called only after a successful enrollment write. Failure must never undo enrollment. */
     public static function staffEnrollment(string $enrollmentId): void
     {
-        // Ported with lib/server/staff-email.server.ts.
+        try {
+            $e = DB::table('enrollments as e')->leftJoin('courses as c', 'c.id', '=', 'e.course_id')->leftJoin('profiles as p', 'p.id', '=', 'e.user_id')->where('e.id', $enrollmentId)
+                ->first(['e.id', 'e.user_id', 'e.status', 'e.expires_at', 'e.source', 'c.title', 'p.full_name', 'p.email']);
+            $tpl = DB::table('message_templates')->where('key', 'staff_enrollment')->where('channel', 'email')->first(['subject', 'body', 'is_active']);
+            if (! $e || $e->status !== 'active' || ($e->expires_at && \Carbon\CarbonImmutable::parse($e->expires_at, 'UTC')->lte(now('UTC')))) {
+                return;
+            }
+            if (! $tpl || ! $tpl->is_active) {
+                return;
+            }
+            $cfg = json_decode($tpl->body, true);
+            if (! is_array($cfg) || empty($cfg['recipients']) || empty($cfg['message'])) {
+                return;
+            }
+            $vars = ['student_name' => $e->full_name ?? 'Student', 'student_email' => $e->email ?? 'Not provided', 'item' => $e->title ?? 'Course', 'source' => $e->source,
+                'url' => self::siteOrigin().'/admin/enrollments'];
+            foreach (array_unique(array_map(fn ($r) => strtolower(trim($r)), $cfg['recipients'])) as $to) {
+                $row = self::enqueue(['event_key' => "staff_enrollment:{$e->id}:{$to}", 'channel' => 'email', 'template_key' => 'staff_enrollment', 'user_id' => $e->user_id, 'recipient' => $to,
+                    'subject' => self::render($tpl->subject, $vars), 'body' => self::render($cfg['message'], $vars)]);
+                if ($row) {
+                    self::deliver($row);
+                }
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
-    public static function passwordReset(\App\Models\User $user, string $token): void
+    public static function passwordReset(User $user, string $token): void
     {
-        // Ported with the comms module: sends the reset link {APP_URL}/reset-password?token=...&email=...
+        try {
+            $url = self::siteOrigin().'/reset-password?'.http_build_query(['token' => $token, 'email' => $user->email]);
+            $row = self::enqueue(['event_key' => 'password_reset:'.$user->id.':'.substr(sha1($token), 0, 12), 'channel' => 'email', 'template_key' => 'password_reset', 'user_id' => $user->id, 'recipient' => $user->email,
+                'subject' => 'Reset your Hatmee IT Academy password', 'body' => "Hello,\n\nWe received a request to reset your password. Open this link to choose a new one (valid for 60 minutes):\n\n{$url}\n\nIf you did not ask for this, you can ignore this message.\n\n— Hatmee IT Academy"]);
+            if ($row) {
+                self::deliver($row);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }
