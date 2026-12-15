@@ -1,0 +1,61 @@
+name: Server check (cPanel connectivity report)
+
+on:
+  push:
+    branches: [server-check]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare SSH key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_PASSPHRASE: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -p -P "$SSH_KEY_PASSPHRASE" -N "" -f ~/.ssh/deploy_key >/dev/null || echo "KEY_PASSPHRASE_PROBLEM" > /tmp/keyfail
+          ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Run server check
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p reports
+          {
+            echo "# Server check $(date -u +%FT%TZ)"
+            [ -f /tmp/keyfail ] && echo "SSH key: passphrase did NOT unlock the key"
+            if timeout 30 ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "echo SSH_LOGIN=OK" 2>/tmp/ssherr; then
+              ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" \
+                "DB_DATABASE='$DB_DATABASE' DB_USERNAME='$DB_USERNAME' DB_PASSWORD='$DB_PASSWORD' SUPABASE_URL='$SUPABASE_URL' SUPABASE_DB_URL='$SUPABASE_DB_URL' bash -s" < scripts/server-check.sh 2>&1
+            else
+              echo "SSH_LOGIN=FAILED"
+              sed -E 's/[A-Za-z0-9._-]+@[A-Za-z0-9.-]+/USER@HOST/g' /tmp/ssherr | head -5
+            fi
+          } > reports/server-check.txt 2>&1 || true
+          cat reports/server-check.txt
+
+      - name: Commit report
+        run: |
+          git config user.name "server-check"
+          git config user.email "actions@users.noreply.github.com"
+          git add reports/server-check.txt
+          git commit -m "server check report [skip ci]" || true
+          git push origin HEAD:server-check
