@@ -271,6 +271,8 @@ class Gateways
                     return 'already_paid';
                 }
                 DB::table('orders')->where('id', $o->id)->update(['status' => 'paid', 'paid_at' => now(), 'gateway' => $a->gateway]);
+                \App\Support\Earnings::onOrderStatus($o->id, 'paid');
+                \App\Support\Cms::auditRow(null, 'update', 'orders', $o->id, 'paid');
                 $now = now('UTC');
                 if ($o->plan_id) {
                     $per = DB::table('membership_plans')->where('id', $o->plan_id)->value('period');

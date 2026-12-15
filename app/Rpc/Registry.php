@@ -9,6 +9,7 @@ use App\Rpc\Handlers\FinanceHandlers;
 use App\Rpc\Handlers\LearningHandlers;
 use App\Rpc\Handlers\LmsHandlers;
 use App\Rpc\Handlers\MembershipHandlers;
+use App\Rpc\Handlers\MentorHandlers;
 use App\Rpc\Handlers\PaymentsHandlers;
 use App\Rpc\Handlers\PublicHandlers;
 use App\Rpc\Handlers\SiteHandlers;
@@ -34,6 +35,7 @@ class Registry
             StudentsHandlers::routes(),
             CmsHandlers::routes(),
             FinanceHandlers::routes(),
+            MentorHandlers::routes(),
             PaymentsHandlers::routes(),
         );
     }

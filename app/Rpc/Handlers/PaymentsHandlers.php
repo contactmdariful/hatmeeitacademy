@@ -249,6 +249,8 @@ class PaymentsHandlers
                 }
                 DB::table('refund_requests')->where('id', $r->id)->update(['status' => 'refunded', 'staff_note' => $note, 'refund_trx_id' => $ref, 'reviewed_by' => $c->uid(), 'reviewed_at' => now()]);
                 DB::table('orders')->where('id', $o->id)->update(['status' => 'refunded', 'refunded_at' => now()]);
+                \App\Support\Earnings::onOrderStatus($o->id, 'refunded');
+                \App\Support\Cms::auditRow($c->uid(), 'update', 'orders', $o->id, 'refunded');
                 if ($o->plan_id) {
                     DB::table('memberships')->where('user_id', $o->user_id)->where('plan_id', $o->plan_id)->update(['status' => 'cancelled', 'note' => 'Refunded']);
                 } else {
