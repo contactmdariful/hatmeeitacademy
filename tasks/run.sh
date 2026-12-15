@@ -2,5 +2,6 @@
 set -uo pipefail
 cd "$HOME/hatmee_app" || exit 1
 echo "== task start $(date -u +%FT%TZ)"
-grep -E "^\[20[0-9-]+ [0-9:]+\] production.ERROR" storage/logs/laravel*.log 2>/dev/null | tail -8 | cut -c1-420
+ls -la storage/logs 2>&1 | tail -5
+for f in storage/logs/*.log; do echo "--- $f"; grep -nE "ERROR|Exception" "$f" | tail -6 | cut -c1-380; done
 echo "== task end"
