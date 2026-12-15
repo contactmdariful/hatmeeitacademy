@@ -3,6 +3,7 @@
 namespace App\Rpc;
 
 use App\Rpc\Handlers\AccessHandlers;
+use App\Rpc\Handlers\AdminHandlers;
 use App\Rpc\Handlers\AuthHandlers;
 use App\Rpc\Handlers\CmsHandlers;
 use App\Rpc\Handlers\FinanceHandlers;
@@ -36,6 +37,7 @@ class Registry
             CmsHandlers::routes(),
             FinanceHandlers::routes(),
             MentorHandlers::routes(),
+            AdminHandlers::routes(),
             PaymentsHandlers::routes(),
         );
     }
