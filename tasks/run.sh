@@ -1,25 +1,21 @@
 #!/usr/bin/env bash
 set -uo pipefail
-PHP=/opt/cpanel/ea-php84/root/usr/bin/php
-APP="$HOME/hatmee_app"
 echo "== task start $(date -u +%FT%TZ)"
-cd "$APP" || { echo "app folder missing"; exit 1; }
-# 1) Encryption key: generated on the server, stored only in ~/hatmee_app/.env, never printed.
-if grep -q '^CREDENTIALS_ENCRYPTION_KEY=.\+' .env; then echo "encryption key already present"; else
-  printf '\nCREDENTIALS_ENCRYPTION_KEY="%s"\n' "$(openssl rand -hex 32)" >> .env && echo "encryption key created"
-fi
-$PHP artisan config:cache 2>&1 | tail -1
-# 2) Scheduler cron line (idempotent; existing lines are kept unchanged).
-LINE="* * * * * cd $APP && $PHP artisan schedule:run >> /dev/null 2>&1 # hatmee-scheduler"
-CUR="$(crontab -l 2>/dev/null || true)"
-echo "crontab lines before: $(printf '%s' "$CUR" | grep -c .)"
-if printf '%s\n' "$CUR" | grep -q "hatmee-scheduler"; then echo "scheduler line already present"; else
-  { [ -n "$CUR" ] && printf '%s\n' "$CUR"; printf '%s\n' "$LINE"; } | crontab - && echo "scheduler line added"
-fi
-echo "crontab lines after: $(crontab -l 2>/dev/null | grep -c .)"
-echo "hatmee lines: $(crontab -l 2>/dev/null | grep -c hatmee-scheduler)"
-$PHP artisan schedule:list 2>&1 | cut -c1-160
-# 3) Check the key works (round trip through the app's own encrypt/decrypt, nothing stored).
-$PHP artisan tinker --execute='$k=hash("sha256",config("hatmee.env.CREDENTIALS_ENCRYPTION_KEY"),true);$e=App\Support\Creds::encrypt($k,"x");echo App\Support\Creds::decrypt($k,$e["ciphertext"],$e["iv"])==="x"?"key roundtrip OK":"key roundtrip FAIL";' 2>&1 | tail -1
-$PHP artisan hatmee:smoke 2>&1 | grep -v "^OK" | cut -c1-200
+echo "cron lines with hatmee-scheduler: $(crontab -l 2>/dev/null | grep -c hatmee-scheduler)"
+cd "$HOME/hatmee_app" || exit 1
+/opt/cpanel/ea-php84/root/usr/bin/php -r '
+require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+use Illuminate\Support\Facades\DB;
+echo "last integration tests:\n";
+foreach (DB::table("audit_logs")->where("action","integration.test")->orderByDesc("created_at")->limit(5)->get(["entity_id","details","created_at"]) as $a) echo "  ", $a->created_at, " ", $a->entity_id, " ", mb_substr((string)$a->details,0,260), "\n";
+echo "recent outbox errors:\n";
+foreach (DB::table("message_outbox")->orderByDesc("created_at")->limit(6)->get(["channel","status","attempts","last_error","created_at"]) as $o) echo "  ", $o->created_at, " ", $o->channel, " ", $o->status, " ", $o->attempts, " ", mb_substr((string)$o->last_error,0,160), "\n";
+App\Support\Creds::load(true);
+$html = App\Support\MailLayout::wrap("Test subject", "Hello,\n\nBody text.\n\n[[Open|https://hatmeeitacademy.com]]");
+echo "html bytes: ", strlen($html), "\n";
+try {
+  $id = App\Rpc\Comms::sendEmail("hatmeeitacademy@gmail.com", "Hatmee IT Academy — audit test", "Hello,\n\nThis is an audit test of the branded email.\n\n[[Open the Website|https://hatmeeitacademy.com]]");
+  echo "SEND OK id=", $id, "\n";
+} catch (Throwable $e) { echo "SEND FAILED: ", get_class($e), ": ", mb_substr(preg_replace("/\\s+/"," ",$e->getMessage()),0,500), "\n"; }
+'
 echo "== task end"
