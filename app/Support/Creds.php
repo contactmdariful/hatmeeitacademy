@@ -102,4 +102,134 @@ class Creds
         self::load();
         return isset(self::$locked[$name]);
     }
+
+    // ---- admin write side ----
+    public static function oldKey(): ?string { return self::key('CREDENTIALS_ENCRYPTION_KEY'); }
+    public static function nextKey(): ?string { return self::key('CREDENTIALS_ENCRYPTION_KEY_NEXT'); }
+
+    public static function rows(): array
+    {
+        return DB::table('integration_credentials')->get(['name', 'ciphertext', 'iv', 'ciphertext_next', 'iv_next', 'key_version', 'row_version'])->all();
+    }
+
+    /** Compare-and-swap on row_version so concurrent saves are never silently overwritten. */
+    public static function save(array $values, string $userId): void
+    {
+        $ok = self::oldKey();
+        $nk = self::nextKey();
+        if (! $ok && ! $nk) {
+            throw new \RuntimeException('Encryption key not set on this server, so credentials cannot be saved here.');
+        }
+        foreach ($values as $name => $value) {
+            $cur = DB::table('integration_credentials')->where('name', $name)->first(['row_version']);
+            $patch = ['updated_by' => $userId, 'updated_at' => now()];
+            if ($ok) {
+                $e = self::encrypt($ok, $value);
+                $patch += ['ciphertext' => $e['ciphertext'], 'iv' => $e['iv']];
+            }
+            if ($nk) {
+                $e = self::encrypt($nk, $value);
+                $patch += ['ciphertext_next' => $e['ciphertext'], 'iv_next' => $e['iv'], 'key_version' => 2];
+            }
+            if (! $cur) {
+                $patch += ['name' => $name, 'row_version' => 1];
+                $patch += ['ciphertext' => '', 'iv' => ''];
+                DB::table('integration_credentials')->insert($patch);
+                continue;
+            }
+            $q = DB::table('integration_credentials')->where('name', $name);
+            $cur->row_version === null ? $q->whereNull('row_version') : $q->where('row_version', $cur->row_version);
+            $patch['row_version'] = ((int) $cur->row_version) + 1;
+            if (! $q->update($patch)) {
+                throw new \RuntimeException('This credential was just changed by someone else. Reload and try again.');
+            }
+        }
+        self::load(true);
+    }
+
+    public static function clear(array $names): void
+    {
+        DB::table('integration_credentials')->whereIn('name', $names)->delete();
+        self::load(true);
+    }
+
+    public static function migrateToNext(): array
+    {
+        $ok = self::oldKey();
+        $nk = self::nextKey();
+        if (! $ok) {
+            throw new \RuntimeException('The current encryption key is not set on this server. Run this on the site that has it.');
+        }
+        if (! $nk) {
+            throw new \RuntimeException('CREDENTIALS_ENCRYPTION_KEY_NEXT is not set on this server.');
+        }
+        $res = ['migrated' => [], 'already' => [], 'unreadable' => [], 'verifyFailed' => [], 'conflicts' => []];
+        foreach (self::rows() as $r) {
+            if ((int) $r->key_version === 2 && self::decrypt($nk, $r->ciphertext_next, $r->iv_next) !== null) {
+                $res['already'][] = $r->name;
+                continue;
+            }
+            $plain = self::decrypt($ok, $r->ciphertext, $r->iv);
+            if ($plain === null) {
+                $res['unreadable'][] = $r->name;
+                continue;
+            }
+            $e = self::encrypt($nk, $plain);
+            if (self::decrypt($nk, $e['ciphertext'], $e['iv']) !== $plain) {
+                $res['verifyFailed'][] = $r->name;
+                continue;
+            }
+            $q = DB::table('integration_credentials')->where('name', $r->name)->where('ciphertext', $r->ciphertext);
+            $r->row_version === null ? $q->whereNull('row_version') : $q->where('row_version', $r->row_version);
+            $n = $q->update(['ciphertext_next' => $e['ciphertext'], 'iv_next' => $e['iv'], 'key_version' => 2, 'row_version' => ((int) $r->row_version) + 1]);
+            $res[$n ? 'migrated' : 'conflicts'][] = $r->name;
+        }
+        self::load(true);
+        return $res;
+    }
+
+    public static function rollback(): array
+    {
+        $ok = self::oldKey();
+        if (! $ok) {
+            throw new \RuntimeException('The current encryption key is not set on this server. Run this on the site that has it.');
+        }
+        $res = ['reverted' => [], 'kept' => []];
+        foreach (self::rows() as $r) {
+            if ((int) $r->key_version !== 2) {
+                continue;
+            }
+            if (self::decrypt($ok, $r->ciphertext, $r->iv) === null) {
+                $res['kept'][] = $r->name;
+                continue;
+            }
+            $q = DB::table('integration_credentials')->where('name', $r->name);
+            $r->row_version === null ? $q->whereNull('row_version') : $q->where('row_version', $r->row_version);
+            $n = $q->update(['key_version' => null, 'row_version' => ((int) $r->row_version) + 1]);
+            $res[$n ? 'reverted' : 'kept'][] = $r->name;
+        }
+        self::load(true);
+        return $res;
+    }
+
+    public static function audit(array $names): array
+    {
+        $ok = self::oldKey();
+        $nk = self::nextKey();
+        $by = [];
+        foreach (self::rows() as $r) {
+            $by[$r->name] = $r;
+        }
+        $out = [];
+        foreach ($names as $n) {
+            $r = $by[$n] ?? null;
+            $oldOk = $r && $ok ? self::decrypt($ok, $r->ciphertext, $r->iv) !== null : null;
+            $newOk = $r && $nk && $r->ciphertext_next ? self::decrypt($nk, $r->ciphertext_next, $r->iv_next) !== null : ($r && $nk ? false : null);
+            $readable = $r ? self::readRow($r, $ok, $nk) !== null : false;
+            $host = (bool) self::envName($n);
+            $out[] = ['name' => $n, 'stored' => (bool) $r, 'decryptsWithCurrentKey' => $oldOk, 'decryptsWithNextKey' => $newOk, 'migrated' => $r && (int) $r->key_version === 2, 'hostingSecret' => $host,
+                'effective' => $readable ? 'admin' : ($host ? 'hosting_fallback' : ($r ? 'admin_unreadable' : 'missing'))];
+        }
+        return ['currentKeySet' => (bool) self::envName('CREDENTIALS_ENCRYPTION_KEY'), 'nextKeySet' => (bool) self::envName('CREDENTIALS_ENCRYPTION_KEY_NEXT'), 'rows' => $out];
+    }
 }

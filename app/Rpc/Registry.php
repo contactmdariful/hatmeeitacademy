@@ -7,6 +7,7 @@ use App\Rpc\Handlers\AdminHandlers;
 use App\Rpc\Handlers\AuthHandlers;
 use App\Rpc\Handlers\CmsHandlers;
 use App\Rpc\Handlers\FinanceHandlers;
+use App\Rpc\Handlers\IntegrationHandlers;
 use App\Rpc\Handlers\LearningHandlers;
 use App\Rpc\Handlers\LmsHandlers;
 use App\Rpc\Handlers\MembershipHandlers;
@@ -40,6 +41,7 @@ class Registry
             MentorHandlers::routes(),
             AdminHandlers::routes(),
             SupportHandlers::routes(),
+            IntegrationHandlers::routes(),
             PaymentsHandlers::routes(),
         );
     }
