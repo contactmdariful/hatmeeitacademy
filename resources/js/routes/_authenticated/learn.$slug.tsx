@@ -1,6 +1,7 @@
 import { sp, type SearchRaw } from "@/lib/search-params";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useCallback, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Circle, Download, Lock } from "lucide-react";
@@ -11,6 +12,9 @@ import { lq, setLessonComplete } from "@/lib/lms.functions";
 import { progressPercent, toEmbed } from "@/lib/lms-rules";
 import { CourseDiscussion } from "@/components/learn/Discussion";
 import { LessonVideo } from "@/components/learn/LessonVideo";
+import { HatmeePlayer } from "@/components/learn/HatmeePlayer";
+import { LessonNotes } from "@/components/learn/LessonNotes";
+import { sq } from "@/lib/study.functions";
 import { AssignmentPanel, CertificateBanner, CourseFeed, QuizPanel } from "@/components/learn/Activities";
 import { seoHead } from "@/lib/seo";
 
@@ -43,12 +47,25 @@ function Player() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+  const navigate = useNavigate();
+  const watch = useQuery({ ...sq.watch(data?.course.id ?? ""), enabled: !!data?.isStudent });
+  const timeRef = useRef<() => number>(() => 0);
+  const seekRef = useRef<(s: number) => void>(() => undefined);
+  const [tab, setTab] = useState<"about" | "notes" | "qa">("about");
+  const onAuto = useCallback((r: { lessonId: string; certificateCode: string | null }) => {
+    qc.setQueryData(lq.player(slug).queryKey, (old: any) => (old ? { ...old, completed: [...new Set([...old.completed, r.lessonId])] } : old));
+    qc.invalidateQueries({ queryKey: ["me", "courses"] });
+    qc.invalidateQueries({ queryKey: ["me", "watch"] });
+    if (r.certificateCode) { toast.success("Course completed — your certificate is ready!"); qc.invalidateQueries({ queryKey: ["me", "player", slug] }); }
+  }, [qc, slug]);
   if (!data) return null;
   const flat = data.outline.flatMap((s) => s.lessons);
   const current = flat.find((l) => l.id === lessonId) ?? flat.find((l) => !data.completed.includes(l.id)) ?? flat[0];
   const idx = current ? flat.indexOf(current) : -1;
   const pct = progressPercent(data.completed.filter((id) => flat.some((l) => l.id === id)).length, flat.length);
-  const embed = current ? toEmbed(current.video_url) : null;
+  // Students get the stream from the Hatmee player; staff previews still have the raw link.
+  const embed = current && !(current as any).has_video ? toEmbed(current.video_url) : null;
+  const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1]! : null;
   const done = current ? data.completed.includes(current.id) : false;
 
   return (
@@ -73,7 +90,10 @@ function Player() {
                 <Lock className="mx-auto mb-2 h-6 w-6" />This lesson unlocks on {new Date(current.unlocks_at!).toLocaleDateString()}.
               </div>
             )}
-            {embed && <LessonVideo embed={embed} title={current.title} />}
+            {(current as any).has_video ? (
+              <HatmeePlayer key={current.id} lessonId={current.id} title={current.title} onAutoComplete={data.isStudent ? onAuto : undefined} timeRef={timeRef} seekRef={seekRef}
+                nextTitle={next && !next.locked ? next.title : null} onEnded={next && !next.locked ? () => navigate({ to: "/learn/$slug", params: { slug }, search: { lesson: next.id } }) : undefined} />
+            ) : embed && <LessonVideo embed={embed} title={current.title} />}
             <h1 className="mt-5 text-2xl font-bold">{current.title}</h1>
             <div className="mt-4 flex flex-wrap gap-2">
               {data.canLearn && current.lesson_type !== "quiz" && current.lesson_type !== "assignment" && !current.locked && (
@@ -85,7 +105,20 @@ function Player() {
                 <Button asChild variant="outline"><a href={current.attachment_url} target="_blank" rel="noreferrer"><Download className="mr-1 h-4 w-4" />Resource</a></Button>
               )}
             </div>
-            {current.body && <div className="mt-6"><Markdown>{current.body}</Markdown></div>}
+            {data.canLearn && !current.locked ? (
+              <div className="mt-6">
+                <div role="tablist" className="flex gap-1 border-b border-border">
+                  {([["about", "Lesson"], ["notes", "My notes"], ["qa", "Q&A"]] as const).map(([k, label]) => (
+                    <button key={k} role="tab" aria-selected={tab === k} type="button" onClick={() => setTab(k)} className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === k ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>{label}</button>
+                  ))}
+                </div>
+                <div className="pt-4">
+                  {tab === "about" && (current.body ? <Markdown>{current.body}</Markdown> : <p className="text-sm text-muted-foreground">No written notes for this lesson.</p>)}
+                  {tab === "notes" && <LessonNotes key={current.id} lessonId={current.id} getTime={(current as any).has_video ? () => timeRef.current() : undefined} seek={(s) => { seekRef.current(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
+                  {tab === "qa" && <CourseDiscussion key={current.id} courseId={data.course.id} canPost={data.canLearn} lessonId={current.id} lessonTitle={current.title} embedded />}
+                </div>
+              </div>
+            ) : current.body && <div className="mt-6"><Markdown>{current.body}</Markdown></div>}
             {!current.locked && current.lesson_type === "quiz" && <QuizPanel key={current.id} lessonId={current.id} slug={slug} canSubmit={data.isStudent} />}
             {!current.locked && current.lesson_type === "assignment" && <AssignmentPanel key={current.id} lessonId={current.id} slug={slug} canSubmit={data.isStudent} />}
             <div className="mt-8 flex justify-between">
@@ -94,7 +127,6 @@ function Player() {
             </div>
           </div>
         )}
-        <CourseDiscussion courseId={data.course.id} canPost={data.canLearn} />
       </main>
       <aside className="border-t border-border bg-card lg:w-80 lg:border-l lg:border-t-0">
         <div className="p-4">
@@ -110,7 +142,7 @@ function Player() {
                 <Link key={l.id} to="/learn/$slug" params={{ slug }} search={{ lesson: l.id }}
                   className={`flex items-center gap-2 px-4 py-2 text-sm hover:bg-muted ${current?.id === l.id ? "bg-primary-soft font-medium text-primary" : ""}`}>
                   {data.completed.includes(l.id) ? <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> : <Circle className="h-4 w-4 shrink-0 text-muted-foreground" />}
-                  <span className="flex-1">{l.title}</span>
+                  <span className="flex-1">{l.title}{!data.completed.includes(l.id) && (watch.data?.[l.id]?.pct ?? 0) > 0 && <span className="mt-1 block h-1 overflow-hidden rounded-full bg-muted"><span className="block h-full bg-primary/70" style={{ width: `${watch.data![l.id]!.pct}%` }} /></span>}</span>
                   {((!data.canLearn && !l.is_preview) || l.locked) && <Lock className="h-3 w-3" />}
                 </Link>
               ))}

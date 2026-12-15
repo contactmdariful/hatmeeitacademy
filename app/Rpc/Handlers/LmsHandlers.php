@@ -128,6 +128,11 @@ class LmsHandlers
             } else {
                 $o = array_merge($o, ['locked' => false, 'unlocks_at' => null]);
             }
+            // The player fetches the stream per lesson (lib/study.functions:playback); students never get raw video links.
+            $o['has_video'] = (bool) \App\Support\Video::parse($l->video_url) && ! ($o['locked'] ?? false);
+            if (! $seeAll) {
+                $o['video_url'] = null;
+            }
             $shaped[] = $o;
         }
         $secs = array_merge([['id' => null, 'title' => 'Lessons', 'sort_order' => -1]], $sections->map(fn ($s) => (array) $s)->all());

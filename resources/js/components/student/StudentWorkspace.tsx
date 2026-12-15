@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ArrowRight, Award, BookOpen, CalendarDays, CheckCircle2, Flame, GraduationCap, Heart, Play, TrendingUp, Video } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -14,10 +14,10 @@ import { markMessagesSeen, studentFeedQuery, toggleWishlist, wishlistQuery } fro
 import { progressPercent } from "@/lib/lms-rules";
 import { classState, courseTab, timeAgo } from "@/lib/student-rules";
 import heroImage from "@/assets/student-hero-3d.webp";
+import { fmtTime, sq, type ContinueItem } from "@/lib/study.functions";
 import supportImage from "@/assets/student-support-3d.webp";
 import { StudentShell } from "./StudentShell";
 import { Markdown } from "@/components/site/Markdown";
-import { useQuery } from "@tanstack/react-query";
 import { formatBdt } from "@/lib/format";
 
 export type StudentView="dashboard"|"courses"|"learning-path"|"live-classes"|"assignments"|"certificates"|"messages"|"activity"|"wishlist";
@@ -25,13 +25,16 @@ const titles:Record<StudentView,string>={dashboard:"Dashboard",courses:"My Cours
 export function StudentWorkspace({view}:{view:StudentView}) {
  const {data:courses}=useSuspenseQuery(lq.myCourses());const {data:certs}=useSuspenseQuery(learnq.certificates());const {data:access}=useSuspenseQuery(myAccessQuery());
  const {data:feed}=useSuspenseQuery(studentFeedQuery());
- const continuing=courses.find(c=>c.active&&c.done<c.total) || courses.find(c=>c.active);
+ // Prefer the course the student actually watched last (resume to that lesson), then the first unfinished one.
+ const recent=useQuery(sq.continue()).data?.[0];
+ const continuing=(recent&&courses.find(c=>c.active&&c.course.slug===recent.slug&&c.done<c.total)) || courses.find(c=>c.active&&c.done<c.total) || courses.find(c=>c.active);
  return <StudentShell><div className="mx-auto max-w-[1300px] space-y-6">
   {view!=="dashboard"&&<h1 className="pt-2 text-2xl font-bold">{titles[view]}</h1>}
-  {view==="dashboard"?<Dashboard name={access.profile.full_name || "Student"} courses={courses} certs={certs.filter(c=>!c.revoked).length} continuing={continuing} />:view==="courses"?<CourseList />:view==="learning-path"?<LearningPath />:view==="live-classes"?<LiveClasses />:view==="assignments"?<Assignments />:view==="certificates"?<Certificates />:view==="activity"?<Activity />:view==="wishlist"?<Wishlist />:<Messages />}
+  {view==="dashboard"?<Dashboard name={access.profile.full_name || "Student"} courses={courses} certs={certs.filter(c=>!c.revoked).length} continuing={continuing} resume={recent&&continuing&&recent.slug===continuing.course.slug?recent:undefined} />:view==="courses"?<CourseList />:view==="learning-path"?<LearningPath />:view==="live-classes"?<LiveClasses />:view==="assignments"?<Assignments />:view==="certificates"?<Certificates />:view==="activity"?<Activity />:view==="wishlist"?<Wishlist />:<Messages />}
  </div></StudentShell>;
 }
-function Dashboard({name,courses,certs,continuing}:{name:string;courses:any[];certs:number;continuing:any}){
+function Dashboard({name,courses,certs,continuing,resume}:{name:string;courses:any[];certs:number;continuing:any;resume?:ContinueItem}){
+ const lessonSearch=resume?{lesson:resume.lesson_id}:{};
  const {data:feed}=useSuspenseQuery(studentFeedQuery());
  const doneLessons=courses.reduce((s,c)=>s+c.done,0);const doneCourses=courses.filter(c=>courseTab(c.done,c.total)==="Completed").length;
  const pct=continuing?progressPercent(continuing.done,continuing.total):0;
@@ -41,12 +44,12 @@ function Dashboard({name,courses,certs,continuing}:{name:string;courses:any[];ce
    <section className="st-hero relative min-h-[258px] xl:h-[258px] overflow-hidden">
     <img src={heroImage} alt="Student celebrating progress on a laptop" width={1280} height={640} className="absolute inset-y-0 right-0 h-full w-full object-cover object-[78%_center] opacity-50 sm:w-[68%] sm:opacity-100 [mask-image:linear-gradient(90deg,transparent,black_30%)]" />
     <div className="absolute right-5 top-12 hidden rounded-2xl border border-primary/40 bg-background/40 px-5 py-3 text-xl font-semibold leading-tight shadow-glow backdrop-blur-md md:block"><span className="text-primary">“</span>Learn<br />Build<br />Grow<span className="text-primary">”</span></div>
-    <div className="relative max-w-[440px] px-6 py-8 sm:px-10 sm:py-9"><p className="text-2xl font-light text-foreground/85 sm:text-[26px]">Welcome back,</p><h1 className="mt-1 break-words text-3xl font-bold leading-tight sm:text-[38px]">{name}!</h1><p className="st-bangla mt-3 text-base leading-relaxed text-foreground/90 sm:text-[17px]">নতুন কিছু শিখুন, নিজের স্কিল বাড়ান<br />আর এগিয়ে নিন আপনার Future.</p><Button asChild className="mt-5 h-11 rounded-xl bg-gradient-cta px-5 text-sm font-semibold">{continuing?<Link to="/learn/$slug" params={{slug:continuing.course.slug}}>Continue Learning<ArrowRight /></Link>:<Link to="/courses">Explore courses<ArrowRight /></Link>}</Button></div>
+    <div className="relative max-w-[440px] px-6 py-8 sm:px-10 sm:py-9"><p className="text-2xl font-light text-foreground/85 sm:text-[26px]">Welcome back,</p><h1 className="mt-1 break-words text-3xl font-bold leading-tight sm:text-[38px]">{name}!</h1><p className="st-bangla mt-3 text-base leading-relaxed text-foreground/90 sm:text-[17px]">নতুন কিছু শিখুন, নিজের স্কিল বাড়ান<br />আর এগিয়ে নিন আপনার Future.</p><Button asChild className="mt-5 h-11 rounded-xl bg-gradient-cta px-5 text-sm font-semibold">{continuing?<Link to="/learn/$slug" params={{slug:continuing.course.slug}} search={lessonSearch}>Continue Learning<ArrowRight /></Link>:<Link to="/courses">Explore courses<ArrowRight /></Link>}</Button></div>
    </section>
    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[{t:"Enrolled Courses",v:courses.length,i:BookOpen},{t:"Completed Lessons",v:doneLessons,i:Play},{t:"Completed Courses",v:doneCourses,i:GraduationCap},{t:"Certificates",v:certs,i:Award}].map(x=><div key={x.t} className="st-card flex min-w-0 items-center gap-3 px-3.5 py-5"><span className="st-tile h-11 w-11 shrink-0"><x.i className="h-5 w-5" /></span><div className="min-w-0"><p className="text-2xl font-bold tabular-nums">{x.v}</p><p className="text-xs leading-tight text-muted-foreground sm:text-[13px]">{x.t}</p></div></div>)}</div>
    <section><SectionTitle title="Continue Learning" to="/dashboard/courses" label="View All Courses" />{continuing?<div className="st-card grid gap-5 p-3 sm:grid-cols-[216px_minmax(0,1fr)] sm:items-center">
-    <Link to="/learn/$slug" params={{slug:continuing.course.slug}} className="relative block overflow-hidden rounded-xl" aria-label={`Open ${continuing.course.title}`}><Thumb c={continuing.course} className="aspect-[216/128]" /><span className="absolute inset-0 grid place-items-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-background/70 backdrop-blur"><Play className="h-5 w-5 fill-foreground" /></span></span><span className="absolute bottom-2 right-2 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold">{continuing.done}/{continuing.total}</span></Link>
-    <div className="grid min-w-0 gap-4 pb-2 pr-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"><div className="min-w-0">{continuing.course.category?.name&&<p className="text-xs text-muted-foreground">{continuing.course.category.name}</p>}<h3 className="mt-1 text-lg font-semibold">{continuing.course.title}</h3>{mentor&&<p className="mt-1 text-xs text-muted-foreground">By {mentor}</p>}<div className="mt-4 flex items-center gap-4"><div className="st-bar flex-1"><span style={{width:`${pct}%`}} /></div><span className="text-xs text-muted-foreground">{pct}%</span></div></div><Button asChild className="h-11 rounded-xl bg-gradient-cta px-5 font-semibold"><Link to="/learn/$slug" params={{slug:continuing.course.slug}}>Continue Lesson<ArrowRight /></Link></Button></div>
+    <Link to="/learn/$slug" params={{slug:continuing.course.slug}} search={lessonSearch} className="relative block overflow-hidden rounded-xl" aria-label={`Open ${continuing.course.title}`}><Thumb c={continuing.course} className="aspect-[216/128]" /><span className="absolute inset-0 grid place-items-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-background/70 backdrop-blur"><Play className="h-5 w-5 fill-foreground" /></span></span><span className="absolute bottom-2 right-2 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold">{continuing.done}/{continuing.total}</span></Link>
+    <div className="grid min-w-0 gap-4 pb-2 pr-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"><div className="min-w-0">{continuing.course.category?.name&&<p className="text-xs text-muted-foreground">{continuing.course.category.name}</p>}<h3 className="mt-1 text-lg font-semibold">{continuing.course.title}</h3>{mentor&&<p className="mt-1 text-xs text-muted-foreground">By {mentor}</p>}{resume&&<p className="mt-1 text-xs text-primary">Left off at “{resume.lesson_title}” · {fmtTime(resume.position)}</p>}<div className="mt-4 flex items-center gap-4"><div className="st-bar flex-1"><span style={{width:`${pct}%`}} /></div><span className="text-xs text-muted-foreground">{pct}%</span></div></div><Button asChild className="h-11 rounded-xl bg-gradient-cta px-5 font-semibold"><Link to="/learn/$slug" params={{slug:continuing.course.slug}} search={lessonSearch}>{resume?"Resume Lesson":"Continue Lesson"}<ArrowRight /></Link></Button></div>
    </div>:<div className="st-card p-6"><Empty>You have no course in progress. <Link to="/courses" className="text-primary">Browse courses →</Link></Empty></div>}</section>
    <section><SectionTitle title="My Courses" to="/dashboard/courses" /><CourseList compact /></section>
   </div>

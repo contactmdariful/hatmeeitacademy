@@ -76,7 +76,11 @@ class PublicController extends Controller
     {
         $c = AdminHandlers::getPublicAppSettings()['pwa'];
         $body = ['name' => $c['name'], 'short_name' => $c['short_name'], 'description' => $c['description'], 'start_url' => '/', 'scope' => '/', 'display' => 'standalone',
-            'background_color' => $c['background_color'], 'theme_color' => $c['theme_color'], 'icons' => []];
+            'background_color' => $c['background_color'], 'theme_color' => $c['theme_color'], 'icons' => [
+            ['src' => '/icons/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => '/icons/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => '/icons/maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+        ]];
         return response(json_encode($body, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), 200, ['Content-Type' => 'application/manifest+json', 'Cache-Control' => 'public, max-age=300']);
     }
 

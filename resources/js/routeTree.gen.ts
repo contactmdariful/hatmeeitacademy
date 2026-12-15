@@ -66,9 +66,11 @@ import { Route as AuthenticatedAdminReviewsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminSeoSettingsRouteImport } from './routes/_authenticated/admin.seo-settings'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminSmsSettingsRouteImport } from './routes/_authenticated/admin.sms-settings'
+import { Route as AuthenticatedAdminStudyRemindersRouteImport } from './routes/_authenticated/admin.study-reminders'
 import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin.support'
 import { Route as AuthenticatedAdminSystemRouteImport } from './routes/_authenticated/admin.system'
 import { Route as AuthenticatedAdminUnfinishedOrdersRouteImport } from './routes/_authenticated/admin.unfinished-orders'
+import { Route as AuthenticatedAdminVideoHostingRouteImport } from './routes/_authenticated/admin.video-hosting'
 import { Route as AuthenticatedDashboardActivityRouteImport } from './routes/_authenticated/dashboard_.activity'
 import { Route as AuthenticatedDashboardAssignmentsRouteImport } from './routes/_authenticated/dashboard_.assignments'
 import { Route as AuthenticatedDashboardCertificatesRouteImport } from './routes/_authenticated/dashboard_.certificates'
@@ -417,6 +419,12 @@ const AuthenticatedAdminSmsSettingsRoute =
     path: '/sms-settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminStudyRemindersRoute =
+  AuthenticatedAdminStudyRemindersRouteImport.update({
+    id: '/study-reminders',
+    path: '/study-reminders',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminSupportRoute =
   AuthenticatedAdminSupportRouteImport.update({
     id: '/support',
@@ -433,6 +441,12 @@ const AuthenticatedAdminUnfinishedOrdersRoute =
   AuthenticatedAdminUnfinishedOrdersRouteImport.update({
     id: '/unfinished-orders',
     path: '/unfinished-orders',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminVideoHostingRoute =
+  AuthenticatedAdminVideoHostingRouteImport.update({
+    id: '/video-hosting',
+    path: '/video-hosting',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedDashboardActivityRoute =
@@ -724,9 +738,11 @@ export interface FileRoutesByFullPath {
   '/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
+  '/admin/study-reminders': typeof AuthenticatedAdminStudyRemindersRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/admin/system': typeof AuthenticatedAdminSystemRoute
   '/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
+  '/admin/video-hosting': typeof AuthenticatedAdminVideoHostingRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/dashboard/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -822,9 +838,11 @@ export interface FileRoutesByTo {
   '/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
+  '/admin/study-reminders': typeof AuthenticatedAdminStudyRemindersRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/admin/system': typeof AuthenticatedAdminSystemRoute
   '/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
+  '/admin/video-hosting': typeof AuthenticatedAdminVideoHostingRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/dashboard/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -924,9 +942,11 @@ export interface FileRoutesById {
   '/_authenticated/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
+  '/_authenticated/admin/study-reminders': typeof AuthenticatedAdminStudyRemindersRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
   '/_authenticated/admin/system': typeof AuthenticatedAdminSystemRoute
   '/_authenticated/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
+  '/_authenticated/admin/video-hosting': typeof AuthenticatedAdminVideoHostingRoute
   '/_authenticated/dashboard_/activity': typeof AuthenticatedDashboardActivityRoute
   '/_authenticated/dashboard_/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/_authenticated/dashboard_/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -1026,9 +1046,11 @@ export interface FileRouteTypes {
     | '/admin/seo-settings'
     | '/admin/settings'
     | '/admin/sms-settings'
+    | '/admin/study-reminders'
     | '/admin/support'
     | '/admin/system'
     | '/admin/unfinished-orders'
+    | '/admin/video-hosting'
     | '/dashboard/activity'
     | '/dashboard/assignments'
     | '/dashboard/certificates'
@@ -1124,9 +1146,11 @@ export interface FileRouteTypes {
     | '/admin/seo-settings'
     | '/admin/settings'
     | '/admin/sms-settings'
+    | '/admin/study-reminders'
     | '/admin/support'
     | '/admin/system'
     | '/admin/unfinished-orders'
+    | '/admin/video-hosting'
     | '/dashboard/activity'
     | '/dashboard/assignments'
     | '/dashboard/certificates'
@@ -1225,9 +1249,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/seo-settings'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/sms-settings'
+    | '/_authenticated/admin/study-reminders'
     | '/_authenticated/admin/support'
     | '/_authenticated/admin/system'
     | '/_authenticated/admin/unfinished-orders'
+    | '/_authenticated/admin/video-hosting'
     | '/_authenticated/dashboard_/activity'
     | '/_authenticated/dashboard_/assignments'
     | '/_authenticated/dashboard_/certificates'
@@ -1701,6 +1727,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSmsSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/study-reminders': {
+      id: '/_authenticated/admin/study-reminders'
+      path: '/study-reminders'
+      fullPath: '/admin/study-reminders'
+      preLoaderRoute: typeof AuthenticatedAdminStudyRemindersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/support': {
       id: '/_authenticated/admin/support'
       path: '/support'
@@ -1720,6 +1753,13 @@ declare module '@tanstack/react-router' {
       path: '/unfinished-orders'
       fullPath: '/admin/unfinished-orders'
       preLoaderRoute: typeof AuthenticatedAdminUnfinishedOrdersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/video-hosting': {
+      id: '/_authenticated/admin/video-hosting'
+      path: '/video-hosting'
+      fullPath: '/admin/video-hosting'
+      preLoaderRoute: typeof AuthenticatedAdminVideoHostingRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/dashboard_/activity': {
@@ -2025,9 +2065,11 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminSeoSettingsRoute: typeof AuthenticatedAdminSeoSettingsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminSmsSettingsRoute: typeof AuthenticatedAdminSmsSettingsRoute
+  AuthenticatedAdminStudyRemindersRoute: typeof AuthenticatedAdminStudyRemindersRoute
   AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
   AuthenticatedAdminSystemRoute: typeof AuthenticatedAdminSystemRoute
   AuthenticatedAdminUnfinishedOrdersRoute: typeof AuthenticatedAdminUnfinishedOrdersRoute
+  AuthenticatedAdminVideoHostingRoute: typeof AuthenticatedAdminVideoHostingRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminContentResourceRoute: typeof AuthenticatedAdminContentResourceRoute
   AuthenticatedAdminStudentsIdRoute: typeof AuthenticatedAdminStudentsIdRoute
@@ -2074,10 +2116,12 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminSeoSettingsRoute: AuthenticatedAdminSeoSettingsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminSmsSettingsRoute: AuthenticatedAdminSmsSettingsRoute,
+  AuthenticatedAdminStudyRemindersRoute: AuthenticatedAdminStudyRemindersRoute,
   AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
   AuthenticatedAdminSystemRoute: AuthenticatedAdminSystemRoute,
   AuthenticatedAdminUnfinishedOrdersRoute:
     AuthenticatedAdminUnfinishedOrdersRoute,
+  AuthenticatedAdminVideoHostingRoute: AuthenticatedAdminVideoHostingRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminContentResourceRoute:
     AuthenticatedAdminContentResourceRoute,

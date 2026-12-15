@@ -372,9 +372,13 @@ class MembershipHandlers
         if (! $c->isEnrolled($cid) && ! $c->canTeach($cid, 'learning.announce')) {
             return ['threads' => [], 'me' => $c->uid(), 'canModerate' => $canModerate];
         }
-        $rows = DB::table('course_posts as p')->leftJoin('profiles as a', 'a.id', '=', 'p.user_id')->where('p.course_id', $cid)->orderBy('p.created_at')->limit(500)
-            ->get(['p.id', 'p.parent_id', 'p.user_id', 'p.body', 'p.is_staff', 'p.created_at', 'a.full_name'])
-            ->map(fn ($r) => Shape::row('course_posts', $r, ['id', 'parent_id', 'user_id', 'body', 'is_staff', 'created_at']) + ['author' => $r->full_name !== null ? ['full_name' => $r->full_name] : null])->all();
+        // Optional lesson filter: a question asked on a lesson shows there (replies follow their thread).
+        $lessonId = ! empty($d['lessonId']) ? self::uuid($d['lessonId']) : null;
+        $rows = DB::table('course_posts as p')->leftJoin('profiles as a', 'a.id', '=', 'p.user_id')->leftJoin('lessons as l', 'l.id', '=', 'p.lesson_id')->where('p.course_id', $cid)
+            ->when($lessonId, fn ($q) => $q->where(fn ($w) => $w->where('p.lesson_id', $lessonId)->orWhereIn('p.parent_id', DB::table('course_posts')->where('lesson_id', $lessonId)->whereNull('parent_id')->select('id'))))
+            ->orderBy('p.created_at')->limit(500)
+            ->get(['p.id', 'p.parent_id', 'p.user_id', 'p.body', 'p.is_staff', 'p.created_at', 'p.lesson_id', 'l.title as lesson_title', 'a.full_name'])
+            ->map(fn ($r) => Shape::row('course_posts', $r, ['id', 'parent_id', 'user_id', 'body', 'is_staff', 'created_at']) + ['lesson_id' => $r->lesson_id, 'lesson_title' => $r->lesson_title, 'author' => $r->full_name !== null ? ['full_name' => $r->full_name] : null])->all();
         $threads = [];
         foreach (array_reverse(array_values(array_filter($rows, fn ($p) => ! $p['parent_id']))) as $p) {
             $threads[] = $p + ['replies' => array_values(array_filter($rows, fn ($r) => $r['parent_id'] === $p['id']))];
@@ -401,7 +405,11 @@ class MembershipHandlers
                 throw new RpcException("Can't reply to this post.");
             }
         }
-        DB::table('course_posts')->insert(['id' => (string) Str::uuid(), 'course_id' => $cid, 'parent_id' => $parent, 'user_id' => $c->uid(), 'body' => $body, 'is_staff' => $teach]);
+        $lessonId = ! $parent && ! empty($d['lessonId']) ? self::uuid($d['lessonId']) : null;
+        if ($lessonId && ! DB::table('lessons')->where('id', $lessonId)->where('course_id', $cid)->exists()) {
+            $lessonId = null;
+        }
+        DB::table('course_posts')->insert(['id' => (string) Str::uuid(), 'course_id' => $cid, 'parent_id' => $parent, 'user_id' => $c->uid(), 'body' => $body, 'is_staff' => $teach, 'lesson_id' => $lessonId]);
         return ['ok' => true];
     }
 
