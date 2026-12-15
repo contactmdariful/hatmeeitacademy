@@ -65,6 +65,41 @@ class Ctx
         return $this->perms = array_keys($out);
     }
 
+    public function isStudentOnly(): bool
+    {
+        $r = $this->roles();
+        return in_array('student', $r, true) && count(array_diff($r, ['student'])) === 0;
+    }
+
+    /** Port of is_enrolled(auth.uid(), course): active student with a live enrollment. */
+    public function isEnrolled(string $courseId): bool
+    {
+        return $this->userId && $this->activeProfile() && $this->isStudentOnly()
+            && DB::table('enrollments')->where('user_id', $this->userId)->where('course_id', $courseId)->where('status', 'active')
+                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->exists();
+    }
+
+    /** Port of can_teach(): staff, or the mentor assigned to the course, holding the permission. */
+    public function canTeach(string $courseId, string $permission): bool
+    {
+        if (! $this->can($permission)) {
+            return false;
+        }
+        $type = $this->accessType();
+        if (in_array($type, ['staff', 'super_admin'], true)) {
+            return true;
+        }
+        return $type === 'mentor' && DB::table('course_mentors as cm')->join('mentors as m', 'm.id', '=', 'cm.mentor_id')
+            ->where('cm.course_id', $courseId)->where('m.user_id', $this->userId)->exists();
+    }
+
+    public function requireStudent(): void
+    {
+        if ($this->accessType() !== 'student') {
+            throw new RpcException('Only Student accounts can use this learning action.', 403);
+        }
+    }
+
     public function requirePermission(string $key): void
     {
         if (! $this->can($key)) {
