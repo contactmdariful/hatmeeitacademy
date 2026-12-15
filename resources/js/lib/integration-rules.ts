@@ -5,7 +5,7 @@ export type IntegrationState = "not_configured" | "unverified" | "verified" | "f
 export type TestableKey = "email" | "sms" | "bkash" | "paystation" | "meta" | "tiktok";
 
 export const INTEGRATIONS: { key: IntegrationKey; secrets: string[]; optional?: string[]; setting?: "meta_pixel_id" | "tiktok_pixel_id" | "ga4_id" }[] = [
-  { key: "email", secrets: ["RESEND_API_KEY", "EMAIL_FROM"] },
+  { key: "email", secrets: ["SMTP_HOST", "SMTP_PORT", "SMTP_ENCRYPTION", "EMAIL_FROM"], optional: ["SMTP_USERNAME", "SMTP_PASSWORD", "EMAIL_FROM_NAME", "EMAIL_REPLY_TO"] },
   { key: "sms", secrets: ["BULKSMSBD_API_KEY", "BULKSMSBD_SENDER_ID"], optional: ["BULKSMSBD_BASE_URL"] },
   { key: "bkash", secrets: ["BKASH_USERNAME", "BKASH_PASSWORD", "BKASH_APP_KEY", "BKASH_APP_SECRET"], optional: ["BKASH_BASE_URL"] },
   { key: "paystation", secrets: ["PAYSTATION_MERCHANT_ID", "PAYSTATION_PASSWORD"], optional: ["PAYSTATION_BASE_URL"] },

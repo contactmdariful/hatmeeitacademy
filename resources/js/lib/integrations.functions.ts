@@ -46,6 +46,7 @@ export const getProviderDetails = createServerFn({ method: "GET" })
     const { data: attempts } = await context.supabase.from("payment_attempts").select("id, gateway, invoice_number, amount, status, created_at, verified_at").order("created_at", { ascending: false }).limit(40);
     return {
       emailFrom: cred("EMAIL_FROM") ?? null,
+      smtp: { host: cred("SMTP_HOST") ?? null, port: cred("SMTP_PORT") ?? null, encryption: cred("SMTP_ENCRYPTION") ?? null, username: cred("SMTP_USERNAME") ?? null, fromName: cred("EMAIL_FROM_NAME") ?? null, replyTo: cred("EMAIL_REPLY_TO") ?? null, passwordSet: !!cred("SMTP_PASSWORD") },
       bkashEnv: bkashEnvironment(cred("BKASH_BASE_URL")),
       paystationEnv: bkashEnvironment(cred("PAYSTATION_BASE_URL")),
       callbacks: { bkash: `${origin}/api/public/payments/bkash/callback`, paystation: `${origin}/api/public/payments/paystation/callback`, dispatch: `${origin}/api/public/comms/dispatch` },
@@ -67,11 +68,11 @@ export const runIntegrationTest = createServerFn({ method: "POST" })
     try {
       if (data.key === "email") {
         const { emailConfigured, sendEmail } = await import("./server/comms.server");
-        if (!emailConfigured()) throw new Error("Resend key or sender address is not set.");
+        if (!emailConfigured()) throw new Error("SMTP host, port and sender address are not set.");
         const { data: p } = await context.supabase.from("profiles").select("email").eq("id", context.userId).single();
         if (!p?.email) throw new Error("Your account has no email address.");
         const id = await sendEmail(p.email, "Hatmee IT Academy — test email", "This is a test email from Admin → Settings → Email.");
-        ok = true; message = `Accepted by Resend (id ${id}) for ${p.email}. Check the inbox to confirm delivery.`;
+        ok = true; message = `Accepted by the SMTP server for ${p.email} (${id}). Check the inbox to confirm delivery.`;
       } else if (data.key === "sms") {
         const { smsConfigured, sendSms } = await import("./server/comms.server");
         const { normalizeBdPhone } = await import("./comms-rules");

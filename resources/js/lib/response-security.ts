@@ -32,7 +32,7 @@ export function secureResponse(response: Response): Response {
 
 export function safeIntegrationFailure(provider: string): string {
   const messages: Record<string,string> = {
-    email:'Email test failed. Check the saved key, sender domain and provider status.',
+    email:'Email test failed. Check the SMTP host, port, encryption, username and password.',
     sms:'SMS test failed. Check the saved key, sender ID, recipient and provider status.',
     bkash:'bKash test failed. Check the saved credentials, environment and provider status.',
     paystation:'PayStation test failed. Check the saved credentials, environment and provider status.',

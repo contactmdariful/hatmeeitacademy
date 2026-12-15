@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
-/** Port of lib/server/comms.server.ts + staff-email.server.ts: templates -> outbox (idempotent by event_key) -> Resend / BulkSMS BD, with retries. */
+/** Port of lib/server/comms.server.ts + staff-email.server.ts: templates -> outbox (idempotent by event_key) -> SMTP / BulkSMS BD, with retries. */
 class Comms
 {
     public const MAX_ATTEMPTS = 5;
@@ -20,7 +20,7 @@ class Comms
 
     public static function emailConfigured(): bool
     {
-        return (bool) (Creds::get('RESEND_API_KEY') && Creds::get('EMAIL_FROM'));
+        return (bool) (Creds::get('SMTP_HOST') && Creds::get('SMTP_PORT') && Creds::get('EMAIL_FROM'));
     }
 
     public static function smsConfigured(): bool
@@ -47,14 +47,34 @@ class Comms
         return [1, 5, 30, 120][min(max($attempts, 1), 4) - 1];
     }
 
+    /** Builds the SMTP transport from the saved settings (admin panel first, hosting secrets second). */
+    private static function smtpTransport(): \Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport
+    {
+        $enc = strtolower((string) (Creds::get('SMTP_ENCRYPTION') ?: 'tls'));
+        $port = (int) Creds::get('SMTP_PORT');
+        $t = new \Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport((string) Creds::get('SMTP_HOST'), $port, $enc === 'ssl');
+        if ($enc === 'none') {
+            $t->setAutoTls(false);
+        }
+        if ($user = Creds::get('SMTP_USERNAME')) {
+            $t->setUsername($user);
+            $t->setPassword((string) Creds::get('SMTP_PASSWORD'));
+        }
+        $t->getStream()->setTimeout(15);
+        return $t;
+    }
+
+    /** Sends one plain-text email through the configured SMTP server and returns its message id. */
     public static function sendEmail(string $to, string $subject, string $body): string
     {
-        $r = Http::timeout(15)->withToken((string) Creds::get('RESEND_API_KEY'))->acceptJson()->post('https://api.resend.com/emails',
-            ['from' => Creds::get('EMAIL_FROM'), 'to' => [$to], 'subject' => $subject, 'text' => $body]);
-        if (! $r->ok() || ! $r->json('id')) {
-            throw new \RuntimeException('Resend '.$r->status().': '.($r->json('message') ?: 'send failed'));
+        $from = new \Symfony\Component\Mime\Address((string) Creds::get('EMAIL_FROM'), (string) Creds::get('EMAIL_FROM_NAME'));
+        $mail = (new \Symfony\Component\Mime\Email())->from($from)->to($to)->subject($subject)->text($body);
+        if ($reply = Creds::get('EMAIL_REPLY_TO')) {
+            $mail->replyTo($reply);
         }
-        return $r->json('id');
+        $transport = self::smtpTransport();
+        $sent = (new \Symfony\Component\Mailer\Mailer($transport))->send($mail);
+        return (string) ($sent?->getMessageId() ?? 'sent');
     }
 
     public static function sendSms(string $to, string $body): string
@@ -79,7 +99,7 @@ class Comms
         $attempts = $row->attempts + 1;
         try {
             $ref = $row->channel === 'email' ? self::sendEmail($row->recipient, $row->subject, $row->body) : self::sendSms($row->recipient, $row->body);
-            DB::table('message_outbox')->where('id', $row->id)->update(['status' => 'sent', 'attempts' => $attempts, 'provider' => $row->channel === 'email' ? 'resend' : 'bulksmsbd', 'provider_ref' => $ref, 'sent_at' => now(), 'last_error' => null]);
+            DB::table('message_outbox')->where('id', $row->id)->update(['status' => 'sent', 'attempts' => $attempts, 'provider' => $row->channel === 'email' ? 'smtp' : 'bulksmsbd', 'provider_ref' => $ref, 'sent_at' => now(), 'last_error' => null]);
             return 'sent';
         } catch (\Throwable $e) {
             $failed = $attempts >= self::MAX_ATTEMPTS;

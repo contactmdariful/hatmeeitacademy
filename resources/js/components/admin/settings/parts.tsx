@@ -31,7 +31,7 @@ const stateUi: Record<IntegrationState, { label: string; icon: typeof CheckCircl
 };
 
 /** Status, masked key presence and (where the provider supports one) a real test for one provider. */
-export function ProviderPanel({ k, title, note, settingLabel }: { k: IntegrationKey; title: string; note: string; settingLabel?: string }) {
+export function ProviderPanel({ k, title, note, settingLabel, presets }: { k: IntegrationKey; title: string; note: string; settingLabel?: string; presets?: Preset[] }) {
   const { data } = useSuspenseQuery(integrationsQuery());
   const item = data.find((d) => d.key === k)!;
   const ui = stateUi[item.state as IntegrationState];
@@ -58,14 +58,16 @@ export function ProviderPanel({ k, title, note, settingLabel }: { k: Integration
       {needsCode && <Input value={code} onChange={(e) => setCode(e.target.value.trim())} placeholder="Test event code" aria-label="Test event code" className="h-9 w-44" />}
       <Button size="sm" disabled={!configured || m.isPending || (k === "sms" && !phone) || (needsCode && !code)} onClick={() => m.mutate()}>{m.isPending && <Loader2 className="animate-spin" />}Run test</Button>
     </div>}
-    <CredentialForm k={k} fields={[...item.secrets, ...(item.optional ?? [])]} optional={(item.optional ?? []).map((o: { name: string }) => o.name)} />
+    <CredentialForm presets={presets} k={k} fields={[...item.secrets, ...(item.optional ?? [])]} optional={(item.optional ?? []).map((o: { name: string }) => o.name)} />
   </Section>;
 }
 
-const label = (n: string) => n.replace(/^(BKASH|PAYSTATION|BULKSMSBD|META|TIKTOK|GA4|RESEND)_/, "").replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+export type Preset = { label: string; values: Record<string, string> };
+const PLAIN = new Set(["SMTP_HOST", "SMTP_PORT", "SMTP_USERNAME", "EMAIL_FROM", "EMAIL_FROM_NAME", "EMAIL_REPLY_TO"]);
+const label = (n: string) => n.replace(/^(BKASH|PAYSTATION|BULKSMSBD|META|TIKTOK|GA4|SMTP)_/, "").replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
 
 /** Write-only credential editor: saved values are never sent back; blank fields keep the current value. */
-function CredentialForm({ k, fields, optional }: { k: IntegrationKey; fields: { name: string; set: boolean; source?: string | null }[]; optional: string[] }) {
+function CredentialForm({ k, fields, optional, presets }: { k: IntegrationKey; fields: { name: string; set: boolean; source?: string | null }[]; optional: string[]; presets?: Preset[] }) {
   const [v, setV] = useState<Record<string, string>>({});
   const [open, setOpen] = useState(false);
   const qc = useQueryClient(); const save = useServerFn(saveIntegrationCredentials);
@@ -77,11 +79,15 @@ function CredentialForm({ k, fields, optional }: { k: IntegrationKey; fields: { 
   if (!open) return <Button size="sm" variant="outline" onClick={() => setOpen(true)}><KeyRound />Update credentials</Button>;
   return <form className="space-y-3 rounded-lg border border-border p-4" onSubmit={(e) => { e.preventDefault(); m.mutate([]); }}>
     <p className="text-xs text-muted-foreground">Values are encrypted on the server and never shown again. Leave a field blank to keep its current value.</p>
+    {presets && <div className="flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">Quick fill:</span>{presets.map((p) => <Button key={p.label} type="button" size="sm" variant="outline" onClick={() => setV({ ...v, ...p.values })}>{p.label}</Button>)}</div>}
     <div className="grid gap-3 sm:grid-cols-2">{fields.map((f) => <div key={f.name} className="space-y-1">
       <Label htmlFor={`c-${f.name}`}>{label(f.name)}{optional.includes(f.name) && <span className="text-muted-foreground"> (optional)</span>}</Label>
-      <Input id={`c-${f.name}`} type={f.name.endsWith("_BASE_URL") || f.name.endsWith("SENDER_ID") || f.name === "EMAIL_FROM" ? "text" : "password"} autoComplete="off"
-        placeholder={f.set ? "Saved •••••• (enter to replace)" : f.name.endsWith("_BASE_URL") ? "https://… (blank = live default)" : "Not set"}
-        value={v[f.name] ?? ""} onChange={(e) => setV({ ...v, [f.name]: e.target.value })} />
+      {f.name === "SMTP_ENCRYPTION"
+        ? <select id={`c-${f.name}`} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={v[f.name] ?? ""} onChange={(e) => setV({ ...v, [f.name]: e.target.value })}>
+            <option value="">{f.set ? "Saved (choose to replace)" : "Choose…"}</option><option value="tls">STARTTLS (port 587)</option><option value="ssl">SSL/TLS (port 465)</option><option value="none">None (port 25, not secure)</option></select>
+        : <Input id={`c-${f.name}`} type={PLAIN.has(f.name) || f.name.endsWith("_BASE_URL") || f.name.endsWith("SENDER_ID") ? "text" : "password"} autoComplete="off"
+            placeholder={f.set ? "Saved •••••• (enter to replace)" : f.name.endsWith("_BASE_URL") ? "https://… (blank = live default)" : "Not set"}
+            value={v[f.name] ?? ""} onChange={(e) => setV({ ...v, [f.name]: e.target.value })} />}
       {f.source === "admin" && <button type="button" className="text-xs text-muted-foreground underline hover:text-destructive" disabled={m.isPending} onClick={() => m.mutate([f.name])}>Remove saved value</button>}
     </div>)}</div>
     <div className="flex gap-2"><Button type="submit" size="sm" disabled={m.isPending || !Object.values(v).some((x) => x.trim())}>{m.isPending && <Loader2 className="animate-spin" />}Save credentials</Button>

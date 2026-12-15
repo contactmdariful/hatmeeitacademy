@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 class IntegrationHandlers
 {
     private const INTEGRATIONS = [
-        'email' => ['secrets' => ['RESEND_API_KEY', 'EMAIL_FROM'], 'optional' => [], 'setting' => null],
+        'email' => ['secrets' => ['SMTP_HOST', 'SMTP_PORT', 'SMTP_ENCRYPTION', 'EMAIL_FROM'], 'optional' => ['SMTP_USERNAME', 'SMTP_PASSWORD', 'EMAIL_FROM_NAME', 'EMAIL_REPLY_TO'], 'setting' => null],
         'sms' => ['secrets' => ['BULKSMSBD_API_KEY', 'BULKSMSBD_SENDER_ID'], 'optional' => ['BULKSMSBD_BASE_URL'], 'setting' => null],
         'bkash' => ['secrets' => ['BKASH_USERNAME', 'BKASH_PASSWORD', 'BKASH_APP_KEY', 'BKASH_APP_SECRET'], 'optional' => ['BKASH_BASE_URL'], 'setting' => null],
         'paystation' => ['secrets' => ['PAYSTATION_MERCHANT_ID', 'PAYSTATION_PASSWORD'], 'optional' => ['PAYSTATION_BASE_URL'], 'setting' => null],
@@ -24,7 +24,7 @@ class IntegrationHandlers
         'ga4' => ['secrets' => ['GA4_API_SECRET'], 'optional' => [], 'setting' => 'ga4_id'],
     ];
     private const FAIL = [
-        'email' => 'Email test failed. Check the saved key, sender domain and provider status.',
+        'email' => 'Email test failed. Check the SMTP host, port, encryption, username and password.',
         'sms' => 'SMS test failed. Check the saved key, sender ID, recipient and provider status.',
         'bkash' => 'bKash test failed. Check the saved credentials, environment and provider status.',
         'paystation' => 'PayStation test failed. Check the saved credentials, environment and provider status.',
@@ -81,7 +81,8 @@ class IntegrationHandlers
         $origin = Comms::siteOrigin();
         Creds::load(true);
         $att = DB::table('payment_attempts')->orderByDesc('created_at')->limit(40)->get(['id', 'gateway', 'invoice_number', 'amount', 'status', 'created_at', 'verified_at']);
-        return ['emailFrom' => Creds::get('EMAIL_FROM'), 'bkashEnv' => self::env(Creds::get('BKASH_BASE_URL')), 'paystationEnv' => self::env(Creds::get('PAYSTATION_BASE_URL')),
+        return ['emailFrom' => Creds::get('EMAIL_FROM'), 'smtp' => ['host' => Creds::get('SMTP_HOST'), 'port' => Creds::get('SMTP_PORT'), 'encryption' => Creds::get('SMTP_ENCRYPTION') ?: null,
+                'username' => Creds::get('SMTP_USERNAME'), 'fromName' => Creds::get('EMAIL_FROM_NAME'), 'replyTo' => Creds::get('EMAIL_REPLY_TO'), 'passwordSet' => (bool) Creds::get('SMTP_PASSWORD')], 'bkashEnv' => self::env(Creds::get('BKASH_BASE_URL')), 'paystationEnv' => self::env(Creds::get('PAYSTATION_BASE_URL')),
             'callbacks' => ['bkash' => $origin.'/api/public/payments/bkash/callback', 'paystation' => $origin.'/api/public/payments/paystation/callback', 'dispatch' => $origin.'/api/public/comms/dispatch'],
             'attempts' => \App\Rpc\Shape::rows('payment_attempts', $att)];
     }
@@ -99,7 +100,7 @@ class IntegrationHandlers
         try {
             if ($key === 'email') {
                 if (! Comms::emailConfigured()) {
-                    throw new \RuntimeException('Resend key or sender address is not set.');
+                    throw new \RuntimeException('SMTP host, port and sender address are not set.');
                 }
                 $email = DB::table('profiles')->where('id', $c->uid())->value('email');
                 if (! $email) {
@@ -107,7 +108,7 @@ class IntegrationHandlers
                 }
                 $id = Comms::sendEmail($email, 'Hatmee IT Academy — test email', 'This is a test email from Admin → Settings → Email.');
                 $ok = true;
-                $message = "Accepted by Resend (id {$id}) for {$email}. Check the inbox to confirm delivery.";
+                $message = "Accepted by the SMTP server for {$email}. Check the inbox (and spam) to confirm delivery.";
             } elseif ($key === 'sms') {
                 if (! Comms::smsConfigured()) {
                     throw new \RuntimeException('not set');
@@ -143,6 +144,10 @@ class IntegrationHandlers
             }
         } catch (\Throwable $e) {
             $message = self::FAIL[$key];
+            if ($key === 'email') {
+                // SMTP errors name the host and the server's reply, never the password; admins need the reason to fix it.
+                $message .= ' Reason: '.mb_substr(trim(preg_replace('/\s+/', ' ', $e->getMessage())), 0, 220);
+            }
         }
         LmsHandlers::audit($c->uid(), 'integration.test', 'integration', $key, ['ok' => $ok, 'message' => $message]);
         return ['ok' => $ok, 'message' => $message];
@@ -198,6 +203,19 @@ class IntegrationHandlers
             }
             if (strlen($v) > 2000 || preg_match('/[\r\n]/', $v)) {
                 throw new RpcException("{$name}: Value must be a single line.", 422);
+            }
+            $bad = match ($name) {
+                'SMTP_HOST' => preg_match('/^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/', $v) ? null : 'Enter only the server name, like mail.example.com',
+                'SMTP_PORT' => ctype_digit($v) && (int) $v >= 1 && (int) $v <= 65535 ? null : 'Port must be a number from 1 to 65535',
+                'SMTP_ENCRYPTION' => in_array(strtolower($v), ['ssl', 'tls', 'none'], true) ? null : 'Choose ssl, tls or none',
+                'EMAIL_FROM', 'EMAIL_REPLY_TO' => filter_var($v, FILTER_VALIDATE_EMAIL) ? null : 'Enter a valid email address',
+                default => null,
+            };
+            if ($bad) {
+                throw new RpcException("{$name}: {$bad}", 422);
+            }
+            if ($name === 'SMTP_ENCRYPTION') {
+                $v = strtolower($v);
             }
             if (str_ends_with($name, '_BASE_URL') && ! preg_match('#^https://[^\s/]+#i', $v)) {
                 throw new RpcException("{$name}: Base URL must start with https://", 422);
