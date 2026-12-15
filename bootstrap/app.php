@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Same-origin SPA: the CSRF token travels in the XSRF-TOKEN cookie (read by resources/js/shims/rpc.ts).
         $middleware->trustProxies(at: '*');
+        // Meta's browser cookies are written by JavaScript, so they are plain (not Laravel-encrypted).
+        $middleware->encryptCookies(except: ['_fbp', '_fbc']);
         // Payment gateways POST here without our CSRF token; every payload is re-verified with the gateway.
         $middleware->preventRequestForgery(except: ['api/public/*']);
     })

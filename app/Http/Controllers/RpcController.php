@@ -27,7 +27,7 @@ class RpcController extends Controller
         }
 
         try {
-            $result = $handler(new Ctx($user?->getAuthIdentifier()), $request->hasFile('file') ? $request : $request->input('data'));
+            $result = $handler(new Ctx($user?->getAuthIdentifier(), ['request' => $request]), $request->hasFile('file') ? $request : $request->input('data'));
             return response()->json(['result' => $result], 200, [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
         } catch (RpcException $e) {
             return $this->fail($e->getMessage(), $e->status);
