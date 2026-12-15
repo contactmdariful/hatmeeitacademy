@@ -1,3 +1,4 @@
+import { JoinLiveButton } from "@/components/learn/JoinLiveButton";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -115,7 +116,7 @@ export function CourseFeed({ courseId }: { courseId: string }) {
         <div key={l.id} className="rounded-md bg-primary-soft p-3">
           <p className="flex items-center gap-1 font-semibold"><CalendarClock className="h-4 w-4 text-primary" />{l.title}</p>
           <p className="text-xs text-muted-foreground">{new Date(l.starts_at).toLocaleString()} · {l.duration_minutes} min</p>
-          {l.join_url && <a href={l.join_url} target="_blank" rel="noreferrer" className="mt-1 inline-block font-medium text-primary underline">Join live class</a>}
+          {l.has_link && <div className="mt-2"><JoinLiveButton sessionId={l.id} label="Join live class" /></div>}
         </div>
       ))}
       {past.map((l: any) => (

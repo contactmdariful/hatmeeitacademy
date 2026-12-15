@@ -118,9 +118,15 @@ class LearningHandlers
         if (! $c->isEnrolled($cid) && ! $c->canTeach($cid, 'learning.announce')) {
             return ['announcements' => [], 'live' => []];
         }
+        $staff = $c->canTeach($cid, 'learning.announce');
+        $q = DB::table('live_sessions as l')->where('l.course_id', $cid)->orderBy('l.starts_at');
+        if (! $staff) {
+            $q = BatchHandlers::visibleToStudent($q, $c->uid());
+        }
+        $live = Shape::rows('live_sessions', $q->get(['l.id', 'l.title', 'l.starts_at', 'l.duration_minutes', 'l.join_url', 'l.recording_url', 'l.batch_id']));
         return [
             'announcements' => Shape::rows('announcements', DB::table('announcements')->where('course_id', $cid)->orderByDesc('created_at')->limit(20)->get(['id', 'title', 'body', 'created_at'])),
-            'live' => Shape::rows('live_sessions', DB::table('live_sessions')->where('course_id', $cid)->orderBy('starts_at')->get(['id', 'title', 'starts_at', 'duration_minutes', 'join_url', 'recording_url'])),
+            'live' => $staff ? $live : array_map(fn ($r) => BatchHandlers::hideLink($r), $live),
         ];
     }
 
@@ -296,7 +302,14 @@ class LearningHandlers
         if ($title === '' || mb_strlen($title) > 200 || $dur < 5 || $dur > 600) {
             throw new RpcException('Check the title and duration (5–600 minutes)', 422);
         }
-        $row = ['course_id' => $cid, 'title' => $title, 'starts_at' => $starts, 'duration_minutes' => $dur, 'join_url' => $join ?: null, 'recording_url' => $rec ?: null, 'created_by' => $c->uid()];
+        $batchId = null;
+        if (! empty($d['batchId'])) {
+            $batchId = self::uuid($d['batchId']);
+            if (DB::table('batches')->where('id', $batchId)->value('course_id') !== $cid) {
+                throw new RpcException('That batch belongs to another course', 422);
+            }
+        }
+        $row = ['course_id' => $cid, 'batch_id' => $batchId, 'title' => $title, 'starts_at' => $starts, 'duration_minutes' => $dur, 'join_url' => $join ?: null, 'recording_url' => $rec ?: null, 'created_by' => $c->uid()];
         if (! empty($d['id'])) {
             $id = self::uuid($d['id']);
             if (DB::table('live_sessions')->where('id', $id)->value('course_id') !== $cid) {

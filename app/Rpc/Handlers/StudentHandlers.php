@@ -31,7 +31,7 @@ class StudentHandlers
         $uid = $c->uid();
         $ids = DB::table('enrollments')->where('user_id', $uid)->where('status', 'active')->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->pluck('course_id')->all();
         $courseInfo = fn ($rows, $key) => $rows;
-        $live = $ids ? DB::table('live_sessions as l')->leftJoin('courses as co', 'co.id', '=', 'l.course_id')->whereIn('l.course_id', $ids)->orderBy('l.starts_at')
+        $live = $ids ? BatchHandlers::visibleToStudent(DB::table('live_sessions as l')->leftJoin('courses as co', 'co.id', '=', 'l.course_id')->whereIn('l.course_id', $ids), $uid)->orderBy('l.starts_at')
             ->get(['l.id', 'l.title', 'l.starts_at', 'l.duration_minutes', 'l.join_url', 'l.recording_url', 'co.title as ct', 'co.slug as cs']) : collect();
         $ann = $ids ? DB::table('announcements as a')->leftJoin('courses as co', 'co.id', '=', 'a.course_id')->whereIn('a.course_id', $ids)->orderByDesc('a.created_at')->limit(50)
             ->get(['a.id', 'a.title', 'a.body', 'a.created_at', 'co.title as ct', 'co.slug as cs']) : collect();
@@ -65,7 +65,7 @@ class StudentHandlers
         }
         return [
             'unread' => $unread,
-            'live' => $live->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'starts_at' => Shape::ts($r->starts_at), 'duration_minutes' => (int) $r->duration_minutes, 'join_url' => self::safeUrl($r->join_url),
+            'live' => $live->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'starts_at' => Shape::ts($r->starts_at), 'duration_minutes' => (int) $r->duration_minutes, 'join_url' => null, 'has_link' => self::safeUrl($r->join_url) !== null,
                 'recording_url' => self::safeUrl($r->recording_url), 'course' => $r->ct !== null ? ['title' => $r->ct, 'slug' => $r->cs] : null])->all(),
             'announcements' => $ann->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'body' => $r->body, 'created_at' => Shape::ts($r->created_at), 'course' => $r->ct !== null ? ['title' => $r->ct, 'slug' => $r->cs] : null])->all(),
             'activity' => array_slice($activity, 0, 30),

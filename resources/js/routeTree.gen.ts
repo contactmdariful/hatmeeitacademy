@@ -42,6 +42,7 @@ import { Route as MentorsSlugRouteImport } from './routes/mentors.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAccessRouteImport } from './routes/_authenticated/admin.access'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin.audit'
+import { Route as AuthenticatedAdminBatchesRouteImport } from './routes/_authenticated/admin.batches'
 import { Route as AuthenticatedAdminBundlesRouteImport } from './routes/_authenticated/admin.bundles'
 import { Route as AuthenticatedAdminCampaignsRouteImport } from './routes/_authenticated/admin.campaigns'
 import { Route as AuthenticatedAdminClassroomRouteImport } from './routes/_authenticated/admin.classroom'
@@ -276,6 +277,12 @@ const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminBatchesRoute =
+  AuthenticatedAdminBatchesRouteImport.update({
+    id: '/batches',
+    path: '/batches',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBundlesRoute =
   AuthenticatedAdminBundlesRouteImport.update({
     id: '/bundles',
@@ -714,6 +721,7 @@ export interface FileRoutesByFullPath {
   '/mentors/': typeof MentorsIndexRoute
   '/admin/access': typeof AuthenticatedAdminAccessRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/admin/classroom': typeof AuthenticatedAdminClassroomRoute
@@ -814,6 +822,7 @@ export interface FileRoutesByTo {
   '/mentors': typeof MentorsIndexRoute
   '/admin/access': typeof AuthenticatedAdminAccessRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/admin/classroom': typeof AuthenticatedAdminClassroomRoute
@@ -918,6 +927,7 @@ export interface FileRoutesById {
   '/mentors/': typeof MentorsIndexRoute
   '/_authenticated/admin/access': typeof AuthenticatedAdminAccessRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/_authenticated/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/_authenticated/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/_authenticated/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/_authenticated/admin/classroom': typeof AuthenticatedAdminClassroomRoute
@@ -1022,6 +1032,7 @@ export interface FileRouteTypes {
     | '/mentors/'
     | '/admin/access'
     | '/admin/audit'
+    | '/admin/batches'
     | '/admin/bundles'
     | '/admin/campaigns'
     | '/admin/classroom'
@@ -1122,6 +1133,7 @@ export interface FileRouteTypes {
     | '/mentors'
     | '/admin/access'
     | '/admin/audit'
+    | '/admin/batches'
     | '/admin/bundles'
     | '/admin/campaigns'
     | '/admin/classroom'
@@ -1225,6 +1237,7 @@ export interface FileRouteTypes {
     | '/mentors/'
     | '/_authenticated/admin/access'
     | '/_authenticated/admin/audit'
+    | '/_authenticated/admin/batches'
     | '/_authenticated/admin/bundles'
     | '/_authenticated/admin/campaigns'
     | '/_authenticated/admin/classroom'
@@ -1557,6 +1570,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/admin/audit'
       preLoaderRoute: typeof AuthenticatedAdminAuditRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/batches': {
+      id: '/_authenticated/admin/batches'
+      path: '/batches'
+      fullPath: '/admin/batches'
+      preLoaderRoute: typeof AuthenticatedAdminBatchesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/bundles': {
@@ -2041,6 +2061,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAccessRoute: typeof AuthenticatedAdminAccessRoute
   AuthenticatedAdminAuditRoute: typeof AuthenticatedAdminAuditRoute
+  AuthenticatedAdminBatchesRoute: typeof AuthenticatedAdminBatchesRoute
   AuthenticatedAdminBundlesRoute: typeof AuthenticatedAdminBundlesRoute
   AuthenticatedAdminCampaignsRoute: typeof AuthenticatedAdminCampaignsRoute
   AuthenticatedAdminClassroomRoute: typeof AuthenticatedAdminClassroomRoute
@@ -2089,6 +2110,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAccessRoute: AuthenticatedAdminAccessRoute,
   AuthenticatedAdminAuditRoute: AuthenticatedAdminAuditRoute,
+  AuthenticatedAdminBatchesRoute: AuthenticatedAdminBatchesRoute,
   AuthenticatedAdminBundlesRoute: AuthenticatedAdminBundlesRoute,
   AuthenticatedAdminCampaignsRoute: AuthenticatedAdminCampaignsRoute,
   AuthenticatedAdminClassroomRoute: AuthenticatedAdminClassroomRoute,
