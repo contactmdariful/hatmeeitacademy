@@ -75,7 +75,7 @@ class MailLayout
         $origin = self::origin();
         $logo = self::abs($s->logo_url ?? null);
         $logoHtml = ($logo && preg_match('~\.(png|jpe?g|gif)(\?|$)~i', $logo))
-            ? '<img src="'.self::e($logo).'" alt="'.self::e($name).'" height="64" style="display:block;margin:0 auto;height:64px;width:auto;border:0;">'
+            ? '<img src="'.self::e($logo).'" alt="'.self::e($name).'" height="80" style="display:block;margin:0 auto;height:80px;width:auto;border:0;">'
             : '<span style="font-size:30px;font-weight:800;letter-spacing:.3px;color:#ffffff;">Hatmee<span style="color:'.self::ORANGE.';">IT</span> <span style="font-weight:500;font-size:16px;color:#d9d3cc;">Academy</span></span>';
 
         // WhatsApp is the main support channel: number from live-support settings, else the contact phone.
@@ -116,7 +116,7 @@ class MailLayout
             .'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eeedf4;"><tr><td align="center" style="padding:28px 12px;">'
             .'<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(20,17,15,.14);font-family:'.$font.';">'
             // header: dark, orange waves, centred logo
-            .'<tr><td align="center" bgcolor="#0C0B0A" background="'.$origin.'/mail/header-bg.png" style="background-color:#0C0B0A;background-image:url('.$origin.'/mail/header-bg.png);background-size:100% 100%;background-position:center;padding:43px 20px 43px;border-bottom:5px solid '.self::ORANGE.';">'.$logoHtml.'</td></tr>'
+            .'<tr><td align="center" bgcolor="#0C0B0A" background="'.$origin.'/mail/header-bg.png" style="background-color:#0C0B0A;background-image:url('.$origin.'/mail/header-bg.png);background-size:100% 100%;background-position:center;padding:40px 20px 40px;border-bottom:5px solid '.self::ORANGE.';">'.$logoHtml.'</td></tr>'
             // title + small orange bar
             .'<tr><td align="center" style="padding:38px 44px 6px;"><h1 style="margin:0;font-size:27px;line-height:1.35;font-weight:800;color:#0f0d0b;">'.self::e($subject).'</h1>'
             .'<table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin:16px auto 0;"><tr><td width="64" height="4" bgcolor="'.self::ORANGE.'" style="width:64px;height:4px;border-radius:4px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>'

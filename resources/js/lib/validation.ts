@@ -49,11 +49,14 @@ export const profileUpdateSchema = z.object({
   phone: phoneSchema,
 });
 
+const socialUrl = z.string().trim().max(300).regex(/^(https:\/\/\S+)?$/, "Use a full https:// link");
+export const socialLinksSchema = z.object({ facebook: socialUrl, youtube: socialUrl, instagram: socialUrl, linkedin: socialUrl, tiktok: socialUrl }).partial();
 export const contactSettingsSchema = z.object({
   contact_email: z.string().trim().email("Enter a valid email address").max(255).or(z.literal("")),
   contact_phone: z.string().trim().max(40),
   address: z.string().trim().max(400),
   contact_page: contactPageSchema.optional(),
+  social_links: socialLinksSchema.optional(),
 });
 export type ContactSettingsInput = z.infer<typeof contactSettingsSchema>;
 

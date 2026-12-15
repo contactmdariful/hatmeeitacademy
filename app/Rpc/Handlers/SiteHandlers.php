@@ -72,6 +72,20 @@ class SiteHandlers
         if (isset($d['contact_page']) && is_array($d['contact_page'])) {
             $upd['contact_page'] = json_encode($d['contact_page'], JSON_UNESCAPED_UNICODE);
         }
+        if (isset($d['social_links']) && is_array($d['social_links'])) {
+            $links = [];
+            foreach (['facebook', 'youtube', 'instagram', 'linkedin', 'tiktok'] as $k) {
+                $u = trim((string) ($d['social_links'][$k] ?? ''));
+                if ($u === '') {
+                    continue;
+                }
+                if (mb_strlen($u) > 300 || ! preg_match('~^https://[^\s]+$~', $u)) {
+                    throw new RpcException('Social links must be full https:// links', 422);
+                }
+                $links[$k] = $u;
+            }
+            $upd['social_links'] = json_encode((object) $links);
+        }
         DB::table('site_settings')->where('id', 1)->update($upd);
         return self::get();
     }

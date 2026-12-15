@@ -3,7 +3,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useServerFn } from "@tanstack/react-start";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, Phone, MapPin, Save, ArrowUpRight } from "lucide-react";
+import { Mail, Phone, MapPin, Save, ArrowUpRight, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,17 +24,18 @@ export const Route = createFileRoute("/_authenticated/admin/contact-settings")({
 
 function ContactSettingsPage() {
   const { data: settings } = useSuspenseQuery(siteSettingsQuery());
+  const socialOf = (v: unknown) => { const o = (v ?? {}) as Record<string, string>; return { facebook: o.facebook ?? "", youtube: o.youtube ?? "", instagram: o.instagram ?? "", linkedin: o.linkedin ?? "", tiktok: o.tiktok ?? "" }; };
   const qc = useQueryClient();
   const save = useServerFn(updateContactSettings);
   const form = useForm<ContactSettingsInput>({
     resolver: zodResolver(contactSettingsSchema),
-    defaultValues: { contact_email: settings.contact_email ?? "", contact_phone: settings.contact_phone ?? "", address: settings.address ?? "", contact_page: resolveContactPage(settings.contact_page) },
+    defaultValues: { contact_email: settings.contact_email ?? "", contact_phone: settings.contact_phone ?? "", address: settings.address ?? "", contact_page: resolveContactPage(settings.contact_page), social_links: socialOf(settings.social_links) },
   });
   const mutation = useMutation({
     mutationFn: (data: ContactSettingsInput) => save({ data }),
     onSuccess: async (row) => {
       qc.setQueryData(queryKeys.siteSettings, row);
-      form.reset({ contact_email: row.contact_email ?? "", contact_phone: row.contact_phone ?? "", address: row.address ?? "", contact_page: resolveContactPage(row.contact_page) });
+      form.reset({ contact_email: row.contact_email ?? "", contact_phone: row.contact_phone ?? "", address: row.address ?? "", contact_page: resolveContactPage(row.contact_page), social_links: socialOf(row.social_links) });
       await Promise.all([
         qc.invalidateQueries({ queryKey: queryKeys.siteSettings }),
         qc.invalidateQueries({ queryKey: queryKeys.auditLogs }),
@@ -65,6 +66,17 @@ function ContactSettingsPage() {
         <Textarea id="address" autoComplete="street-address" rows={4} maxLength={400} {...form.register("address")} />
         {errors.address && <p className="text-xs text-destructive">{errors.address.message}</p>}
       </div>
+      <section className="border-t border-border pt-6">
+        <h2 className="flex items-center gap-2 text-lg font-semibold"><Share2 className="h-4 w-4 text-primary" />Social media links</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Shown as icons in the website footer and at the bottom of every email. Leave a field empty to hide that icon. WhatsApp comes from Live support settings.</p>
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+          {([["facebook", "Facebook"], ["youtube", "YouTube"], ["instagram", "Instagram"], ["linkedin", "LinkedIn"], ["tiktok", "TikTok"]] as const).map(([k, label]) => <div key={k} className="space-y-2">
+            <Label htmlFor={`social_${k}`}>{label}</Label>
+            <Input id={`social_${k}`} type="url" inputMode="url" placeholder={`https://${k}.com/…`} maxLength={300} {...form.register(`social_links.${k}`)} />
+            {errors.social_links?.[k] && <p className="text-xs text-destructive">{errors.social_links[k]?.message}</p>}
+          </div>)}
+        </div>
+      </section>
       <section className="border-t border-border pt-6">
         <h2 className="text-lg font-semibold">Contact page content</h2>
         <Accordion type="multiple" className="mt-3">
