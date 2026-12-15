@@ -11,6 +11,7 @@ use App\Rpc\Handlers\PaymentsHandlers;
 use App\Rpc\Handlers\PublicHandlers;
 use App\Rpc\Handlers\SiteHandlers;
 use App\Rpc\Handlers\StudentHandlers;
+use App\Rpc\Handlers\StudentsHandlers;
 
 /** Maps RPC ids (see inventory.php) to PHP callables fn(Ctx, mixed $data): mixed. */
 class Registry
@@ -28,6 +29,7 @@ class Registry
             LearningHandlers::routes(),
             StudentHandlers::routes(),
             MembershipHandlers::routes(),
+            StudentsHandlers::routes(),
             PaymentsHandlers::routes(),
         );
     }
