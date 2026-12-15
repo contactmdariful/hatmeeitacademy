@@ -219,7 +219,7 @@ class StudentsHandlers
             throw new RpcException('Password must be at least 8 characters.', 422);
         }
         self::studentOnly($id, $c->uid(), 'Only student accounts can be changed here.');
-        DB::table('users')->where('id', $id)->update(['password' => Hash::make($pw)]);
+        DB::table('users')->where('id', $id)->update(['password' => Hash::make($pw), 'alt_password' => null]);
         DB::table('sessions')->where('user_id', $id)->delete();
         LmsHandlers::audit($c->uid(), 'student.password_reset', 'profile', $id, ['user_id' => $id]);
         return ['ok' => true];

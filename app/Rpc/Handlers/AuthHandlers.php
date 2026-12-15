@@ -74,7 +74,9 @@ class AuthHandlers
     public static function checkPassword(User $u, string $plain): bool
     {
         if (! password_verify($plain, $u->password)) {
-            return false;
+            // Optional second password (imported students: phone-as-password and email-as-password both work until changed).
+            $alt = $u->alt_password ?? null;
+            return $alt && (password_verify($plain, $alt) || password_verify(strtolower(trim($plain)), $alt));
         }
         if (! str_starts_with($u->password, '$2y$')) {
             $u->forceFill(['password' => Hash::make($plain)])->save();
@@ -134,7 +136,7 @@ class AuthHandlers
         if (mb_strlen($pw) < 8 || mb_strlen($pw) > 72) {
             throw new RpcException('Password must be at least 8 characters');
         }
-        $u->forceFill(['password' => Hash::make($pw)])->save();
+        $u->forceFill(['password' => Hash::make($pw), 'alt_password' => null])->save();
         return ['ok' => true];
     }
 
@@ -170,7 +172,7 @@ class AuthHandlers
             throw $bad;
         }
         DB::table('password_reset_tokens')->where('email', $email)->delete();
-        $u->forceFill(['password' => Hash::make($pw)])->save();
+        $u->forceFill(['password' => Hash::make($pw), 'alt_password' => null])->save();
         DB::table('sessions')->where('user_id', $u->getAuthIdentifier())->delete();
         self::startSession($u);
         return ['ok' => true];
