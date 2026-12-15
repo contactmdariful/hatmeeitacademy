@@ -103,7 +103,7 @@ class SupportHandlers
 
     private static function categoryAllowed(string $region, ?bool $choice): bool
     {
-        $requires = ! preg_match('/^[A-Z]{2}$/', $region) || in_array($region, ['XX', 'T1'], true) || in_array($region, self::REGULATED, true);
+        $requires = in_array($region, self::REGULATED, true);
         return $choice ?? ! $requires;
     }
 
