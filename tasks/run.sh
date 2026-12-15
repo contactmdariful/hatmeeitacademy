@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
 set -uo pipefail
+PHP=/opt/cpanel/ea-php84/root/usr/bin/php
+APP="$HOME/hatmee_app"
 echo "== task start $(date -u +%FT%TZ)"
-cd "$HOME/hatmee_app" || exit 1
-P=/opt/cpanel/ea-php84/root/usr/bin/php
-echo "cli opcache: $($P -r 'echo ini_get("opcache.enable"),"/",ini_get("opcache.enable_cli");')"
-grep -h "opcache\|memory_limit\|realpath_cache" ~/hatmeeitacademy.com/.user.ini ~/hatmeeitacademy.com/php.ini 2>/dev/null | head
-grep -i "lsapi\|handler\|litespeed\|cache" ~/hatmeeitacademy.com/.htaccess 2>/dev/null | head -8
-echo "env drivers: $(grep -E '^(CACHE_STORE|SESSION_DRIVER|QUEUE_CONNECTION|APP_DEBUG|LOG_LEVEL)=' .env | tr '\n' ' ')"
-echo "redis ext: $($P -m | grep -ci redis)  apcu: $($P -m | grep -ci apcu)  memcached: $($P -m | grep -ci memcache)"
-$P -r '
-$t=microtime(true);require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo "bootstrap ms: ", round((microtime(true)-$t)*1000), "\n";
-use Illuminate\Support\Facades\DB;
-foreach (["sessions","cache","tracking_events","audit_logs","lesson_progress","message_outbox","enrollments","profiles","support_presence","visitor_consent"] as $tb) { try { echo $tb,": ",DB::table($tb)->count(),"\n"; } catch (Throwable $e) {} }
-$rows = DB::select("SELECT table_name t, ROUND((data_length+index_length)/1048576,1) mb FROM information_schema.tables WHERE table_schema=DATABASE() ORDER BY (data_length+index_length) DESC LIMIT 6");
-foreach ($rows as $r) echo "size ",$r->t," ",$r->mb,"MB\n";
-$reg = App\Rpc\Registry::handlers();
-foreach (["lib/public.functions:getPublicCourses","lib/site.functions:getSiteSettings","lib/app-settings.functions:getAppSettings"] as $id) { if (!isset($reg[$id])) { echo "missing $id\n"; continue; } $t=microtime(true); try { $reg[$id](new App\Rpc\Ctx(null), []); } catch (Throwable $e) { echo "err ",get_class($e)," "; } echo $id," ms: ",round((microtime(true)-$t)*1000),"\n"; }
-echo "rpc ids (public): "; echo implode(" ", array_slice(array_filter(array_keys($reg), fn($k)=>str_contains($k,"public")||str_contains($k,"site.")||str_contains($k,"app-settings")),0,40)), "\n";
-'
+cd "$APP" || { echo "app folder missing"; exit 1; }
+# 1) Encryption key: generated on the server, stored only in ~/hatmee_app/.env, never printed.
+if grep -q '^CREDENTIALS_ENCRYPTION_KEY=.\+' .env; then echo "encryption key already present"; else
+  printf '\nCREDENTIALS_ENCRYPTION_KEY="%s"\n' "$(openssl rand -hex 32)" >> .env && echo "encryption key created"
+fi
+$PHP artisan config:cache 2>&1 | tail -1
+# 2) Scheduler cron line (idempotent; existing lines are kept unchanged).
+LINE="* * * * * cd $APP && $PHP artisan schedule:run >> /dev/null 2>&1 # hatmee-scheduler"
+CUR="$(crontab -l 2>/dev/null || true)"
+echo "crontab lines before: $(printf '%s' "$CUR" | grep -c .)"
+if printf '%s\n' "$CUR" | grep -q "hatmee-scheduler"; then echo "scheduler line already present"; else
+  { [ -n "$CUR" ] && printf '%s\n' "$CUR"; printf '%s\n' "$LINE"; } | crontab - && echo "scheduler line added"
+fi
+echo "crontab lines after: $(crontab -l 2>/dev/null | grep -c .)"
+echo "hatmee lines: $(crontab -l 2>/dev/null | grep -c hatmee-scheduler)"
+$PHP artisan schedule:list 2>&1 | cut -c1-160
+# 3) Check the key works (round trip through the app's own encrypt/decrypt, nothing stored).
+$PHP artisan tinker --execute='$k=hash("sha256",config("hatmee.env.CREDENTIALS_ENCRYPTION_KEY"),true);$e=App\Support\Creds::encrypt($k,"x");echo App\Support\Creds::decrypt($k,$e["ciphertext"],$e["iv"])==="x"?"key roundtrip OK":"key roundtrip FAIL";' 2>&1 | tail -1
+$PHP artisan hatmee:smoke 2>&1 | grep -v "^OK" | cut -c1-200
 echo "== task end"
