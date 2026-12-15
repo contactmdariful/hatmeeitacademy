@@ -89,7 +89,7 @@ class MailLayout
         foreach (['facebook', 'youtube', 'linkedin', 'instagram', 'tiktok', 'whatsapp'] as $k) {
             $u = $social[$k] ?? null;
             if (is_string($u) && preg_match('~^https://~', $u)) {
-                $icons .= '<td style="padding:0 7px;"><a href="'.self::e($u).'" target="_blank"><img src="'.$origin.'/mail/'.$k.'.png" width="36" height="36" alt="'.ucfirst($k).'" style="border:0;display:block;border-radius:18px;"></a></td>';
+                $icons .= '<td style="padding:0 7px;"><a href="'.self::e($u).'" target="_blank"><img src="'.$origin.'/mail/'.$k.'.png?v=3" width="36" height="36" alt="'.ucfirst($k).'" style="border:0;display:block;border-radius:18px;"></a></td>';
             }
         }
         $iconRow = $icons ? '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px;"><tr>'
@@ -116,13 +116,13 @@ class MailLayout
             .'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#eeedf4;"><tr><td align="center" style="padding:28px 12px;">'
             .'<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(20,17,15,.14);font-family:'.$font.';">'
             // header: dark, orange waves, centred logo
-            .'<tr><td align="center" bgcolor="#0C0B0A" background="'.$origin.'/mail/header-bg.png" style="background-color:#0C0B0A;background-image:url('.$origin.'/mail/header-bg.png);background-size:100% 100%;background-position:center;padding:40px 20px 40px;border-bottom:5px solid '.self::ORANGE.';">'.$logoHtml.'</td></tr>'
+            .'<tr><td align="center" bgcolor="#0C0B0A" background="'.$origin.'/mail/header-bg.png?v=3" style="background-color:#0C0B0A;background-image:url('.$origin.'/mail/header-bg.png?v=3);background-size:100% 100%;background-position:center;padding:40px 20px 40px;border-bottom:5px solid '.self::ORANGE.';">'.$logoHtml.'</td></tr>'
             // title + small orange bar
             .'<tr><td align="center" style="padding:38px 44px 6px;"><h1 style="margin:0;font-size:27px;line-height:1.35;font-weight:800;color:#0f0d0b;">'.self::e($subject).'</h1>'
             .'<table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin:16px auto 0;"><tr><td width="64" height="4" bgcolor="'.self::ORANGE.'" style="width:64px;height:4px;border-radius:4px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>'
             .'<tr><td style="padding:26px 48px 6px;">'.self::bodyHtml($bodyText).'</td></tr>'
             // soft wave + social + support
-            .'<tr><td align="center" bgcolor="#ffffff" background="'.$origin.'/mail/wave.png" style="background-color:#ffffff;background-image:url('.$origin.'/mail/wave.png);background-repeat:no-repeat;background-position:bottom center;background-size:100% auto;padding:26px 36px 30px;">'
+            .'<tr><td align="center" bgcolor="#ffffff" background="'.$origin.'/mail/wave.png?v=3" style="background-color:#ffffff;background-image:url('.$origin.'/mail/wave.png?v=3);background-repeat:no-repeat;background-position:bottom center;background-size:100% auto;padding:26px 36px 30px;">'
             .$iconRow.$contactHtml.'</td></tr>'
             .'<tr><td height="5" bgcolor="'.self::ORANGE.'" style="height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>'
             .'<tr><td align="center" bgcolor="#0C0B0A" style="background:#0C0B0A;padding:14px 20px;font-size:12px;color:#a39c93;">&copy; '.date('Y').' '.self::e($name).' &middot; <a href="'.$origin.'" style="color:#d9d3cc;text-decoration:none;">'.self::e(preg_replace('~^https?://~', '', $origin)).'</a></td></tr>'
