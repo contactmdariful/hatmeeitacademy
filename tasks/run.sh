@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
 set -uo pipefail
 PHP=/opt/cpanel/ea-php84/root/usr/bin/php
-cd "$(dirname "$0")/.."
+APP="$HOME/hatmee_app"
 echo "== task start $(date -u +%FT%TZ)"
-$PHP -r '
-$j = json_decode(shell_exec("uapi --output=json DomainInfo domains_data 2>/dev/null"), true);
-$d = $j["result"]["data"] ?? [];
-$all = array_merge($d["addon_domains"] ?? [], $d["sub_domains"] ?? []);
-foreach ($all as $x) if (stripos($x["domain"] ?? "", "hatmeeitacademy") !== false) {
-  echo "domain=".$x["domain"]." docroot=".str_replace(getenv("HOME"), "~", $x["documentroot"])."\n";
-  $dir = $x["documentroot"];
-  if (is_dir($dir)) { foreach (scandir($dir) as $f) if ($f !== "." && $f !== "..") echo "   - $f\n"; } else echo "   (folder does not exist)\n";
-}
-'
+cd "$APP" || { echo "app folder missing"; exit 1; }
+echo "-- schema state"; $PHP artisan migrate:status 2>&1 | tail -6
+echo "-- import data (read-only on Supabase)"
+$PHP artisan hatmee:import-supabase --fresh 2>&1 | tail -150
+echo "-- import storage"
+$PHP artisan hatmee:import-storage 2>&1 | tail -40
 echo "== task end"
