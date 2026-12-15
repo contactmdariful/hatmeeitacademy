@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contactPageSchema } from "./contact-page";
+import { contactPageSchema } from "./contact-page-schema";
 
 /** Normalizes a Bangladesh mobile number to 01XXXXXXXXX, or returns null if invalid. */
 export function normalizeBdPhone(input: string): string | null {

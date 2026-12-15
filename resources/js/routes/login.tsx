@@ -1,3 +1,4 @@
+import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -11,15 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { signInWithIdentifier } from "@/lib/auth.functions";
+import { OtpField } from "@/components/security/OtpField";
 import { AuthLayout } from "@/components/site/AuthLayout";
 import { destinationAllowed, type AccessType } from "@/lib/access-rules";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
 
-const searchSchema = z.object({
-  redirect: z.string().optional(),
-  method: z.enum(["mobile", "email"]).optional(),
-});
+const searchSchema = (s: SearchRaw) => ({ redirect: sp.str(s.redirect), method: sp.oneOf(s.method, ["mobile", "email"] as const) });
 
 export const Route = createFileRoute("/login")({
   validateSearch: searchSchema,
@@ -93,6 +92,7 @@ function LoginPage() {
 
 function SignInForm({ mode, onDone }: { mode: "mobile" | "email"; onDone: (type: AccessType, destination: string) => void }) {
   const signIn = useServerFn(signInWithIdentifier);
+  const [otp, setOtp] = useState<string | null>(null);
   const qc = useQueryClient();
   const schema = z.object({
     identifier:
@@ -105,8 +105,14 @@ function SignInForm({ mode, onDone }: { mode: "mobile" | "email"; onDone: (type:
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      const res = await signIn({ data: { ...values, portal: "student" } });
-      if (!res.ok) return void toast.error(res.error);
+      const res = await signIn({ data: { ...values, portal: "student", ...(otp ? { otp } : {}) } });
+      if (!res.ok) {
+        if (res.twoFactor) {
+          if (otp === null) { setOtp(""); return void toast.message(res.error); }
+          setOtp("");
+        }
+        return void toast.error(res.error);
+      }
       // Store the access the server just verified before the session starts, so the
       // dashboard opens without a second check.
       qc.setQueryData(queryKeys.myAccess, res.access);
@@ -142,6 +148,7 @@ function SignInForm({ mode, onDone }: { mode: "mobile" | "email"; onDone: (type:
         <Input id="password" type="password" autoComplete="current-password" {...form.register("password")} />
         {errs.password && <p className="text-xs text-destructive">{errs.password.message}</p>}
       </div>
+      {otp !== null && <OtpField value={otp} onChange={setOtp} />}
       <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Signing in…" : mode === "email" ? "Sign in with email" : "Sign in with mobile"}
       </Button>

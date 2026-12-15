@@ -20,8 +20,11 @@ export const Route = createFileRoute("/$slug")({
   },
   head: ({ loaderData: p, params }) => {
     if (!p) return { meta: [{ title: "Page not found — Hatmee IT Academy" }, { name: "robots", content: "noindex" }] };
-    const about = params.slug === "about" ? readAboutContent(p.about_content) : null;
-    return seoHead({ title: p.seo_title || p.title, description: p.seo_description || about?.intro || p.title, path: `/${params.slug}`, image: about?.image_url.startsWith("https://") ? about.image_url : p.og_image_url });
+    // Plain reads (not readAboutContent) so this <head> code doesn't pull zod into the entry bundle.
+    const ac = params.slug === "about" && p.about_content && typeof p.about_content === "object" ? (p.about_content as Record<string, unknown>) : null;
+    const intro = typeof ac?.intro === "string" && ac.intro.trim() ? ac.intro.trim() : undefined;
+    const img = typeof ac?.image_url === "string" && ac.image_url.startsWith("https://") ? ac.image_url : undefined;
+    return seoHead({ title: p.seo_title || p.title, description: p.seo_description || intro || p.title, path: `/${params.slug}`, image: img ?? p.og_image_url });
   },
   errorComponent: RouteError,
   notFoundComponent: () => <RouteNotFound />,

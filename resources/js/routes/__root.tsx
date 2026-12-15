@@ -9,15 +9,17 @@ import {
   HeadContent,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
+
+// Not needed for first paint: load after the page shell so they stay out of the entry bundle.
+const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
+const TrackingManager = lazy(() => import("@/components/site/Tracking").then((m) => ({ default: m.TrackingManager })));
 
 import { diagnostic } from "../lib/error-diagnostics";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
-import { Toaster } from "@/components/ui/sonner";
 import { pq } from "@/lib/public.functions";
 import { siteSettingsQuery } from "@/lib/site.functions";
-import { TrackingManager } from "@/components/site/Tracking";
 import { parseThemeSettings } from "@/lib/theme-rules";
 
 function NotFoundComponent() {
@@ -150,8 +152,10 @@ function RootComponent() {
       <ThemePreferences />
       <NavProgress />
       <Outlet />
-      <Toaster theme="dark" position="top-center" />
-      <TrackingManager />
+      <Suspense fallback={null}>
+        <Toaster theme="dark" position="top-center" />
+        <TrackingManager />
+      </Suspense>
     </QueryClientProvider>
   );
 }

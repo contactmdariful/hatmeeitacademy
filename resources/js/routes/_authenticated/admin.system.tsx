@@ -9,9 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { seoHead } from "@/lib/seo";
-import { appSettingsQuery, pwaSchema, saveAppSettings, type PwaConfig } from "@/lib/app-settings.functions";
+import { appSettingsQuery, saveAppSettings, type PwaConfig } from "@/lib/app-settings.functions";
+import { pwaSchema } from "@/lib/app-settings-schema";
 import { auditIntegrationCredentials, integrationsQuery, migrateCredentialKey } from "@/lib/integrations.functions";
 import { Section, SettingsHeader, parseZod } from "@/components/admin/settings/parts";
+import { TwoFactorCard } from "@/components/security/TwoFactorCard";
+import { BackupsCard } from "@/components/security/BackupsCard";
 
 export const Route = createFileRoute("/_authenticated/admin/system")({
   head: () => seoHead({ title: "Security & system", description: "Access, audit, app install details, caches and diagnostics.", path: "/admin/system", noindex: true }),
@@ -48,6 +51,8 @@ function SystemPage() {
     <Section title="Access & audit" description="Sensitive settings require the Settings permission; every change and provider test is recorded.">
       <div className="flex flex-wrap gap-2"><Button asChild variant="outline" size="sm"><Link to="/admin/access">Users, roles & permissions</Link></Button><Button asChild variant="outline" size="sm"><Link to="/admin/audit">Audit log</Link></Button></div>
     </Section>
+    <TwoFactorCard />
+    <BackupsCard />
     <PwaForm />
     <Section title="Cache" description="Saved changes already refresh automatically. Use this if a page still shows old data in this browser.">
       <Button variant="outline" onClick={refresh}>Refresh cached data</Button>

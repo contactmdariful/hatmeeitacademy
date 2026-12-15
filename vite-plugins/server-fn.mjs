@@ -44,6 +44,25 @@ export default function serverFn(root) {
       for (const st of sf.statements) {
         if (ts.isImportDeclaration(st) && SERVER_IMPORT.test(st.moduleSpecifier.text)) s.remove(st.getFullStart(), st.getEnd());
       }
+      // Imports that were only used inside the stripped server code (zod, validation schemas, …)
+      // would still drag their modules (and module-level side effects) into the client bundle.
+      // Drop any value import whose bindings no longer appear in the rewritten code.
+      const rest = s.toString();
+      for (const st of sf.statements) {
+        if (!ts.isImportDeclaration(st) || !st.importClause || st.importClause.isTypeOnly) continue;
+        if (SERVER_IMPORT.test(st.moduleSpecifier.text)) continue;
+        const names = [];
+        const ic = st.importClause;
+        if (ic.name) names.push(ic.name.text);
+        if (ic.namedBindings) {
+          if (ts.isNamespaceImport(ic.namedBindings)) names.push(ic.namedBindings.name.text);
+          else for (const el of ic.namedBindings.elements) if (!el.isTypeOnly) names.push(el.name.text);
+        }
+        if (!names.length) continue;
+        const without = rest.replace(st.getText(sf), "");
+        const used = names.some((n) => new RegExp(`(^|[^\\w$.])${n.replace(/\$/g, "\\$")}([^\\w$]|$)`, "m").test(without));
+        if (!used) s.remove(st.getFullStart(), st.getEnd());
+      }
       s.prepend(`import { __sfn } from "@/shims/rpc";\n`);
       return { code: s.toString(), map: s.generateMap({ hires: true }) };
     },

@@ -1,7 +1,7 @@
+import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { z } from "zod";
 import { Search } from "lucide-react";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { CourseCard, EmptyState, PostCard } from "@/components/site/cards";
@@ -12,7 +12,7 @@ import { pq } from "@/lib/public.functions";
 import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/search")({
-  validateSearch: z.object({ q: z.string().max(100).catch("") }),
+  validateSearch: (s: SearchRaw) => ({ q: sp.str(s.q, 100) ?? "" }),
   loaderDeps: ({ search }) => ({ q: search.q }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(pq.search(deps.q)),
   head: () => seoHead({ title: "Search", description: "Search courses and articles.", path: "/search", noindex: true }),

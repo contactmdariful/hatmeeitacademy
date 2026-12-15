@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { contactPageDefaults, contactPageSchema } from "./contact-page";
+import { contactPageDefaults } from "./contact-page";
+import { contactPageSchema } from "./contact-page-schema";
 import { contactSettingsSchema } from "./validation";
 
 it("accepts edited contact page content without altering the official details", () => {

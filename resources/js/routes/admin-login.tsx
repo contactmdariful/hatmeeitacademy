@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -11,13 +13,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { signInWithIdentifier } from "@/lib/auth.functions";
+import { OtpField } from "@/components/security/OtpField";
 import { queryKeys } from "@/lib/query-keys";
 import { siteSettingsQuery } from "@/lib/site.functions";
 import { Logo } from "@/components/site/Logo";
 import { usePreloadHome } from "@/hooks/use-preload-home";
 
 export const Route = createFileRoute("/admin-login")({
-  validateSearch: z.object({ redirect: z.string().optional() }),
+  validateSearch: (s: SearchRaw) => ({ redirect: sp.str(s.redirect) }),
   head: () => ({
     meta: [
       { title: "Admin sign in — Hatmee IT Academy" },
@@ -48,13 +51,20 @@ function AdminLoginPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const signIn = useServerFn(signInWithIdentifier);
+  const [otp, setOtp] = useState<string | null>(null);
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
   const errs = form.formState.errors;
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      const res = await signIn({ data: { ...values, portal: "admin" } });
-      if (!res.ok) return void toast.error(res.error);
+      const res = await signIn({ data: { ...values, portal: "admin", ...(otp ? { otp } : {}) } });
+      if (!res.ok) {
+        if (res.twoFactor) {
+          if (otp === null) { setOtp(""); return void toast.message(res.error); }
+          setOtp("");
+        }
+        return void toast.error(res.error);
+      }
       const me = res.access;
       if (!["super_admin", "staff"].includes(me.accessType) || !me.permissions.includes("dashboard.view")) {
         return void toast.error("This account does not have admin access. Students should use the regular sign-in page.");
@@ -95,6 +105,7 @@ function AdminLoginPage() {
               <Input id="admin-password" type="password" autoComplete="current-password" {...form.register("password")} />
               {errs.password && <p className="text-xs text-destructive">{errs.password.message}</p>}
             </div>
+            {otp !== null && <OtpField value={otp} onChange={setOtp} />}
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
               <Lock className="h-4 w-4" />{form.formState.isSubmitting ? "Checking access…" : "Sign in to admin"}
             </Button>

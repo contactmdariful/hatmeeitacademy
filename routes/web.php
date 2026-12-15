@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\PublicController;
@@ -19,7 +20,9 @@ Route::get('/api/public/health', [PublicController::class, 'health']);
 Route::post('/api/public/comms/dispatch', [PublicController::class, 'dispatch']);
 Route::get('/api/public/support/events', [PublicController::class, 'supportEvents']);
 
+Route::get('/_backup/{name}', BackupController::class)->where('name', '[\w.-]+')->middleware('throttle:20,1');
+
 Route::get('/media/uploads/{name}', [MediaController::class, 'show'])->where('name', '[\w.-]+');
 
 // Everything else is the single-page React app (client-side TanStack Router).
-Route::get('/{any?}', SpaController::class)->where('any', '^(?!_rpc|api/|build/|storage/|media/|sitemap\.xml|robots\.txt|manifest\.webmanifest).*$');
+Route::get('/{any?}', SpaController::class)->where('any', '^(?!_rpc|_backup/|api/|build/|storage/|media/|sitemap\.xml|robots\.txt|manifest\.webmanifest).*$');

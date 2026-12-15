@@ -16,6 +16,9 @@ export default defineConfig({
             routesDirectory: './resources/js/routes',
             generatedRouteTree: './resources/js/routeTree.gen.ts',
             autoCodeSplitting: true,
+            // Loaders import query helpers (and through them admin UI + form libs); split them too so the
+            // entry chunk only carries the router + layout.
+            codeSplittingOptions: { defaultBehavior: [['loader'], ['component'], ['pendingComponent', 'errorComponent', 'notFoundComponent']] },
         }),
         laravel({ input: ['resources/js/main.tsx'], refresh: false }),
         react(),
@@ -27,6 +30,10 @@ export default defineConfig({
             { find: '@', replacement: path.join(root, 'resources/js') },
         ],
     },
-    build: { chunkSizeWarningLimit: 900 },
+    build: {
+        chunkSizeWarningLimit: 900,
+        // Module-level zod schemas are pure; let unused ones drop out of chunks that never validate.
+        rolldownOptions: { treeshake: { manualPureFunctions: ['z'] } },
+    },
     server: { watch: { ignored: ['**/storage/framework/views/**'] } },
 });

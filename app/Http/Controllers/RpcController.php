@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class RpcController extends Controller
 {
+    private const WRITE = '/^(save|update|create|delete|upsert|publish|unpublish|set|toggle|reorder|upload|import|archive|restore|remove|add|duplicate|move|schedule|bulk)/i';
+
     public function __invoke(Request $request): JsonResponse
     {
         $id = (string) $request->input('id', '');
@@ -28,6 +30,10 @@ class RpcController extends Controller
 
         try {
             $result = $handler(new Ctx($user?->getAuthIdentifier(), ['request' => $request]), $request->hasFile('file') ? $request : $request->input('data'));
+            // A signed-in write may change public content: drop the cached first-paint data.
+            if ($user && preg_match(self::WRITE, substr($id, strrpos($id, ':') + 1))) {
+                \App\Support\Boot::bump();
+            }
             return response()->json(['result' => $result], 200, [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
         } catch (RpcException $e) {
             return $this->fail($e->getMessage(), $e->status);

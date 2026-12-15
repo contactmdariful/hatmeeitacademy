@@ -1,4 +1,3 @@
-import { z } from "zod";
 
 export const contactPageDefaults = {
   eyebrow: "CONTACT HATMEE IT ACADEMY",
@@ -20,18 +19,22 @@ export const contactPageDefaults = {
 };
 export type ContactPageContent = typeof contactPageDefaults;
 export type ContactPageKey = keyof ContactPageContent;
-const shape = Object.fromEntries(Object.keys(contactPageDefaults).map((key) => [key, z.string().trim().min(1, "Enter text").max(1200)])) as Record<ContactPageKey, z.ZodString>;
-export const contactPageSchema = z.object(shape);
+// Same rules as contactPageSchema.partial() (see contact-page-schema.ts), hand-rolled so the
+// contact route's <head> doesn't pull zod into the entry bundle.
 export function resolveContactPage(value: unknown): ContactPageContent {
-  const parsed = contactPageSchema.partial().safeParse(value);
   const content = { ...contactPageDefaults };
-  if (parsed.success) {
-    for (const key of Object.keys(content) as ContactPageKey[]) {
-      const text = parsed.data[key];
-      if (text !== undefined) content[key] = text;
-    }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return content;
+  const src = value as Record<string, unknown>;
+  const next: Partial<ContactPageContent> = {};
+  for (const key of Object.keys(content) as ContactPageKey[]) {
+    const raw = src[key];
+    if (raw === undefined) continue;
+    if (typeof raw !== "string") return content;
+    const text = raw.trim();
+    if (text.length < 1 || text.length > 1200) return content;
+    next[key] = text;
   }
-  return content;
+  return Object.assign(content, next);
 }
 export const contactPageGroups: { title: string; fields: ContactPageKey[] }[] = [
   { title: "Page introduction", fields: ["eyebrow", "title", "intro"] },

@@ -1,8 +1,8 @@
+import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,7 @@ import { registerAccount } from "@/lib/auth.functions";
 import { signUpSchema, type SignUpInput } from "@/lib/validation";
 import { AuthLayout } from "@/components/site/AuthLayout";
 
-const searchSchema = z.object({
-  redirect: z.string().optional(),
-});
+const searchSchema = (s: SearchRaw) => ({ redirect: sp.str(s.redirect) });
 
 export const Route = createFileRoute("/register")({
   validateSearch: searchSchema,

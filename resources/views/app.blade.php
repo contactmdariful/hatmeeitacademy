@@ -4,14 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $seo['title'] ?? config('app.name') }}</title>
-    @isset($seo['description'])<meta name="description" content="{{ $seo['description'] }}">@endisset
-    @isset($seo['canonical'])<link rel="canonical" href="{{ $seo['canonical'] }}">@endisset
+    @if(!empty($seo['description']))<meta name="description" content="{{ $seo['description'] }}">
+    <meta property="og:description" content="{{ $seo['description'] }}">@endif
+    @isset($seo['canonical'])<link rel="canonical" href="{{ $seo['canonical'] }}">
+    <meta property="og:url" content="{{ $seo['canonical'] }}">@endisset
+    <meta property="og:title" content="{{ $seo['title'] ?? config('app.name') }}">
+    <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
+    <meta property="og:site_name" content="{{ $seo['site'] ?? config('app.name') }}">
+    @if(!empty($seo['image']))<meta property="og:image" content="{{ $seo['image'] }}">
+    <meta name="twitter:card" content="summary_large_image">@endif
+    <meta name="theme-color" content="#0C0B0A">
     <link rel="icon" href="/favicon.png">
     <link rel="manifest" href="/manifest.webmanifest">
+    <script>window.__BOOT__={!! json_encode((object) ($boot ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION) !!};</script>
     @viteReactRefresh
     @vite(['resources/js/main.tsx'])
 </head>
-<body>
+<body style="background:#090909">
     <div id="root"></div>
 </body>
 </html>

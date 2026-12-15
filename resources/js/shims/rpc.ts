@@ -13,8 +13,20 @@ export class RpcError extends Error {
   }
 }
 
+// Public data the server already embedded in the HTML (app/Support/Boot.php). Each entry is used
+// once — for the first request of that call — so later refetches still hit the network.
+const boot: Record<string, unknown> | undefined = typeof window !== "undefined" ? (window as { __BOOT__?: Record<string, unknown> }).__BOOT__ : undefined;
+
 export async function rpc<T = unknown>(id: string, data?: unknown): Promise<T> {
   const isForm = typeof FormData !== "undefined" && data instanceof FormData;
+  if (boot && !isForm) {
+    const key = `${id}|${JSON.stringify(data ?? null)}`;
+    if (Object.prototype.hasOwnProperty.call(boot, key)) {
+      const v = boot[key];
+      delete boot[key];
+      return v as T;
+    }
+  }
   if (isForm) (data as FormData).set("id", id);
   const res = await fetch("/_rpc", {
     method: "POST",

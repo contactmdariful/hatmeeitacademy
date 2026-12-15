@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { seoHead } from "@/lib/seo";
-import { appSettingsQuery, saveAppSettings, seoSchema, type SeoConfig } from "@/lib/app-settings.functions";
+import { appSettingsQuery, saveAppSettings, type SeoConfig } from "@/lib/app-settings.functions";
+import { seoSchema } from "@/lib/app-settings-schema";
 import { Section, SettingsHeader, parseZod } from "@/components/admin/settings/parts";
 
 export const Route = createFileRoute("/_authenticated/admin/seo-settings")({

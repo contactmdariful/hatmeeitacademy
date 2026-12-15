@@ -2,12 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import { createPublicServerClient } from "./server/public-client";
-import { groupOutline, type OutlineSection } from "./lms-rules";
 import { contactSchema } from "./contact-rules";
+import { groupOutline, type OutlineSection } from "./lms-rules";
 import { HOME_LIMITS, selectHomeCourses } from "./home-payload-rules";
 import { safeRedirectPath } from "./redirect-rules";
 import { previewResult } from "./public-preview-rules";
-export { contactSchema } from "./contact-rules";
 
 const COURSE_CARD = "id, title, slug, subtitle, cover_url, price, sale_price, level, delivery, duration_text, access_days, is_featured, offer_label, offer_ends_at, category:course_categories(name, slug), course_mentors(mentor:mentors(name))";
 

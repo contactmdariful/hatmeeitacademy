@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { contactSettingsSchema, siteSettingsSchema } from "./validation";
 import { createPublicServerClient } from "./server/public-client";
 import { queryKeys } from "./query-keys";
-import { themeSettingsSchema } from "./theme-rules";
+import { themeSettingsSchema } from "./theme-schema";
 
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(async () => {
   const client = createPublicServerClient();

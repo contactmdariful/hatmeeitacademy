@@ -1,3 +1,4 @@
+import { humanizeKey } from "@/lib/search-params";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ResourceEditorPage } from "@/components/admin/ResourceEditorPage";
@@ -6,7 +7,7 @@ import { getResource } from "@/lib/cms-config";
 import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/content/$resource_/$id/edit")({
-  head: ({ params }) => seoHead({ title: `Edit ${getResource(params.resource)?.singular ?? "content"}`, description: "Edit Hatmee IT Academy content and publication in the admin workspace.", path: `/admin/content/${params.resource}/${params.id}/edit`, noindex: true }),
+  head: ({ params }) => seoHead({ title: `Edit ${humanizeKey(params.resource).toLowerCase()}`, description: "Edit Hatmee IT Academy content and publication in the admin workspace.", path: `/admin/content/${params.resource}/${params.id}/edit`, noindex: true }),
   loader: async ({ context, params }) => {
     if (!getResource(params.resource) || params.resource === "courses") throw notFound();
     const rows = await context.queryClient.ensureQueryData(resourceQuery(params.resource));

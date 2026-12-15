@@ -1,15 +1,15 @@
+import { humanizeKey, sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ResourceManager, resourceQuery } from "@/components/admin/ResourceManager";
 import { getResource } from "@/lib/cms-config";
 import { seoHead } from "@/lib/seo";
 import { CourseManager } from "@/components/admin/CourseManager";
 import { builderCourseQuery } from "@/lib/course-builder.functions";
-import { z } from "zod";
 
 export const Route = createFileRoute("/_authenticated/admin/content/$resource")({
-  validateSearch: z.object({ search: z.string().catch("").default(""), status: z.string().catch("all").default("all"), delivery: z.string().catch("all").default("all"), category: z.string().catch("all").default("all"), page: z.coerce.number().int().min(1).catch(1).default(1) }),
+  validateSearch: (s: SearchRaw) => ({ search: sp.str(s.search) ?? "", status: sp.str(s.status, 40) ?? "all", delivery: sp.str(s.delivery, 40) ?? "all", category: sp.str(s.category, 80) ?? "all", page: sp.int(s.page, 1, 1) }),
   loaderDeps: ({ search }) => search,
-  head: ({ params }) => seoHead({ title: `${getResource(params.resource)?.label ?? "Content"} management`, description: "Manage Hatmee IT Academy website content and publication.", path: `/admin/content/${params.resource}`, noindex: true }),
+  head: ({ params }) => seoHead({ title: `${humanizeKey(params.resource)} management`, description: "Manage Hatmee IT Academy website content and publication.", path: `/admin/content/${params.resource}`, noindex: true }),
   loader: ({ context, params, deps }) => {
     if (!getResource(params.resource)) throw notFound();
     if (params.resource === "courses") return context.queryClient.ensureQueryData(builderCourseQuery(deps));

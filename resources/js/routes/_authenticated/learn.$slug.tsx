@@ -1,7 +1,7 @@
+import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Circle, Download, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { AssignmentPanel, CertificateBanner, CourseFeed, QuizPanel } from "@/com
 import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/learn/$slug")({
-  validateSearch: z.object({ lesson: z.string().uuid().optional() }),
+  validateSearch: (s: SearchRaw) => ({ lesson: sp.uuid(s.lesson) }),
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(lq.player(params.slug));
     if (!p) throw notFound();

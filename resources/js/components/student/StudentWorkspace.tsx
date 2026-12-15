@@ -13,7 +13,7 @@ import { myAccessQuery } from "@/lib/access.functions";
 import { markMessagesSeen, studentFeedQuery, toggleWishlist, wishlistQuery } from "@/lib/student.functions";
 import { progressPercent } from "@/lib/lms-rules";
 import { classState, courseTab, timeAgo } from "@/lib/student-rules";
-import heroImage from "@/assets/student-hero-3d.jpg";
+import heroImage from "@/assets/student-hero-3d.webp";
 import supportImage from "@/assets/student-support-3d.webp";
 import { StudentShell } from "./StudentShell";
 import { Markdown } from "@/components/site/Markdown";

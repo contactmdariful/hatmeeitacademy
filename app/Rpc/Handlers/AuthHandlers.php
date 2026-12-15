@@ -114,6 +114,9 @@ class AuthHandlers
         if (! $u || ! self::checkPassword($u, (string) ($d['password'] ?? '')) || ! self::loginAllowed($u)) {
             throw new RpcException('Invalid login credentials', 400);
         }
+        if ($why = SecurityHandlers::signInChallenge($u, $d['otp'] ?? null)) {
+            throw new RpcException($why === 'two_factor_required' ? 'Enter the 6-digit code from your authenticator app.' : $why, 400);
+        }
         self::startSession($u);
         return ['ok' => true];
     }
@@ -229,6 +232,11 @@ class AuthHandlers
             return ['ok' => false, 'error' => $portal === 'admin'
                 ? 'This account cannot use admin sign-in. Students and Mentors should use the main sign-in page.'
                 : 'Staff and admin accounts must sign in from the admin sign-in page.'];
+        }
+        if ($why = SecurityHandlers::signInChallenge($u, isset($d['otp']) ? (string) $d['otp'] : null)) {
+            return $why === 'two_factor_required'
+                ? ['ok' => false, 'twoFactor' => true, 'error' => 'Enter the 6-digit code from your authenticator app.']
+                : ['ok' => false, 'twoFactor' => true, 'error' => $why];
         }
         self::startSession($u);
         $dest = $type === 'mentor' ? '/mentor' : (in_array($type, ['staff', 'super_admin'], true) ? '/admin' : '/dashboard');

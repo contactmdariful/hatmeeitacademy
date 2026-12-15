@@ -21,7 +21,11 @@ fi
 if command -v mysql >/dev/null 2>&1; then
   MYSQL_PWD="${DB_PASSWORD}" mysql -h 127.0.0.1 -u "${DB_USERNAME}" -e "ALTER DATABASE \`${DB_DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" 2>/dev/null || echo "note: could not alter database charset"
 fi
-mkdir -p storage/framework/{cache,sessions,views} storage/logs storage/app/private bootstrap/cache
+# Runtime tuning (idempotent): file cache is faster than the database cache on this host; quieter logs.
+set_env() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
+grep -q '^CACHE_STORE=database' .env && set_env CACHE_STORE file
+set_env LOG_LEVEL warning
+mkdir -p storage/framework/{cache,sessions,views} storage/logs storage/app/private/backups bootstrap/cache
 chmod -R u+rwX storage bootstrap/cache
 "$PHP" artisan config:clear >/dev/null 2>&1 || true
 "$PHP" artisan migrate --force
@@ -41,9 +45,8 @@ case "$DOCROOT" in "$HOME/public_html"|"$HOME/public_html/"|"$HOME"|"$HOME/") ec
 mkdir -p "$DOCROOT"
 # keep cPanel's own .htaccess / php.ini / .user.ini / cgi-bin / .well-known untouched; merge Laravel rules into .htaccess
 for f in "$APP_DIR/public/"* ; do cp -a "$f" "$DOCROOT/"; done
-if ! grep -q "BEGIN HATMEE LARAVEL" "$DOCROOT/.htaccess" 2>/dev/null; then
-  { cat "$DOCROOT/.htaccess" 2>/dev/null; echo; echo "# BEGIN HATMEE LARAVEL"; cat "$APP_DIR/public/.htaccess"; echo "# END HATMEE LARAVEL"; } > "$DOCROOT/.htaccess.new" && mv "$DOCROOT/.htaccess.new" "$DOCROOT/.htaccess"
-fi
+# (re)write our block every deploy so rule changes reach the server; cPanel's own lines stay as they are
+{ sed '/^# BEGIN HATMEE LARAVEL$/,/^# END HATMEE LARAVEL$/d' "$DOCROOT/.htaccess" 2>/dev/null; echo "# BEGIN HATMEE LARAVEL"; cat "$APP_DIR/public/.htaccess"; echo "# END HATMEE LARAVEL"; } > "$DOCROOT/.htaccess.new" && mv "$DOCROOT/.htaccess.new" "$DOCROOT/.htaccess"
 # point the front controller at the app folder outside the web root
 sed -i "s#__DIR__\.'/\.\./#'${APP_DIR}/#g" "$DOCROOT/index.php"
 echo "Published to docroot of $SITE_DOMAIN"

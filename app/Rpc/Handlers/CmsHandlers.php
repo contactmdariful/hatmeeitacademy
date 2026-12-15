@@ -306,6 +306,55 @@ class CmsHandlers
         return null;
     }
 
+    /**
+     * Shrinks big uploads: anything wider than 1920px is scaled down, and photos (JPEG) are re-encoded
+     * as WebP. PNGs keep their format (logos need transparency, and email clients don't show WebP).
+     * Falls back to the original bytes whenever GD can't help or the result isn't smaller.
+     */
+    public static function optimizeImage(string $bytes, string $mime): array
+    {
+        if (! function_exists('imagecreatefromstring') || ! in_array($mime, ['image/jpeg', 'image/png'], true)) {
+            return [$bytes, $mime];
+        }
+        try {
+            $img = @imagecreatefromstring($bytes);
+            if (! $img) {
+                return [$bytes, $mime];
+            }
+            $w = imagesx($img);
+            $h = imagesy($img);
+            $max = 1920;
+            if ($w > $max) {
+                $nh = (int) round($h * $max / $w);
+                $dst = imagecreatetruecolor($max, $nh);
+                if ($mime === 'image/png') {
+                    imagealphablending($dst, false);
+                    imagesavealpha($dst, true);
+                }
+                imagecopyresampled($dst, $img, 0, 0, 0, 0, $max, $nh, $w, $h);
+                imagedestroy($img);
+                $img = $dst;
+            }
+            ob_start();
+            if ($mime === 'image/jpeg' && function_exists('imagewebp')) {
+                imagewebp($img, null, 82);
+                $outMime = 'image/webp';
+            } elseif ($mime === 'image/jpeg') {
+                imagejpeg($img, null, 82);
+                $outMime = 'image/jpeg';
+            } else {
+                imagesavealpha($img, true);
+                imagepng($img, null, 9);
+                $outMime = 'image/png';
+            }
+            $out = (string) ob_get_clean();
+            imagedestroy($img);
+            return ($out !== '' && strlen($out) < strlen($bytes) && self::rasterMime($out) === $outMime) ? [$out, $outMime] : [$bytes, $mime];
+        } catch (\Throwable) {
+            return [$bytes, $mime];
+        }
+    }
+
     public static function uploadImage(Ctx $c, $req): string
     {
         if (! $c->can('cms.edit') && ! $c->can('courses.update')) {
@@ -326,6 +375,7 @@ class CmsHandlers
         if (! $mime || ($declared && $declared !== $mime)) {
             throw new RpcException('Unsupported or mismatched image', 422);
         }
+        [$bytes, $mime] = self::optimizeImage($bytes, $mime);
         $ext = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/gif' => 'gif', 'image/webp' => 'webp'][$mime];
         $hash = hash('sha256', $bytes);
         $dir = self::mediaDir();

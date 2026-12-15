@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 // Cron on the server runs `php artisan schedule:run` every minute.
 Illuminate\Support\Facades\Schedule::command('hatmee:publish-due')->everyMinute()->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::call(fn () => App\Rpc\Comms::dispatchDue(3))->everyMinute()->name('comms-dispatch')->withoutOverlapping();
+Illuminate\Support\Facades\Schedule::command('hatmee:backup')->dailyAt('03:17')->timezone('Asia/Dhaka')->withoutOverlapping();

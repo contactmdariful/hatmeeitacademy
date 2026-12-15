@@ -1,12 +1,9 @@
+import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { z } from "zod";
 
 /** Legacy /auth URL — kept as a redirect so old links and bookmarks keep working. */
 export const Route = createFileRoute("/auth")({
-  validateSearch: z.object({
-    mode: z.enum(["signin", "signup"]).optional(),
-    redirect: z.string().optional(),
-  }),
+  validateSearch: (s: SearchRaw) => ({ mode: sp.oneOf(s.mode, ["signin", "signup"] as const), redirect: sp.str(s.redirect) }),
   beforeLoad: ({ search }) => {
     throw redirect({
       to: search.mode === "signup" ? "/register" : "/login",
