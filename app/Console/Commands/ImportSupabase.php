@@ -105,10 +105,48 @@ class ImportSupabase extends Command
             $same = $pgHashes === $myHashes;
             $ok = $ok && $same;
             $this->line(sprintf('  %-28s pg=%-5d mysql=%-5d %s', $t, count($pgHashes), count($myHashes), $same ? 'OK' : 'MISMATCH'));
+            if (! $same) {
+                $this->explainMismatch($pg, $t, $myCols);
+            }
         }
         $this->line($ok ? 'ALL TABLES MATCH' : 'SOME TABLES DO NOT MATCH');
 
         return $ok;
+    }
+
+    /** Prints which column of which row differs (only for tables that failed; values truncated). */
+    private function explainMismatch(\PDO $pg, string $t, $myCols): void
+    {
+        $srcCols = $this->sourceColumns($pg, $t);
+        $mine = [];
+        foreach (DB::table($t)->select($srcCols)->cursor() as $r) {
+            $r = (array) $r;
+            $mine[$r['id'] ?? md5(json_encode($r))] = $r;
+        }
+        $stmt = $pg->query($this->sourceSelect($t));
+        while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+            $id = $row['id'] ?? null;
+            $other = $mine[$id] ?? null;
+            if (! $other) {
+                $this->warn("    row $id missing in MySQL");
+                continue;
+            }
+            foreach ($row as $c => $v) {
+                if (! $myCols->has($c)) {
+                    continue;
+                }
+                $type = $myCols[$c]['type_name'];
+                $scale = null;
+                if ($type === 'decimal' && preg_match('/,(\d+)\)/', $myCols[$c]['type'], $m)) {
+                    $scale = (int) $m[1];
+                }
+                $a = RowNormalizer::canon($v, $type, $scale);
+                $b = RowNormalizer::canon($other[$c] ?? null, $type, $scale);
+                if ($a !== $b) {
+                    $this->warn(sprintf('    row %s column %s (%s): pg=%s | mysql=%s', $id, $c, $type, mb_substr($a, 0, 90), mb_substr($b, 0, 90)));
+                }
+            }
+        }
     }
 
     private function sourceColumns(\PDO $pg, string $t): array
