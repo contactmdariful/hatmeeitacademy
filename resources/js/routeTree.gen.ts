@@ -27,6 +27,8 @@ import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as BundlesIndexRouteImport } from './routes/bundles.index'
+import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
 import { Route as CategoriesIndexRouteImport } from './routes/categories.index'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as CertificatesCodeRouteImport } from './routes/certificates.$code'
@@ -40,10 +42,12 @@ import { Route as MentorsSlugRouteImport } from './routes/mentors.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAccessRouteImport } from './routes/_authenticated/admin.access'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin.audit'
+import { Route as AuthenticatedAdminBundlesRouteImport } from './routes/_authenticated/admin.bundles'
 import { Route as AuthenticatedAdminCampaignsRouteImport } from './routes/_authenticated/admin.campaigns'
 import { Route as AuthenticatedAdminClassroomRouteImport } from './routes/_authenticated/admin.classroom'
 import { Route as AuthenticatedAdminCommunicationsRouteImport } from './routes/_authenticated/admin.communications'
 import { Route as AuthenticatedAdminContactSettingsRouteImport } from './routes/_authenticated/admin.contact-settings'
+import { Route as AuthenticatedAdminCouponsRouteImport } from './routes/_authenticated/admin.coupons'
 import { Route as AuthenticatedAdminCurriculumRouteImport } from './routes/_authenticated/admin.curriculum'
 import { Route as AuthenticatedAdminEmailSettingsRouteImport } from './routes/_authenticated/admin.email-settings'
 import { Route as AuthenticatedAdminEnrollmentsRouteImport } from './routes/_authenticated/admin.enrollments'
@@ -58,11 +62,13 @@ import { Route as AuthenticatedAdminPaymentSettingsRouteImport } from './routes/
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as AuthenticatedAdminPayoutsRouteImport } from './routes/_authenticated/admin.payouts'
 import { Route as AuthenticatedAdminPoliciesRouteImport } from './routes/_authenticated/admin.policies'
+import { Route as AuthenticatedAdminReviewsRouteImport } from './routes/_authenticated/admin.reviews'
 import { Route as AuthenticatedAdminSeoSettingsRouteImport } from './routes/_authenticated/admin.seo-settings'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminSmsSettingsRouteImport } from './routes/_authenticated/admin.sms-settings'
 import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin.support'
 import { Route as AuthenticatedAdminSystemRouteImport } from './routes/_authenticated/admin.system'
+import { Route as AuthenticatedAdminUnfinishedOrdersRouteImport } from './routes/_authenticated/admin.unfinished-orders'
 import { Route as AuthenticatedDashboardActivityRouteImport } from './routes/_authenticated/dashboard_.activity'
 import { Route as AuthenticatedDashboardAssignmentsRouteImport } from './routes/_authenticated/dashboard_.assignments'
 import { Route as AuthenticatedDashboardCertificatesRouteImport } from './routes/_authenticated/dashboard_.certificates'
@@ -192,6 +198,16 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BundlesIndexRoute = BundlesIndexRouteImport.update({
+  id: '/bundles/',
+  path: '/bundles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BundlesSlugRoute = BundlesSlugRouteImport.update({
+  id: '/bundles/$slug',
+  path: '/bundles/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategoriesIndexRoute = CategoriesIndexRouteImport.update({
   id: '/categories/',
   path: '/categories/',
@@ -258,6 +274,12 @@ const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminBundlesRoute =
+  AuthenticatedAdminBundlesRouteImport.update({
+    id: '/bundles',
+    path: '/bundles',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminCampaignsRoute =
   AuthenticatedAdminCampaignsRouteImport.update({
     id: '/campaigns',
@@ -280,6 +302,12 @@ const AuthenticatedAdminContactSettingsRoute =
   AuthenticatedAdminContactSettingsRouteImport.update({
     id: '/contact-settings',
     path: '/contact-settings',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminCouponsRoute =
+  AuthenticatedAdminCouponsRouteImport.update({
+    id: '/coupons',
+    path: '/coupons',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminCurriculumRoute =
@@ -365,6 +393,12 @@ const AuthenticatedAdminPoliciesRoute =
     path: '/policies',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminReviewsRoute =
+  AuthenticatedAdminReviewsRouteImport.update({
+    id: '/reviews',
+    path: '/reviews',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminSeoSettingsRoute =
   AuthenticatedAdminSeoSettingsRouteImport.update({
     id: '/seo-settings',
@@ -393,6 +427,12 @@ const AuthenticatedAdminSystemRoute =
   AuthenticatedAdminSystemRouteImport.update({
     id: '/system',
     path: '/system',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminUnfinishedOrdersRoute =
+  AuthenticatedAdminUnfinishedOrdersRouteImport.update({
+    id: '/unfinished-orders',
+    path: '/unfinished-orders',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedDashboardActivityRoute =
@@ -645,6 +685,7 @@ export interface FileRoutesByFullPath {
   '/mentor': typeof AuthenticatedMentorRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/bundles/$slug': typeof BundlesSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/certificates/$code': typeof CertificatesCodeRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
@@ -652,16 +693,19 @@ export interface FileRoutesByFullPath {
   '/membership/$slug': typeof MembershipSlugRoute
   '/mentors/$slug': typeof MentorsSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/bundles/': typeof BundlesIndexRoute
   '/categories/': typeof CategoriesIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/membership/': typeof MembershipIndexRoute
   '/mentors/': typeof MentorsIndexRoute
   '/admin/access': typeof AuthenticatedAdminAccessRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
+  '/admin/coupons': typeof AuthenticatedAdminCouponsRoute
   '/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
@@ -676,11 +720,13 @@ export interface FileRoutesByFullPath {
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
   '/admin/policies': typeof AuthenticatedAdminPoliciesRoute
+  '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/admin/system': typeof AuthenticatedAdminSystemRoute
+  '/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/dashboard/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -737,6 +783,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/bundles/$slug': typeof BundlesSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/certificates/$code': typeof CertificatesCodeRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
@@ -744,16 +791,19 @@ export interface FileRoutesByTo {
   '/membership/$slug': typeof MembershipSlugRoute
   '/mentors/$slug': typeof MentorsSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/bundles': typeof BundlesIndexRoute
   '/categories': typeof CategoriesIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/membership': typeof MembershipIndexRoute
   '/mentors': typeof MentorsIndexRoute
   '/admin/access': typeof AuthenticatedAdminAccessRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
+  '/admin/coupons': typeof AuthenticatedAdminCouponsRoute
   '/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
@@ -768,11 +818,13 @@ export interface FileRoutesByTo {
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
   '/admin/policies': typeof AuthenticatedAdminPoliciesRoute
+  '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/admin/system': typeof AuthenticatedAdminSystemRoute
+  '/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/dashboard/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -833,6 +885,7 @@ export interface FileRoutesById {
   '/_authenticated/mentor': typeof AuthenticatedMentorRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/bundles/$slug': typeof BundlesSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/certificates/$code': typeof CertificatesCodeRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
@@ -840,16 +893,19 @@ export interface FileRoutesById {
   '/membership/$slug': typeof MembershipSlugRoute
   '/mentors/$slug': typeof MentorsSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/bundles/': typeof BundlesIndexRoute
   '/categories/': typeof CategoriesIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/membership/': typeof MembershipIndexRoute
   '/mentors/': typeof MentorsIndexRoute
   '/_authenticated/admin/access': typeof AuthenticatedAdminAccessRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/_authenticated/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/_authenticated/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/_authenticated/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/_authenticated/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/_authenticated/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
+  '/_authenticated/admin/coupons': typeof AuthenticatedAdminCouponsRoute
   '/_authenticated/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/_authenticated/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/_authenticated/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
@@ -864,11 +920,13 @@ export interface FileRoutesById {
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/payouts': typeof AuthenticatedAdminPayoutsRoute
   '/_authenticated/admin/policies': typeof AuthenticatedAdminPoliciesRoute
+  '/_authenticated/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/_authenticated/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
   '/_authenticated/admin/system': typeof AuthenticatedAdminSystemRoute
+  '/_authenticated/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
   '/_authenticated/dashboard_/activity': typeof AuthenticatedDashboardActivityRoute
   '/_authenticated/dashboard_/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/_authenticated/dashboard_/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -929,6 +987,7 @@ export interface FileRouteTypes {
     | '/mentor'
     | '/settings'
     | '/blog/$slug'
+    | '/bundles/$slug'
     | '/categories/$slug'
     | '/certificates/$code'
     | '/checkout/$slug'
@@ -936,16 +995,19 @@ export interface FileRouteTypes {
     | '/membership/$slug'
     | '/mentors/$slug'
     | '/blog/'
+    | '/bundles/'
     | '/categories/'
     | '/courses/'
     | '/membership/'
     | '/mentors/'
     | '/admin/access'
     | '/admin/audit'
+    | '/admin/bundles'
     | '/admin/campaigns'
     | '/admin/classroom'
     | '/admin/communications'
     | '/admin/contact-settings'
+    | '/admin/coupons'
     | '/admin/curriculum'
     | '/admin/email-settings'
     | '/admin/enrollments'
@@ -960,11 +1022,13 @@ export interface FileRouteTypes {
     | '/admin/payments'
     | '/admin/payouts'
     | '/admin/policies'
+    | '/admin/reviews'
     | '/admin/seo-settings'
     | '/admin/settings'
     | '/admin/sms-settings'
     | '/admin/support'
     | '/admin/system'
+    | '/admin/unfinished-orders'
     | '/dashboard/activity'
     | '/dashboard/assignments'
     | '/dashboard/certificates'
@@ -1021,6 +1085,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/settings'
     | '/blog/$slug'
+    | '/bundles/$slug'
     | '/categories/$slug'
     | '/certificates/$code'
     | '/checkout/$slug'
@@ -1028,16 +1093,19 @@ export interface FileRouteTypes {
     | '/membership/$slug'
     | '/mentors/$slug'
     | '/blog'
+    | '/bundles'
     | '/categories'
     | '/courses'
     | '/membership'
     | '/mentors'
     | '/admin/access'
     | '/admin/audit'
+    | '/admin/bundles'
     | '/admin/campaigns'
     | '/admin/classroom'
     | '/admin/communications'
     | '/admin/contact-settings'
+    | '/admin/coupons'
     | '/admin/curriculum'
     | '/admin/email-settings'
     | '/admin/enrollments'
@@ -1052,11 +1120,13 @@ export interface FileRouteTypes {
     | '/admin/payments'
     | '/admin/payouts'
     | '/admin/policies'
+    | '/admin/reviews'
     | '/admin/seo-settings'
     | '/admin/settings'
     | '/admin/sms-settings'
     | '/admin/support'
     | '/admin/system'
+    | '/admin/unfinished-orders'
     | '/dashboard/activity'
     | '/dashboard/assignments'
     | '/dashboard/certificates'
@@ -1116,6 +1186,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mentor'
     | '/_authenticated/settings'
     | '/blog/$slug'
+    | '/bundles/$slug'
     | '/categories/$slug'
     | '/certificates/$code'
     | '/checkout/$slug'
@@ -1123,16 +1194,19 @@ export interface FileRouteTypes {
     | '/membership/$slug'
     | '/mentors/$slug'
     | '/blog/'
+    | '/bundles/'
     | '/categories/'
     | '/courses/'
     | '/membership/'
     | '/mentors/'
     | '/_authenticated/admin/access'
     | '/_authenticated/admin/audit'
+    | '/_authenticated/admin/bundles'
     | '/_authenticated/admin/campaigns'
     | '/_authenticated/admin/classroom'
     | '/_authenticated/admin/communications'
     | '/_authenticated/admin/contact-settings'
+    | '/_authenticated/admin/coupons'
     | '/_authenticated/admin/curriculum'
     | '/_authenticated/admin/email-settings'
     | '/_authenticated/admin/enrollments'
@@ -1147,11 +1221,13 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/payouts'
     | '/_authenticated/admin/policies'
+    | '/_authenticated/admin/reviews'
     | '/_authenticated/admin/seo-settings'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/sms-settings'
     | '/_authenticated/admin/support'
     | '/_authenticated/admin/system'
+    | '/_authenticated/admin/unfinished-orders'
     | '/_authenticated/dashboard_/activity'
     | '/_authenticated/dashboard_/assignments'
     | '/_authenticated/dashboard_/certificates'
@@ -1208,6 +1284,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  BundlesSlugRoute: typeof BundlesSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   CertificatesCodeRoute: typeof CertificatesCodeRoute
   CheckoutSlugRoute: typeof CheckoutSlugRoute
@@ -1215,6 +1292,7 @@ export interface RootRouteChildren {
   MembershipSlugRoute: typeof MembershipSlugRoute
   MentorsSlugRoute: typeof MentorsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  BundlesIndexRoute: typeof BundlesIndexRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
   MembershipIndexRoute: typeof MembershipIndexRoute
@@ -1350,6 +1428,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bundles/': {
+      id: '/bundles/'
+      path: '/bundles'
+      fullPath: '/bundles/'
+      preLoaderRoute: typeof BundlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bundles/$slug': {
+      id: '/bundles/$slug'
+      path: '/bundles/$slug'
+      fullPath: '/bundles/$slug'
+      preLoaderRoute: typeof BundlesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/categories/': {
       id: '/categories/'
       path: '/categories'
@@ -1441,6 +1533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAuditRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/bundles': {
+      id: '/_authenticated/admin/bundles'
+      path: '/bundles'
+      fullPath: '/admin/bundles'
+      preLoaderRoute: typeof AuthenticatedAdminBundlesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/campaigns': {
       id: '/_authenticated/admin/campaigns'
       path: '/campaigns'
@@ -1467,6 +1566,13 @@ declare module '@tanstack/react-router' {
       path: '/contact-settings'
       fullPath: '/admin/contact-settings'
       preLoaderRoute: typeof AuthenticatedAdminContactSettingsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/coupons': {
+      id: '/_authenticated/admin/coupons'
+      path: '/coupons'
+      fullPath: '/admin/coupons'
+      preLoaderRoute: typeof AuthenticatedAdminCouponsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/curriculum': {
@@ -1567,6 +1673,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPoliciesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/reviews': {
+      id: '/_authenticated/admin/reviews'
+      path: '/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AuthenticatedAdminReviewsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/seo-settings': {
       id: '/_authenticated/admin/seo-settings'
       path: '/seo-settings'
@@ -1600,6 +1713,13 @@ declare module '@tanstack/react-router' {
       path: '/system'
       fullPath: '/admin/system'
       preLoaderRoute: typeof AuthenticatedAdminSystemRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/unfinished-orders': {
+      id: '/_authenticated/admin/unfinished-orders'
+      path: '/unfinished-orders'
+      fullPath: '/admin/unfinished-orders'
+      preLoaderRoute: typeof AuthenticatedAdminUnfinishedOrdersRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/dashboard_/activity': {
@@ -1881,10 +2001,12 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAccessRoute: typeof AuthenticatedAdminAccessRoute
   AuthenticatedAdminAuditRoute: typeof AuthenticatedAdminAuditRoute
+  AuthenticatedAdminBundlesRoute: typeof AuthenticatedAdminBundlesRoute
   AuthenticatedAdminCampaignsRoute: typeof AuthenticatedAdminCampaignsRoute
   AuthenticatedAdminClassroomRoute: typeof AuthenticatedAdminClassroomRoute
   AuthenticatedAdminCommunicationsRoute: typeof AuthenticatedAdminCommunicationsRoute
   AuthenticatedAdminContactSettingsRoute: typeof AuthenticatedAdminContactSettingsRoute
+  AuthenticatedAdminCouponsRoute: typeof AuthenticatedAdminCouponsRoute
   AuthenticatedAdminCurriculumRoute: typeof AuthenticatedAdminCurriculumRoute
   AuthenticatedAdminEmailSettingsRoute: typeof AuthenticatedAdminEmailSettingsRoute
   AuthenticatedAdminEnrollmentsRoute: typeof AuthenticatedAdminEnrollmentsRoute
@@ -1899,11 +2021,13 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminPayoutsRoute: typeof AuthenticatedAdminPayoutsRoute
   AuthenticatedAdminPoliciesRoute: typeof AuthenticatedAdminPoliciesRoute
+  AuthenticatedAdminReviewsRoute: typeof AuthenticatedAdminReviewsRoute
   AuthenticatedAdminSeoSettingsRoute: typeof AuthenticatedAdminSeoSettingsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminSmsSettingsRoute: typeof AuthenticatedAdminSmsSettingsRoute
   AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
   AuthenticatedAdminSystemRoute: typeof AuthenticatedAdminSystemRoute
+  AuthenticatedAdminUnfinishedOrdersRoute: typeof AuthenticatedAdminUnfinishedOrdersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminContentResourceRoute: typeof AuthenticatedAdminContentResourceRoute
   AuthenticatedAdminStudentsIdRoute: typeof AuthenticatedAdminStudentsIdRoute
@@ -1923,11 +2047,13 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAccessRoute: AuthenticatedAdminAccessRoute,
   AuthenticatedAdminAuditRoute: AuthenticatedAdminAuditRoute,
+  AuthenticatedAdminBundlesRoute: AuthenticatedAdminBundlesRoute,
   AuthenticatedAdminCampaignsRoute: AuthenticatedAdminCampaignsRoute,
   AuthenticatedAdminClassroomRoute: AuthenticatedAdminClassroomRoute,
   AuthenticatedAdminCommunicationsRoute: AuthenticatedAdminCommunicationsRoute,
   AuthenticatedAdminContactSettingsRoute:
     AuthenticatedAdminContactSettingsRoute,
+  AuthenticatedAdminCouponsRoute: AuthenticatedAdminCouponsRoute,
   AuthenticatedAdminCurriculumRoute: AuthenticatedAdminCurriculumRoute,
   AuthenticatedAdminEmailSettingsRoute: AuthenticatedAdminEmailSettingsRoute,
   AuthenticatedAdminEnrollmentsRoute: AuthenticatedAdminEnrollmentsRoute,
@@ -1944,11 +2070,14 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
   AuthenticatedAdminPayoutsRoute: AuthenticatedAdminPayoutsRoute,
   AuthenticatedAdminPoliciesRoute: AuthenticatedAdminPoliciesRoute,
+  AuthenticatedAdminReviewsRoute: AuthenticatedAdminReviewsRoute,
   AuthenticatedAdminSeoSettingsRoute: AuthenticatedAdminSeoSettingsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminSmsSettingsRoute: AuthenticatedAdminSmsSettingsRoute,
   AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
   AuthenticatedAdminSystemRoute: AuthenticatedAdminSystemRoute,
+  AuthenticatedAdminUnfinishedOrdersRoute:
+    AuthenticatedAdminUnfinishedOrdersRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminContentResourceRoute:
     AuthenticatedAdminContentResourceRoute,
@@ -2069,6 +2198,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   BlogSlugRoute: BlogSlugRoute,
+  BundlesSlugRoute: BundlesSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
   CertificatesCodeRoute: CertificatesCodeRoute,
   CheckoutSlugRoute: CheckoutSlugRoute,
@@ -2076,6 +2206,7 @@ const rootRouteChildren: RootRouteChildren = {
   MembershipSlugRoute: MembershipSlugRoute,
   MentorsSlugRoute: MentorsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
+  BundlesIndexRoute: BundlesIndexRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
   CoursesIndexRoute: CoursesIndexRoute,
   MembershipIndexRoute: MembershipIndexRoute,

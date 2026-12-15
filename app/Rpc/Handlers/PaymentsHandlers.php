@@ -55,6 +55,10 @@ class PaymentsHandlers
             $p = $plans[$r->plan_id] ?? null;
             $o['course'] = $c ? ['id' => $c->id, 'title' => $c->title, 'slug' => $c->slug] : null;
             $o['plan'] = $p ? ['id' => $p->id, 'name' => $p->name, 'slug' => $p->slug] : null;
+            $o['bundle_id'] = $r->bundle_id ?? null;
+            $o['coupon_code'] = $r->coupon_code ?? null;
+            $o['discount_amount'] = (float) ($r->discount_amount ?? 0);
+            $o['original_amount'] = isset($r->original_amount) ? (float) $r->original_amount : null;
             $o['refund_requests'] = Shape::rows('refund_requests', $refunds[$r->id] ?? []);
             if ($student) {
                 $pr = $profiles[$r->user_id] ?? null;
@@ -67,7 +71,7 @@ class PaymentsHandlers
         })->all();
     }
 
-    private const ORDER_COLS = ['id', 'order_number', 'item_title', 'amount', 'currency', 'status', 'gateway', 'paid_at', 'refunded_at', 'created_at', 'course_id', 'plan_id', 'user_id'];
+    private const ORDER_COLS = ['id', 'order_number', 'item_title', 'amount', 'currency', 'status', 'gateway', 'paid_at', 'refunded_at', 'created_at', 'course_id', 'plan_id', 'user_id', 'bundle_id', 'coupon_code', 'original_amount', 'discount_amount'];
 
     public static function getGateways(): array
     {
@@ -80,13 +84,12 @@ class PaymentsHandlers
         $gateway = $d['gateway'] ?? '';
         $courseId = ! empty($d['courseId']) ? self::uuid($d['courseId']) : null;
         $planId = ! empty($d['planId']) ? self::uuid($d['planId']) : null;
-        if (! in_array($gateway, ['bkash', 'paystation'], true) || (bool) $courseId === (bool) $planId) {
+        $bundleId = ! empty($d['bundleId']) ? self::uuid($d['bundleId']) : null;
+        $couponCode = \App\Support\Coupons::normalize($d['couponCode'] ?? '');
+        if (! in_array($gateway, ['bkash', 'paystation'], true) || ((int) (bool) $courseId + (int) (bool) $planId + (int) (bool) $bundleId) !== 1) {
             throw new RpcException('Invalid request', 422);
         }
         $c->requireStudent();
-        if (! Gateways::configured($gateway)) {
-            throw new RpcException('This payment method is not available yet.');
-        }
         $profile = DB::table('profiles')->where('id', $c->uid())->first(['full_name', 'email', 'phone']);
         if ($planId) {
             $p = DB::table('membership_plans')->where('id', $planId)->first(['id', 'name', 'price', 'is_published']);
@@ -96,8 +99,8 @@ class PaymentsHandlers
             if ((float) $p->price <= 0) {
                 throw new RpcException("This plan can't be bought online. Please contact us.");
             }
-            $item = ['course_id' => null, 'plan_id' => $p->id, 'title' => 'Membership: '.$p->name, 'amount' => (float) $p->price];
-        } else {
+            $item = ['course_id' => null, 'plan_id' => $p->id, 'bundle_id' => null, 'title' => 'Membership: '.$p->name, 'amount' => (float) $p->price];
+        } elseif ($courseId) {
             $co = DB::table('courses')->where('id', $courseId)->first(['id', 'title', 'status', 'price', 'sale_price']);
             if (! $co || $co->status !== 'published') {
                 throw new RpcException('This course is not available.');
@@ -109,13 +112,49 @@ class PaymentsHandlers
             if ($c->isEnrolled($co->id)) {
                 throw new RpcException('You already have access to this course.');
             }
-            $item = ['course_id' => $co->id, 'plan_id' => null, 'title' => $co->title, 'amount' => $amount];
+            $item = ['course_id' => $co->id, 'plan_id' => null, 'bundle_id' => null, 'title' => $co->title, 'amount' => $amount];
+        }
+        if ($bundleId) {
+            $b = DB::table('bundles')->where('id', $bundleId)->first(['id', 'title', 'status', 'price', 'sale_price']);
+            if (! $b || $b->status !== 'published') {
+                throw new RpcException('This bundle is not available.');
+            }
+            $owned = DB::table('bundle_courses as bc')->join('enrollments as e', 'e.course_id', '=', 'bc.course_id')->where('bc.bundle_id', $b->id)->where('e.user_id', $c->uid())->where('e.status', 'active')
+                ->where(fn ($q) => $q->whereNull('e.expires_at')->orWhere('e.expires_at', '>', now()))->count();
+            if ($owned > 0 && $owned >= DB::table('bundle_courses')->where('bundle_id', $b->id)->count()) {
+                throw new RpcException('You already have every course in this bundle.');
+            }
+            $item = ['course_id' => null, 'plan_id' => null, 'bundle_id' => $b->id, 'title' => 'Bundle: '.$b->title, 'amount' => Rules::effectivePrice($b->price, $b->sale_price)];
+        }
+        $item += ['bundle_id' => null];
+        $original = (float) $item['amount'];
+        $coupon = null;
+        $discount = 0.0;
+        if ($couponCode !== '' && ! $planId) {
+            $ev = \App\Support\Coupons::evaluate($couponCode, $bundleId ? 'bundle' : 'course', (string) ($bundleId ?? $courseId), $original, $c->uid());
+            $coupon = $ev['coupon'];
+            $discount = $ev['discount'];
+            $item['amount'] = $ev['final'];
+        }
+        if ($item['amount'] <= 0) {
+            // 100% off: no payment needed — grant access now.
+            DB::transaction(function () use ($c, $item, $coupon, $discount) {
+                $note = 'Coupon '.$coupon->code;
+                $item['bundle_id'] ? \App\Support\Grants::bundle($c->uid(), $item['bundle_id'], 'coupon', $note) : \App\Support\Grants::course($c->uid(), $item['course_id'], null, 'coupon', $note);
+                \App\Support\Coupons::redeem($coupon->id, null, $c->uid(), $discount);
+                LmsHandlers::audit($c->uid(), 'coupon.free_claim', $item['bundle_id'] ? 'bundle' : 'course', (string) ($item['bundle_id'] ?? $item['course_id']), ['code' => $coupon->code]);
+            });
+            return ['url' => null, 'orderNumber' => null, 'free' => true];
+        }
+        if (! Gateways::configured($gateway)) {
+            throw new RpcException('This payment method is not available yet.');
         }
         $alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
         $orderNumber = 'HIA-'.gmdate('ymd').'-'.implode('', array_map(fn ($b) => $alphabet[ord($b) % 32], str_split(random_bytes(6))));
         $orderId = (string) Str::uuid();
-        DB::table('orders')->insert(['id' => $orderId, 'order_number' => $orderNumber, 'user_id' => $c->uid(), 'course_id' => $item['course_id'], 'plan_id' => $item['plan_id'],
-            'item_title' => $item['title'], 'amount' => $item['amount'], 'gateway' => $gateway]);
+        DB::table('orders')->insert(['id' => $orderId, 'order_number' => $orderNumber, 'user_id' => $c->uid(), 'course_id' => $item['course_id'], 'plan_id' => $item['plan_id'], 'bundle_id' => $item['bundle_id'],
+            'item_title' => $item['title'], 'amount' => $item['amount'], 'gateway' => $gateway,
+            'coupon_id' => $coupon?->id, 'coupon_code' => $coupon?->code, 'original_amount' => $coupon ? $original : null, 'discount_amount' => $discount]);
         $req = request();
         $tracking = ['ua' => (string) $req->userAgent(), 'ip' => (string) ($req->header('cf-connecting-ip') ?: $req->ip()), 'fbp' => $req->cookies->get('_fbp'), 'fbc' => $req->cookies->get('_fbc')];
         $attemptId = (string) Str::uuid();
@@ -253,6 +292,9 @@ class PaymentsHandlers
                 \App\Support\Cms::auditRow($c->uid(), 'update', 'orders', $o->id, 'refunded');
                 if ($o->plan_id) {
                     DB::table('memberships')->where('user_id', $o->user_id)->where('plan_id', $o->plan_id)->update(['status' => 'cancelled', 'note' => 'Refunded']);
+                } elseif ($o->bundle_id ?? null) {
+                    $ids = DB::table('bundle_courses')->where('bundle_id', $o->bundle_id)->pluck('course_id');
+                    DB::table('enrollments')->where('user_id', $o->user_id)->whereIn('course_id', $ids)->where('note', 'Order '.$o->order_number)->update(['status' => 'revoked', 'note' => 'Refunded']);
                 } else {
                     DB::table('enrollments')->where('user_id', $o->user_id)->where('course_id', $o->course_id)->update(['status' => 'revoked', 'note' => 'Refunded']);
                 }

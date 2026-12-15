@@ -1,4 +1,4 @@
-import { LayoutDashboard, Settings, Users, ScrollText, ArrowLeft, LogOut, BookOpen, FolderTree, GraduationCap, FileText, Newspaper, Tags, Menu, HelpCircle, ArrowRightLeft, Image, Inbox, ListTree, UserCheck, Wallet, ClipboardCheck, CalendarClock, LifeBuoy, Crown, Send, BarChart3, HandCoins, Home, MessageSquareQuote, Phone, KeyRound, Mail, MessageSquare, CreditCard, Search, Bell, ShieldCheck, Activity, Cookie, Target, Music2, Facebook } from "lucide-react";
+import { LayoutDashboard, Settings, Users, ScrollText, ArrowLeft, LogOut, BookOpen, FolderTree, GraduationCap, FileText, Newspaper, Tags, Menu, HelpCircle, ArrowRightLeft, Image, Inbox, ListTree, UserCheck, Wallet, ClipboardCheck, CalendarClock, LifeBuoy, Crown, Send, BarChart3, HandCoins, Home, MessageSquareQuote, Phone, KeyRound, Mail, MessageSquare, CreditCard, Search, Bell, ShieldCheck, Activity, Cookie, Target, Music2, Facebook, TicketPercent, Layers, Star, ShoppingCart } from "lucide-react";
 export type AdminItem = { to: string; label: string; icon: typeof Users; perm: string; exact?: boolean; resource?: string };
 export const adminItems: AdminItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, perm: "dashboard.view", exact: true },
@@ -13,6 +13,10 @@ export const adminItems: AdminItem[] = [
   { to: "/admin/payouts", label: "Mentor payouts", icon: HandCoins, perm: "mentors.compensation.view" },
   { to: "/admin/support", label: "Support tickets", icon: LifeBuoy, perm: "support.view" },
   { to: "/admin/memberships", label: "Memberships", icon: Crown, perm: "memberships.manage" },
+  { to: "/admin/coupons", label: "Coupons", icon: TicketPercent, perm: "courses.publish" },
+  { to: "/admin/bundles", label: "Course bundles", icon: Layers, perm: "courses.update" },
+  { to: "/admin/reviews", label: "Course reviews", icon: Star, perm: "courses.update" },
+  { to: "/admin/unfinished-orders", label: "Unfinished orders", icon: ShoppingCart, perm: "payments.view" },
   { to: "/admin/content/$resource", resource: "course_categories", label: "Course categories", icon: FolderTree, perm: "courses.update" },
   { to: "/admin/content/$resource", resource: "mentors", label: "Mentors", icon: GraduationCap, perm: "mentors.manage" },
   { to: "/admin/homepage", label: "Homepage", icon: Home, perm: "cms.edit" },
@@ -56,6 +60,7 @@ export const adminGroups: AdminGroup[] = [
  { label: "Assignments & Quiz", icon: ClipboardCheck, keys: [], children: [{ label: "Assignments & Quiz", icon: ClipboardCheck, keys: ["/admin/grading"] }] },
  { label: "Live Classes", icon: CalendarClock, keys: [], children: [{ label: "Live Classes", icon: CalendarClock, keys: ["/admin/classroom"] }] },
  { label: "Orders & Payments", icon: Wallet, keys: [], children: [{ label: "Orders & Payments", icon: Wallet, keys: ["/admin/payments"] }] },
+ { label: "Sales & Marketing", icon: TicketPercent, keys: [], children: [{ label: "Sales & Marketing", icon: TicketPercent, keys: ["/admin/coupons", "/admin/bundles", "/admin/reviews", "/admin/unfinished-orders"] }] },
  { label: "Membership Plans", icon: Crown, keys: [], children: [{ label: "Membership Plans", icon: Crown, keys: ["/admin/memberships"] }] },
  { label: "Support Tickets", icon: LifeBuoy, keys: [], children: [{ label: "Support Tickets", icon: LifeBuoy, keys: ["/admin/support", "contact_messages"] }] },
  { label: "Website Content", icon: Home, keys: [], children: [{ label: "Website Content", icon: Home, keys: ["/admin/homepage", "pages", "/admin/policies", "nav_items", "faqs", "testimonials", "/admin/media"] }] },

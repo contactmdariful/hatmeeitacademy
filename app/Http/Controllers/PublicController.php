@@ -42,6 +42,10 @@ class PublicController extends Controller
         $add('mentors', '/mentors/', ['is_published' => 1]);
         $add('blog_posts', '/blog/', ['status' => 'published']);
         $add('pages', '/', ['status' => 'published']);
+        if (\Illuminate\Support\Facades\Schema::hasTable('bundles') && DB::table('bundles')->where('status', 'published')->exists()) {
+            $urls[] = ['/bundles', null];
+            $add('bundles', '/bundles/', ['status' => 'published']);
+        }
         $esc = fn ($s) => str_replace(['&', '<'], ['&amp;', '&lt;'], $s);
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
         foreach ($urls as [$loc, $mod]) {

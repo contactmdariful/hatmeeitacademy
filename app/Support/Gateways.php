@@ -282,16 +282,13 @@ class Gateways
                     $vals = ['status' => 'active', 'source' => 'payment', 'note' => 'Order '.$o->order_number, 'starts_at' => $live ? $m->starts_at : $now, 'expires_at' => $base->modify(self::periodInterval($per))];
                     $m ? DB::table('memberships')->where('user_id', $o->user_id)->where('plan_id', $o->plan_id)->update($vals)
                         : DB::table('memberships')->insert($vals + ['user_id' => $o->user_id, 'plan_id' => $o->plan_id, 'id' => (string) Str::uuid()]);
+                } elseif ($o->bundle_id ?? null) {
+                    \App\Support\Grants::bundle($o->user_id, $o->bundle_id, 'payment', 'Order '.$o->order_number);
                 } else {
-                    $days = (int) DB::table('courses')->where('id', $o->course_id)->value('access_days');
-                    $exp = $days > 0 ? \Carbon\CarbonImmutable::instance($now)->addDays($days) : null;
-                    $e = DB::table('enrollments')->where('user_id', $o->user_id)->where('course_id', $o->course_id)->lockForUpdate()->first();
-                    if ($e) {
-                        $newExp = $exp === null ? null : max($exp, ($e->expires_at ? \Carbon\CarbonImmutable::parse($e->expires_at, 'UTC') : \Carbon\CarbonImmutable::instance($now))->addDays($days));
-                        DB::table('enrollments')->where('id', $e->id)->update(['status' => 'active', 'source' => 'payment', 'note' => 'Order '.$o->order_number, 'expires_at' => $newExp]);
-                    } else {
-                        DB::table('enrollments')->insert(['id' => (string) Str::uuid(), 'user_id' => $o->user_id, 'course_id' => $o->course_id, 'status' => 'active', 'source' => 'payment', 'expires_at' => $exp, 'note' => 'Order '.$o->order_number]);
-                    }
+                    \App\Support\Grants::course($o->user_id, $o->course_id, null, 'payment', 'Order '.$o->order_number);
+                }
+                if ($o->coupon_id ?? null) {
+                    \App\Support\Coupons::redeem($o->coupon_id, $o->id, $o->user_id, (float) $o->discount_amount);
                 }
                 DB::table('audit_logs')->insert(['actor_id' => $o->user_id, 'action' => 'payment.verified', 'entity_type' => 'order', 'entity_id' => $o->id,
                     'details' => json_encode(['gateway' => $a->gateway, 'trx_id' => $trxId, 'amount' => $amount])]);

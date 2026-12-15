@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 /** CMS resource registry, input validation (port of buildSchema) and the DB-trigger behaviours the old Postgres project had. */
 class Cms
 {
-    public const RESERVED_PAGE_SLUGS = ['courses', 'mentors', 'blog', 'faq', 'contact', 'search', 'auth', 'admin', 'dashboard', 'categories', 'media', 'sitemap.xml', 'robots.txt', 'forgot-password', 'reset-password'];
+    public const RESERVED_PAGE_SLUGS = ['courses', 'bundles', 'checkout', 'learn', 'orders', 'settings', 'mentor', 'membership', 'mentors', 'blog', 'faq', 'contact', 'search', 'auth', 'admin', 'dashboard', 'categories', 'media', 'sitemap.xml', 'robots.txt', 'forgot-password', 'reset-password'];
     public const POLICY_SLUGS = ['privacy', 'terms', 'refund-policy'];
     private const ABOUT_KEYS = ['eyebrow', 'intro', 'story_eyebrow', 'story_title', 'founder_name', 'founder_caption', 'image_url', 'image_alt', 'values_eyebrow', 'values_title', 'value1_title', 'value1_text',
         'value2_title', 'value2_text', 'value3_title', 'value3_text', 'cta_eyebrow', 'cta_title', 'cta_text', 'cta_label', 'cta_url', 'cta2_label', 'cta2_url'];

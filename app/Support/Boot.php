@@ -45,6 +45,8 @@ class Boot
         } elseif (preg_match('#^/courses/([a-z0-9-]{1,120})$#', $path, $m)) {
             $calls[] = ['lib/public.functions:getCourse', ['slug' => $m[1]]];
             $calls[] = ['lib/payments.functions:getGateways', null];
+        } elseif ($path === '/bundles') {
+            $calls[] = ['lib/commerce.functions:listBundles', null];
         } elseif ($path === '/blog') {
             $calls[] = ['lib/public.functions:listPosts', new \stdClass];
         }
@@ -154,6 +156,8 @@ class Boot
         }
         if ($path === '/courses') {
             $seo['title'] = 'Courses';
+        } elseif ($path === '/bundles') {
+            $calls[] = ['lib/commerce.functions:listBundles', null];
         } elseif ($path === '/blog') {
             $seo['title'] = 'Blog';
         }

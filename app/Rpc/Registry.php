@@ -20,6 +20,7 @@ use App\Rpc\Handlers\SupportHandlers;
 use App\Rpc\Handlers\CampaignHandlers;
 use App\Rpc\Handlers\StudentsHandlers;
 use App\Rpc\Handlers\SecurityHandlers;
+use App\Rpc\Handlers\CommerceHandlers;
 
 /** Maps RPC ids (see inventory.php) to PHP callables fn(Ctx, mixed $data): mixed. */
 class Registry
@@ -47,6 +48,7 @@ class Registry
             IntegrationHandlers::routes(),
             PaymentsHandlers::routes(),
             SecurityHandlers::routes(),
+            CommerceHandlers::routes(),
         );
     }
 

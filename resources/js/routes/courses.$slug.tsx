@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import {
   Award, BarChart3, CalendarClock, Check, CheckCircle2, ChevronRight, Clock, Infinity as InfinityIcon,
   MessagesSquare, MonitorPlay, ShieldCheck, Smartphone, Sparkles, User, Users,
@@ -10,6 +10,8 @@ import { Markdown } from "@/components/site/Markdown";
 import { discountPct, offerDaysLeft, Price } from "@/components/site/cards";
 import { RouteError, RouteNotFound } from "@/components/site/RouteStates";
 import { EnrollBox } from "@/components/site/EnrollBox";
+import { CourseReviews } from "@/components/site/CourseReviews";
+import { cq2 } from "@/lib/commerce.functions";
 import { WishlistButton } from "@/components/student/WishlistButton";
 import { Button } from "@/components/ui/button";
 import { CourseOutline } from "@/components/site/CourseOutline";
@@ -54,6 +56,7 @@ const lines = (t?: string | null) => (t ?? "").split("\n").map((x) => x.trim()).
 function CoursePage() {
   const { slug } = Route.useParams();
   const { data: c } = useSuspenseQuery(pq.course(slug));
+  const reviews = useQuery({ ...cq2.reviews(c?.id ?? ""), enabled: !!c });
   if (!c) return null;
   const mentors = c.mentors as { name: string; slug: string; headline: string; photo_url: string | null }[];
   const outcomes = lines(c.outcomes), audience = lines(c.audience), reqs = lines(c.requirements);
@@ -88,6 +91,7 @@ function CoursePage() {
     { id: "curriculum", label: "Curriculum" },
     audience.length || reqs.length ? { id: "for-you", label: "Who it's for" } : null,
     mentors.length ? { id: "mentors", label: "Mentors" } : null,
+    reviews.data?.count ? { id: "reviews", label: `Reviews (${reviews.data.count})` } : null,
   ].filter(Boolean) as { id: string; label: string }[];
 
   return (
@@ -210,6 +214,8 @@ function CoursePage() {
               </div>
             </section>
           )}
+
+          <CourseReviews courseId={c.id} />
 
           <section className="dark relative mt-14 overflow-hidden rounded-3xl bg-background p-8 text-foreground sm:p-10">
             <div className="pointer-events-none absolute inset-0 bg-glow" />

@@ -219,7 +219,7 @@ export const getResource = (name: string): ResourceDef | null =>
   (RESOURCES as Record<string, ResourceDef>)[name] ?? null;
 
 const slugRe = /^[a-z0-9\u0980-\u09FF]+(?:-[a-z0-9\u0980-\u09FF]+)*$/;
-export const RESERVED_PAGE_SLUGS = ["courses", "mentors", "blog", "faq", "contact", "search", "auth", "admin", "dashboard", "categories", "media", "sitemap.xml", "robots.txt", "forgot-password", "reset-password"];
+export const RESERVED_PAGE_SLUGS = ["courses", "bundles", "checkout", "learn", "orders", "settings", "mentor", "membership", "mentors", "blog", "faq", "contact", "search", "auth", "admin", "dashboard", "categories", "media", "sitemap.xml", "robots.txt", "forgot-password", "reset-password"];
 
 export function slugify(input: string): string {
   return input
