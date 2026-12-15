@@ -1,24 +1,25 @@
 #!/usr/bin/env bash
 set -uo pipefail
-echo "== task start $(date -u +%FT%TZ)"
 PHP=/opt/cpanel/ea-php84/root/usr/bin/php
-cd "$HOME/hatmee_app" || exit 1
-$PHP artisan hatmee:import-wp-course --wp-config="$HOME/hatmeeitacademy.com/wp-config.php" 2>&1 | cut -c1-400
-echo "== audit"
-$PHP -r '
-require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-use Illuminate\Support\Facades\DB;
-$cid = DB::table("courses")->where("slug","landing-page-development-mastery-course")->value("id");
-echo "course: ", DB::table("courses")->where("id",$cid)->value("title"), " | status ", DB::table("courses")->where("id",$cid)->value("status"), "\n";
-echo "sections ", DB::table("course_sections")->where("course_id",$cid)->count(), " lessons ", DB::table("lessons")->where("course_id",$cid)->count(), " video ", DB::table("lessons")->where("course_id",$cid)->where("lesson_type","video")->whereNotNull("video_url")->count(), "\n";
-echo "enrollments ", DB::table("enrollments")->where("course_id",$cid)->where("status","active")->count(), "\n";
-$ids = DB::table("enrollments")->where("course_id",$cid)->where("source","import")->pluck("user_id");
-$ok = ["phone"=>0,"email"=>0,"bad"=>0,"nophone"=>0];
-foreach (DB::table("users")->join("profiles","profiles.id","=","users.id")->whereIn("users.id",$ids)->get(["users.email","users.password","users.alt_password","profiles.phone"]) as $u) {
-  if ($u->phone) { password_verify($u->phone,$u->password) ? $ok["phone"]++ : $ok["bad"]++; password_verify($u->email,$u->alt_password) ? $ok["email"]++ : $ok["bad"]++; }
-  else { $ok["nophone"]++; password_verify($u->email,$u->password) ?: $ok["bad"]++; }
-}
-echo "login check: ", json_encode($ok), "\n";
-echo "lessons without video: ", json_encode(DB::table("lessons")->where("course_id",$cid)->whereNull("video_url")->pluck("title"), JSON_UNESCAPED_UNICODE), "\n";
-'
+APP="$HOME/hatmee_app"
+echo "== task start $(date -u +%FT%TZ)"
+cd "$APP" || { echo "app folder missing"; exit 1; }
+# 1) Encryption key: generated on the server, stored only in ~/hatmee_app/.env, never printed.
+if grep -q '^CREDENTIALS_ENCRYPTION_KEY=.\+' .env; then echo "encryption key already present"; else
+  printf '\nCREDENTIALS_ENCRYPTION_KEY="%s"\n' "$(openssl rand -hex 32)" >> .env && echo "encryption key created"
+fi
+$PHP artisan config:cache 2>&1 | tail -1
+# 2) Scheduler cron line (idempotent; existing lines are kept unchanged).
+LINE="* * * * * cd $APP && $PHP artisan schedule:run >> /dev/null 2>&1 # hatmee-scheduler"
+CUR="$(crontab -l 2>/dev/null || true)"
+echo "crontab lines before: $(printf '%s' "$CUR" | grep -c .)"
+if printf '%s\n' "$CUR" | grep -q "hatmee-scheduler"; then echo "scheduler line already present"; else
+  { [ -n "$CUR" ] && printf '%s\n' "$CUR"; printf '%s\n' "$LINE"; } | crontab - && echo "scheduler line added"
+fi
+echo "crontab lines after: $(crontab -l 2>/dev/null | grep -c .)"
+echo "hatmee lines: $(crontab -l 2>/dev/null | grep -c hatmee-scheduler)"
+$PHP artisan schedule:list 2>&1 | cut -c1-160
+# 3) Check the key works (round trip through the app's own encrypt/decrypt, nothing stored).
+$PHP artisan tinker --execute='$k=hash("sha256",config("hatmee.env.CREDENTIALS_ENCRYPTION_KEY"),true);$e=App\Support\Creds::encrypt($k,"x");echo App\Support\Creds::decrypt($k,$e["ciphertext"],$e["iv"])==="x"?"key roundtrip OK":"key roundtrip FAIL";' 2>&1 | tail -1
+$PHP artisan hatmee:smoke 2>&1 | grep -v "^OK" | cut -c1-200
 echo "== task end"
