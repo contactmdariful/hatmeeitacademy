@@ -46,6 +46,7 @@ import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminBatchesRouteImport } from './routes/_authenticated/admin.batches'
 import { Route as AuthenticatedAdminBundlesRouteImport } from './routes/_authenticated/admin.bundles'
 import { Route as AuthenticatedAdminCampaignsRouteImport } from './routes/_authenticated/admin.campaigns'
+import { Route as AuthenticatedAdminCertificateRouteImport } from './routes/_authenticated/admin.certificate'
 import { Route as AuthenticatedAdminClassroomRouteImport } from './routes/_authenticated/admin.classroom'
 import { Route as AuthenticatedAdminCommunicationsRouteImport } from './routes/_authenticated/admin.communications'
 import { Route as AuthenticatedAdminContactSettingsRouteImport } from './routes/_authenticated/admin.contact-settings'
@@ -302,6 +303,12 @@ const AuthenticatedAdminCampaignsRoute =
   AuthenticatedAdminCampaignsRouteImport.update({
     id: '/campaigns',
     path: '/campaigns',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminCertificateRoute =
+  AuthenticatedAdminCertificateRouteImport.update({
+    id: '/certificate',
+    path: '/certificate',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminClassroomRoute =
@@ -745,6 +752,7 @@ export interface FileRoutesByFullPath {
   '/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
+  '/admin/certificate': typeof AuthenticatedAdminCertificateRoute
   '/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
@@ -849,6 +857,7 @@ export interface FileRoutesByTo {
   '/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
+  '/admin/certificate': typeof AuthenticatedAdminCertificateRoute
   '/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
@@ -957,6 +966,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/batches': typeof AuthenticatedAdminBatchesRoute
   '/_authenticated/admin/bundles': typeof AuthenticatedAdminBundlesRoute
   '/_authenticated/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
+  '/_authenticated/admin/certificate': typeof AuthenticatedAdminCertificateRoute
   '/_authenticated/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/_authenticated/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/_authenticated/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
@@ -1065,6 +1075,7 @@ export interface FileRouteTypes {
     | '/admin/batches'
     | '/admin/bundles'
     | '/admin/campaigns'
+    | '/admin/certificate'
     | '/admin/classroom'
     | '/admin/communications'
     | '/admin/contact-settings'
@@ -1169,6 +1180,7 @@ export interface FileRouteTypes {
     | '/admin/batches'
     | '/admin/bundles'
     | '/admin/campaigns'
+    | '/admin/certificate'
     | '/admin/classroom'
     | '/admin/communications'
     | '/admin/contact-settings'
@@ -1276,6 +1288,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/batches'
     | '/_authenticated/admin/bundles'
     | '/_authenticated/admin/campaigns'
+    | '/_authenticated/admin/certificate'
     | '/_authenticated/admin/classroom'
     | '/_authenticated/admin/communications'
     | '/_authenticated/admin/contact-settings'
@@ -1636,6 +1649,13 @@ declare module '@tanstack/react-router' {
       path: '/campaigns'
       fullPath: '/admin/campaigns'
       preLoaderRoute: typeof AuthenticatedAdminCampaignsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/certificate': {
+      id: '/_authenticated/admin/certificate'
+      path: '/certificate'
+      fullPath: '/admin/certificate'
+      preLoaderRoute: typeof AuthenticatedAdminCertificateRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/classroom': {
@@ -2124,6 +2144,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBatchesRoute: typeof AuthenticatedAdminBatchesRoute
   AuthenticatedAdminBundlesRoute: typeof AuthenticatedAdminBundlesRoute
   AuthenticatedAdminCampaignsRoute: typeof AuthenticatedAdminCampaignsRoute
+  AuthenticatedAdminCertificateRoute: typeof AuthenticatedAdminCertificateRoute
   AuthenticatedAdminClassroomRoute: typeof AuthenticatedAdminClassroomRoute
   AuthenticatedAdminCommunicationsRoute: typeof AuthenticatedAdminCommunicationsRoute
   AuthenticatedAdminContactSettingsRoute: typeof AuthenticatedAdminContactSettingsRoute
@@ -2176,6 +2197,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBatchesRoute: AuthenticatedAdminBatchesRoute,
   AuthenticatedAdminBundlesRoute: AuthenticatedAdminBundlesRoute,
   AuthenticatedAdminCampaignsRoute: AuthenticatedAdminCampaignsRoute,
+  AuthenticatedAdminCertificateRoute: AuthenticatedAdminCertificateRoute,
   AuthenticatedAdminClassroomRoute: AuthenticatedAdminClassroomRoute,
   AuthenticatedAdminCommunicationsRoute: AuthenticatedAdminCommunicationsRoute,
   AuthenticatedAdminContactSettingsRoute:

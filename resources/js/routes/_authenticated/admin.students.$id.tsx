@@ -15,6 +15,7 @@ import { deleteStudent, setStudentEmail, setStudentPassword, setStudentStatus, s
 import { deleteEnrollment, grantEnrollment, lq, setEnrollmentStatus } from "@/lib/lms.functions";
 import { enrollmentAccess } from "@/lib/student-admin-rules";
 import { formatBdt } from "@/lib/format";
+import { impersonateStart } from "@/lib/security.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/students/$id")({
   head: () => ({ meta: [{ title: "Student details — Hatmee Admin" }, { name: "robots", content: "noindex" }, { name: "description", content: "Student profile, access and history." }, { property: "og:title", content: "Student details — Hatmee Admin" }, { property: "og:description", content: "Student profile, access and history." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -33,7 +34,7 @@ function StudentPage() {
   const p = data.profile;
   return <div className="max-w-5xl space-y-5">
     <Button asChild variant="ghost" size="sm" className="px-0"><Link to="/admin/students"><ArrowLeft className="h-4 w-4" />All students</Link></Button>
-    <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold">{p.full_name || "Unnamed student"}</h1><Badge variant="outline" className={p.status === "active" ? "text-success" : "text-destructive"}>Account: {p.status}</Badge><Badge variant="outline">{data.enrollments.some(e => enrollmentAccess(e) === "active") ? "Enrolled" : "Not enrolled"}</Badge></div>
+    <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold">{p.full_name || "Unnamed student"}</h1><Badge variant="outline" className={p.status === "active" ? "text-success" : "text-destructive"}>Account: {p.status}</Badge><Badge variant="outline">{data.enrollments.some(e => enrollmentAccess(e) === "active") ? "Enrolled" : "Not enrolled"}</Badge>{p.status === "active" && <Button size="sm" variant="outline" onClick={async () => { if (!confirm("View the site as this student? This is recorded in the audit log.")) return; try { await impersonateStart(id); window.location.href = "/dashboard"; } catch (e) { toast.error((e as Error).message); } }}>View as student</Button>}</div>
     <p className="text-sm text-muted-foreground">{p.email}{p.phone ? ` · ${p.phone}` : ""} · Registered {day(p.created_at)}</p>
     <div className="grid gap-4 lg:grid-cols-2">
       {data.canManage && <Profile id={id} name={p.full_name} phone={p.phone ?? ""} onDone={refresh} />}

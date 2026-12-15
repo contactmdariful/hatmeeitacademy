@@ -15,3 +15,6 @@ export const createBackup = () => rpc<{ name: string; size: number }>(id("create
 
 export const twoFactorQuery = () => queryOptions({ queryKey: ["me", "two-factor"], queryFn: twoFactorStatus });
 export const backupsQuery = () => queryOptions({ queryKey: ["admin", "backups"], queryFn: listBackups, retry: false });
+
+export const impersonateStart = (userId: string) => rpc<{ ok: true }>("lib/security.functions:impersonateStart", { userId });
+export const impersonateStop = () => rpc<{ ok: true }>("lib/security.functions:impersonateStop", {});

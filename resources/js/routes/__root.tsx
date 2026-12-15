@@ -13,6 +13,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 // Not needed for first paint: load after the page shell so they stay out of the entry bundle.
 const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
+const ImpersonationBanner = lazy(() => import("@/components/site/ImpersonationBanner").then((m) => ({ default: m.ImpersonationBanner })));
 const TrackingManager = lazy(() => import("@/components/site/Tracking").then((m) => ({ default: m.TrackingManager })));
 
 import { diagnostic } from "../lib/error-diagnostics";
@@ -155,6 +156,7 @@ function RootComponent() {
       <Suspense fallback={null}>
         <Toaster theme="dark" position="top-center" />
         <TrackingManager />
+        {typeof window !== "undefined" && (window as unknown as { __IMP__?: string }).__IMP__ ? <ImpersonationBanner /> : null}
       </Suspense>
     </QueryClientProvider>
   );

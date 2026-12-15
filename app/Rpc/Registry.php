@@ -23,6 +23,7 @@ use App\Rpc\Handlers\SecurityHandlers;
 use App\Rpc\Handlers\CommerceHandlers;
 use App\Rpc\Handlers\BatchHandlers;
 use App\Rpc\Handlers\AnalyticsHandlers;
+use App\Rpc\Handlers\CertHandlers;
 use App\Rpc\Handlers\DataHandlers;
 use App\Rpc\Handlers\ExamHandlers;
 use App\Rpc\Handlers\StudyHandlers;
@@ -58,6 +59,7 @@ class Registry
             BatchHandlers::routes(),
             ExamHandlers::routes(),
             DataHandlers::routes(),
+            CertHandlers::routes(),
             AnalyticsHandlers::routes(),
         );
     }

@@ -7,6 +7,7 @@ use App\Rpc\Ctx;
 use App\Rpc\RpcException;
 use App\Support\Backup;
 use App\Support\Totp;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -19,10 +20,48 @@ class SecurityHandlers
     public static function routes(): array
     {
         $m = [];
-        foreach (['twoFactorStatus', 'twoFactorSetup', 'twoFactorEnable', 'twoFactorDisable', 'listBackups', 'createBackup'] as $fn) {
+        foreach (['twoFactorStatus', 'twoFactorSetup', 'twoFactorEnable', 'twoFactorDisable', 'listBackups', 'createBackup', 'impersonateStart', 'impersonateStop'] as $fn) {
             $m['lib/security.functions:'.$fn] = [self::class, $fn];
         }
         return $m;
+    }
+
+    /** Super admin only: see the site exactly as a student does. Always audited; the banner offers a one-click return. */
+    public static function impersonateStart(Ctx $c, $d): array
+    {
+        $admin = self::user($c);
+        if (! in_array('super_admin', $c->roles(), true) || session('impersonator_id')) {
+            throw new RpcException('You do not have permission for this action.', 403);
+        }
+        $id = $d['userId'] ?? null;
+        if (! is_string($id) || ! Str::isUuid($id) || $id === $admin->id) {
+            throw new RpcException('Invalid request', 422);
+        }
+        $target = User::find($id);
+        if (! $target || ! (new Ctx($id))->isStudentOnly() || ! DB::table('profiles')->where('id', $id)->where('status', 'active')->exists()) {
+            throw new RpcException('You can only view active student accounts.', 422);
+        }
+        LmsHandlers::audit($admin->id, 'impersonate.start', 'profile', $id, ['user_id' => $id]);
+        Auth::login($target);
+        session()->regenerate();
+        session(['impersonator_id' => $admin->id]);
+        return ['ok' => true];
+    }
+
+    public static function impersonateStop(Ctx $c, $d): array
+    {
+        $orig = session('impersonator_id');
+        $admin = $orig ? User::find($orig) : null;
+        if (! $admin || ! (new Ctx($admin->id))->activeProfile() || ! in_array('super_admin', (new Ctx($admin->id))->roles(), true)) {
+            Auth::logout();
+            session()->invalidate();
+            throw new RpcException('Session ended. Please sign in again.', 401);
+        }
+        LmsHandlers::audit($admin->id, 'impersonate.stop', 'profile', $c->userId, ['user_id' => $c->userId]);
+        Auth::login($admin);
+        session()->regenerate();
+        session()->forget('impersonator_id');
+        return ['ok' => true];
     }
 
     private static function user(Ctx $c): User
