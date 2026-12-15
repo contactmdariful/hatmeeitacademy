@@ -1,5 +1,5 @@
 @import "tailwindcss" source(none);
-@source "../src";
+@source ".";
 @import "tw-animate-css";
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/noto-sans-bengali";
