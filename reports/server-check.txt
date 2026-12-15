@@ -1,0 +1,81 @@
+# Server check 2026-12-15T12:14:37Z
+SSH_LOGIN=OK
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+HOME=~  SHELL=/bin/bash
+--- OS/disk
+/dev/mapper/almalinux-home  1.7T  1.1T  627G  64% ~
+--- PHP versions installed
+ea-php54 ea-php55 ea-php56 ea-php70 ea-php71 ea-php72 ea-php73 ea-php74 ea-php80 ea-php81 ea-php82 ea-php83 ea-php84 ea-php85 
+PHP picked: /opt/cpanel/ea-php84/root/usr/bin/php
+PHP 8.4.28 (cli) (built: Nov 19 2026 02:05:29) (NTS)
+--- PHP extensions (needed: pdo_mysql mbstring intl gd zip fileinfo bcmath openssl curl pdo_pgsql)
+  pdo_mysql: yes
+  mbstring: yes
+  intl: yes
+  gd: yes
+  zip: yes
+  fileinfo: yes
+  bcmath: yes
+  openssl: yes
+  curl: yes
+  pdo_pgsql: yes
+  pgsql: yes
+  exif: yes
+memory_limit=512M max_exec=0 upload=512M post=512M
+--- tools
+  composer: no
+  git: yes
+  rsync: no
+  psql: no
+  pg_dump: no
+  mysql: yes
+  mysqldump: yes
+  node: no
+  npm: no
+  unzip: yes
+  curl: yes
+  uapi: yes
+  crontab: yes
+--- MySQL login test (127.0.0.1)
+  MYSQL=OK version=11.4.12-MariaDB tables=0
+  charset=latin1
+--- domains / document roots (cPanel)
+         "addon_domains" : [
+               "documentroot" : "~/naturalcareltd.com",
+               "domain" : "naturalcareltd.com",
+               "servername" : "naturalcareltd.com.zabely.com",
+               "type" : "addon_domain",
+               "documentroot" : "~/azizbazar.com",
+               "domain" : "azizbazar.com",
+               "servername" : "azizbazar.com.zabely.com",
+               "type" : "addon_domain",
+               "documentroot" : "~/hatmeeitacademy.com",
+               "domain" : "hatmeeitacademy.com",
+               "servername" : "hatmeeitacademy.com.zabely.com",
+               "type" : "addon_domain",
+         "main_domain" : {
+            "documentroot" : "~/public_html",
+            "domain" : "zabely.com",
+            "servername" : "zabely.com",
+            "type" : "main_domain",
+         "parked_domains" : [],
+         "sub_domains" : [
+               "documentroot" : "~/staging.zabely.com",
+               "domain" : "staging.zabely.com",
+               "servername" : "staging.zabely.com",
+               "type" : "sub_domain",
+               "documentroot" : "~/staging.naturalcareltd.com",
+               "domain" : "staging.naturalcareltd.com",
+               "servername" : "staging.naturalcareltd.com",
+               "type" : "sub_domain",
+--- cron
+  existing cron lines: 1
+--- outbound to Supabase
+  REST http=401
+  db host kind: <ref>.pooler.supabase.com port=5432
+  IPv4 record: yes   IPv6 record: yes
+  TCP connect: OK
+--- app folder
+DONE
