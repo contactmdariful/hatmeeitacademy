@@ -102,11 +102,11 @@ class IntegrationHandlers
                 if (! Comms::emailConfigured()) {
                     throw new \RuntimeException('SMTP host, port and sender address are not set.');
                 }
-                $email = DB::table('profiles')->where('id', $c->uid())->value('email');
-                if (! $email) {
-                    throw new \RuntimeException('no email');
+                $email = strtolower(trim((string) ($d['email'] ?? ''))) ?: DB::table('profiles')->where('id', $c->uid())->value('email');
+                if (! $email || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    throw new \RuntimeException('Enter a valid email address.');
                 }
-                $id = Comms::sendEmail($email, 'Hatmee IT Academy — test email', 'This is a test email from Admin → Settings → Email.');
+                $id = Comms::sendEmail($email, 'Hatmee IT Academy — test email', "Hello,\n\nThis is a test email from your Hatmee IT Academy admin panel. If you can read this with the logo and branding above, your SMTP settings work.\n\n[[Open the website|".Comms::siteOrigin()."]]");
                 $ok = true;
                 $message = "Accepted by the SMTP server for {$email}. Check the inbox (and spam) to confirm delivery.";
             } elseif ($key === 'sms') {

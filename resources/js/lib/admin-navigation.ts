@@ -30,6 +30,7 @@ export const adminItems: AdminItem[] = [
   { to: "/admin/contact-settings", label: "Contact settings", icon: Phone, perm: "settings.manage" },
   { to: "/admin/email-settings", label: "Email settings", icon: Mail, perm: "settings.manage" },
   { to: "/admin/sms-settings", label: "SMS settings", icon: MessageSquare, perm: "settings.manage" },
+  { to: "/admin/campaigns", label: "Email & SMS campaigns", icon: Send, perm: "settings.manage" },
   { to: "/admin/payment-settings", label: "Payment settings", icon: CreditCard, perm: "settings.manage" },
   { to: "/admin/seo-settings", label: "SEO settings", icon: Search, perm: "seo.manage" },
   { to: "/admin/content/$resource", resource: "redirects", label: "Redirects", icon: ArrowRightLeft, perm: "seo.manage" },
@@ -62,7 +63,7 @@ export const adminGroups: AdminGroup[] = [
  { label: "Users & Roles", icon: Users, keys: [], children: [{ label: "Users & Roles", icon: Users, keys: ["/admin/access", "/admin/audit"] }] },
  { label: "Analytics & Reports", icon: BarChart3, keys: [], children: [{ label: "Analytics & Reports", icon: BarChart3, keys: ["/admin/finance"] }] },
  { label: "Marketing & Tracking", icon: Send, keys: [], children: [{ label: "Marketing & Tracking", icon: Send, keys: ["/admin/tracking/meta", "/admin/tracking/google", "/admin/tracking/tiktok", "/admin/tracking/events", "/admin/tracking/consent"] }] },
- { label: "Settings", icon: Settings, keys: [], children: [{ label: "Settings", icon: Settings, keys: ["/admin/settings", "/admin/contact-settings", "/admin/email-settings", "/admin/sms-settings", "/admin/payment-settings", "/admin/seo-settings", "redirects", "/admin/notification-settings", "/admin/system"] }] },
+ { label: "Settings", icon: Settings, keys: [], children: [{ label: "Settings", icon: Settings, keys: ["/admin/settings", "/admin/contact-settings", "/admin/email-settings", "/admin/sms-settings", "/admin/campaigns", "/admin/payment-settings", "/admin/seo-settings", "redirects", "/admin/notification-settings", "/admin/system"] }] },
 ];
 export const groupKeys = (group: AdminGroup) => [...group.keys, ...group.children.flatMap(branch => branch.keys)];
 export function visibleAdminGroups(permissions: string[]) {

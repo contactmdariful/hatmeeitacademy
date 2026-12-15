@@ -64,17 +64,34 @@ class Comms
         return $t;
     }
 
-    /** Sends one plain-text email through the configured SMTP server and returns its message id. */
+    /** Plain-text twin of the body: `[[Label|url]]` buttons become "Label: url". */
+    public static function plainText(string $body): string
+    {
+        return preg_replace('/\[\[(.+?)\|(https?:\/\/[^\]\s]+)\]\]/u', '$1: $2', $body);
+    }
+
+    /** Sends one branded HTML email (with a plain-text alternative) through the configured SMTP server and returns its message id. */
     public static function sendEmail(string $to, string $subject, string $body): string
     {
         $from = new \Symfony\Component\Mime\Address((string) Creds::get('EMAIL_FROM'), (string) Creds::get('EMAIL_FROM_NAME'));
-        $mail = (new \Symfony\Component\Mime\Email())->from($from)->to($to)->subject($subject)->text($body);
+        $mail = (new \Symfony\Component\Mime\Email())->from($from)->to($to)->subject($subject)->text(self::plainText($body))->html(\App\Support\MailLayout::wrap($subject, $body));
         if ($reply = Creds::get('EMAIL_REPLY_TO')) {
             $mail->replyTo($reply);
         }
         $transport = self::smtpTransport();
         $sent = (new \Symfony\Component\Mailer\Mailer($transport))->send($mail);
         return (string) ($sent?->getMessageId() ?? 'sent');
+    }
+
+    /** Remaining BulkSMS BD credit (string as returned by the provider). */
+    public static function smsBalance(): string
+    {
+        $r = Http::timeout(15)->get('https://bulksmsbd.net/api/getBalanceApi', ['api_key' => Creds::get('BULKSMSBD_API_KEY')]);
+        $b = $r->json('balance');
+        if ($b === null) {
+            throw new \RuntimeException('BulkSMS BD: '.mb_substr((string) ($r->json('error_message') ?? $r->body()), 0, 160));
+        }
+        return (string) $b;
     }
 
     public static function sendSms(string $to, string $body): string
@@ -144,12 +161,21 @@ class Comms
         }
     }
 
-    public static function dispatchDue(int $limit = 25): array
+    /** Hosting SMTP servers cap mail per hour; bulk campaigns are therefore trickled out (default 100 emails/hour, 30 SMS per run). */
+    public static function dispatchDue(int $limit = 25, int $smsLimit = 30): array
     {
+        $cap = (int) (config('hatmee.email_hourly_cap') ?: 100);
+        $sentHour = DB::table('message_outbox')->where('channel', 'email')->where('status', 'sent')->where('sent_at', '>=', now()->subHour())->count();
+        $emailRoom = max(0, min($limit, $cap - $sentHour));
         $out = [];
-        foreach (DB::table('message_outbox')->where('status', 'queued')->where('next_attempt_at', '<=', now())->orderBy('next_attempt_at')->limit($limit)->get(['id', 'channel', 'recipient', 'subject', 'body', 'attempts']) as $r) {
-            $s = self::deliver($r);
-            $out[$s] = ($out[$s] ?? 0) + 1;
+        foreach (['email' => $emailRoom, 'sms' => $smsLimit] as $channel => $room) {
+            if ($room < 1) {
+                continue;
+            }
+            foreach (DB::table('message_outbox')->where('status', 'queued')->where('channel', $channel)->where('next_attempt_at', '<=', now())->orderBy('next_attempt_at')->limit($room)->get(['id', 'channel', 'recipient', 'subject', 'body', 'attempts']) as $r) {
+                $s = self::deliver($r);
+                $out[$s] = ($out[$s] ?? 0) + 1;
+            }
         }
         return $out;
     }

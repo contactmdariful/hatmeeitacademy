@@ -10,6 +10,7 @@ $names = [
 ];
 
 return [
+    'email_hourly_cap' => (int) env('EMAIL_HOURLY_CAP', 100),
     'env' => array_combine($names, array_map(fn ($n) => env($n), $names)),
     'site_url' => env('SITE_URL', env('APP_URL')),
 ];

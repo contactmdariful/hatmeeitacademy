@@ -59,6 +59,7 @@ export const runIntegrationTest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({
     key: z.enum(["email", "sms", "bkash", "paystation", "meta", "tiktok"]),
     phone: z.string().trim().max(20).optional(),
+    email: z.string().trim().max(200).optional(),
     testCode: z.string().trim().max(40).regex(/^[A-Za-z0-9_-]*$/).optional(),
   }).parse(d))
   .handler(async ({ context, data }) => {

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { integrationsQuery, runIntegrationTest, saveIntegrationCredentials } from "@/lib/integrations.functions";
+import { smsBalance } from "@/lib/campaigns.functions";
 import { cq, retryMessage, saveTemplate, saveTracking } from "@/lib/comms.functions";
 import type { IntegrationKey, IntegrationState, TestableKey } from "@/lib/integration-rules";
 
@@ -37,10 +38,11 @@ export function ProviderPanel({ k, title, note, settingLabel, presets }: { k: In
   const ui = stateUi[item.state as IntegrationState];
   const testable = (["email", "sms", "bkash", "paystation", "meta", "tiktok"] as string[]).includes(k);
   const qc = useQueryClient(); const run = useServerFn(runIntegrationTest);
-  const [phone, setPhone] = useState(""); const [code, setCode] = useState("");
+  const [phone, setPhone] = useState(""); const [code, setCode] = useState(""); const [email, setEmail] = useState(""); const bal = useServerFn(smsBalance);
+  const balM = useMutation({ mutationFn: () => bal(), onSuccess: (r: { balance: string }) => toast.success(`SMS balance: ${r.balance}`), onError: (e) => toast.error((e as Error).message) });
   const needsCode = k === "meta" || k === "tiktok";
   const m = useMutation({
-    mutationFn: () => run({ data: { key: k as TestableKey, phone: phone || undefined, testCode: code || undefined } }),
+    mutationFn: () => run({ data: { key: k as TestableKey, phone: phone || undefined, email: email || undefined, testCode: code || undefined } }),
     onSuccess: (r) => { qc.invalidateQueries({ queryKey: ["admin", "integrations"] }); r.ok ? toast.success(r.message) : toast.error(r.message); },
     onError: (e) => toast.error((e as Error).message),
   });
@@ -54,9 +56,11 @@ export function ProviderPanel({ k, title, note, settingLabel, presets }: { k: In
     <p className="text-xs text-muted-foreground">{note}</p>
     {item.lastTest && <p className={`text-xs ${item.lastTest.ok ? "text-success" : "text-destructive"}`}>Last test {new Date(item.lastTest.at).toLocaleString("en-GB")}: {item.lastTest.message}</p>}
     {testable && <div className="flex flex-wrap items-center gap-2">
+      {k === "email" && <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="test@gmail.com (any inbox)" aria-label="Test email address" className="h-9 w-64" />}
       {k === "sms" && <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" aria-label="Test phone number" className="h-9 w-40" />}
       {needsCode && <Input value={code} onChange={(e) => setCode(e.target.value.trim())} placeholder="Test event code" aria-label="Test event code" className="h-9 w-44" />}
       <Button size="sm" disabled={!configured || m.isPending || (k === "sms" && !phone) || (needsCode && !code)} onClick={() => m.mutate()}>{m.isPending && <Loader2 className="animate-spin" />}Run test</Button>
+      {k === "sms" && <Button size="sm" variant="outline" disabled={!configured || balM.isPending} onClick={() => balM.mutate()}>{balM.isPending && <Loader2 className="animate-spin" />}Check balance</Button>}
     </div>}
     <CredentialForm presets={presets} k={k} fields={[...item.secrets, ...(item.optional ?? [])]} optional={(item.optional ?? []).map((o: { name: string }) => o.name)} />
   </Section>;

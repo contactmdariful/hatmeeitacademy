@@ -40,6 +40,7 @@ import { Route as MentorsSlugRouteImport } from './routes/mentors.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAccessRouteImport } from './routes/_authenticated/admin.access'
 import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin.audit'
+import { Route as AuthenticatedAdminCampaignsRouteImport } from './routes/_authenticated/admin.campaigns'
 import { Route as AuthenticatedAdminClassroomRouteImport } from './routes/_authenticated/admin.classroom'
 import { Route as AuthenticatedAdminCommunicationsRouteImport } from './routes/_authenticated/admin.communications'
 import { Route as AuthenticatedAdminContactSettingsRouteImport } from './routes/_authenticated/admin.contact-settings'
@@ -257,6 +258,12 @@ const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminCampaignsRoute =
+  AuthenticatedAdminCampaignsRouteImport.update({
+    id: '/campaigns',
+    path: '/campaigns',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminClassroomRoute =
   AuthenticatedAdminClassroomRouteImport.update({
     id: '/classroom',
@@ -651,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/mentors/': typeof MentorsIndexRoute
   '/admin/access': typeof AuthenticatedAdminAccessRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
@@ -742,6 +750,7 @@ export interface FileRoutesByTo {
   '/mentors': typeof MentorsIndexRoute
   '/admin/access': typeof AuthenticatedAdminAccessRoute
   '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
@@ -837,6 +846,7 @@ export interface FileRoutesById {
   '/mentors/': typeof MentorsIndexRoute
   '/_authenticated/admin/access': typeof AuthenticatedAdminAccessRoute
   '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/_authenticated/admin/campaigns': typeof AuthenticatedAdminCampaignsRoute
   '/_authenticated/admin/classroom': typeof AuthenticatedAdminClassroomRoute
   '/_authenticated/admin/communications': typeof AuthenticatedAdminCommunicationsRoute
   '/_authenticated/admin/contact-settings': typeof AuthenticatedAdminContactSettingsRoute
@@ -932,6 +942,7 @@ export interface FileRouteTypes {
     | '/mentors/'
     | '/admin/access'
     | '/admin/audit'
+    | '/admin/campaigns'
     | '/admin/classroom'
     | '/admin/communications'
     | '/admin/contact-settings'
@@ -1023,6 +1034,7 @@ export interface FileRouteTypes {
     | '/mentors'
     | '/admin/access'
     | '/admin/audit'
+    | '/admin/campaigns'
     | '/admin/classroom'
     | '/admin/communications'
     | '/admin/contact-settings'
@@ -1117,6 +1129,7 @@ export interface FileRouteTypes {
     | '/mentors/'
     | '/_authenticated/admin/access'
     | '/_authenticated/admin/audit'
+    | '/_authenticated/admin/campaigns'
     | '/_authenticated/admin/classroom'
     | '/_authenticated/admin/communications'
     | '/_authenticated/admin/contact-settings'
@@ -1426,6 +1439,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/admin/audit'
       preLoaderRoute: typeof AuthenticatedAdminAuditRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/campaigns': {
+      id: '/_authenticated/admin/campaigns'
+      path: '/campaigns'
+      fullPath: '/admin/campaigns'
+      preLoaderRoute: typeof AuthenticatedAdminCampaignsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/classroom': {
@@ -1861,6 +1881,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAccessRoute: typeof AuthenticatedAdminAccessRoute
   AuthenticatedAdminAuditRoute: typeof AuthenticatedAdminAuditRoute
+  AuthenticatedAdminCampaignsRoute: typeof AuthenticatedAdminCampaignsRoute
   AuthenticatedAdminClassroomRoute: typeof AuthenticatedAdminClassroomRoute
   AuthenticatedAdminCommunicationsRoute: typeof AuthenticatedAdminCommunicationsRoute
   AuthenticatedAdminContactSettingsRoute: typeof AuthenticatedAdminContactSettingsRoute
@@ -1902,6 +1923,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAccessRoute: AuthenticatedAdminAccessRoute,
   AuthenticatedAdminAuditRoute: AuthenticatedAdminAuditRoute,
+  AuthenticatedAdminCampaignsRoute: AuthenticatedAdminCampaignsRoute,
   AuthenticatedAdminClassroomRoute: AuthenticatedAdminClassroomRoute,
   AuthenticatedAdminCommunicationsRoute: AuthenticatedAdminCommunicationsRoute,
   AuthenticatedAdminContactSettingsRoute:
