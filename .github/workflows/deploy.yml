@@ -9,6 +9,9 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -77,4 +80,17 @@ jobs:
         run: |
           SSH="ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22} -o StrictHostKeyChecking=yes"
           $SSH "$SSH_USER@$SSH_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' DB_DATABASE='$DB_DATABASE' DB_USERNAME='$DB_USERNAME' DB_PASSWORD='$DB_PASSWORD' APP_URL='${APP_URL:-https://demo.hatmeeitacademy.com}' SITE_DOMAIN='${SITE_DOMAIN:-demo.hatmeeitacademy.com}' PHP_BIN='${PHP_BIN:-/opt/cpanel/ea-php84/root/usr/bin/php}' bash -s" < scripts/server-post-deploy.sh
+            "DEPLOY_PATH='$DEPLOY_PATH' DB_DATABASE='$DB_DATABASE' DB_USERNAME='$DB_USERNAME' DB_PASSWORD='$DB_PASSWORD' APP_URL='${APP_URL:-https://demo.hatmeeitacademy.com}' SITE_DOMAIN='${SITE_DOMAIN:-demo.hatmeeitacademy.com}' PHP_BIN='${PHP_BIN:-/opt/cpanel/ea-php84/root/usr/bin/php}' bash -s" < scripts/server-post-deploy.sh 2>&1 | tee /tmp/deploy-output.txt
+
+      - name: Publish deploy log (secrets redacted)
+        if: always()
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          mkdir -p reports
+          { echo "# deploy $(date -u +%FT%TZ) result=${{ job.status }}"; cat /tmp/deploy-output.txt 2>/dev/null; } | grep -v "post-quantum\|store now\|openssh.com" > reports/deploy-output.txt || true
+          [ -n "$DB_PASSWORD" ] && sed -i "s|$(printf '%s' "$DB_PASSWORD" | sed 's/[][\\.*^$|/]/\\&/g')|***|g" reports/deploy-output.txt
+          sed -i -E 's#[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}#x.x.x.x#g' reports/deploy-output.txt
+          git config user.name "deploy"; git config user.email "actions@users.noreply.github.com"
+          git add -f reports/deploy-output.txt; git commit -m "deploy log [skip ci]" || true
+          git push origin HEAD:deploy
