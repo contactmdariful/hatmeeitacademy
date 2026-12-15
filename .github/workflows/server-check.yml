@@ -47,7 +47,12 @@ jobs:
                 "DB_DATABASE='$DB_DATABASE' DB_USERNAME='$DB_USERNAME' DB_PASSWORD='$DB_PASSWORD' SUPABASE_URL='$SUPABASE_URL' SUPABASE_DB_URL='$SUPABASE_DB_URL' bash -s" < scripts/server-check.sh 2>&1
             else
               echo "SSH_LOGIN=FAILED"
-              sed -E 's/[A-Za-z0-9._-]+@[A-Za-z0-9.-]+/USER@HOST/g' /tmp/ssherr | head -5
+              if grep -qi "timed out" /tmp/ssherr; then echo "reason=TIMEOUT (port closed or firewall blocks GitHub IPs)";
+              elif grep -qi "refused" /tmp/ssherr; then echo "reason=CONNECTION_REFUSED (SSH not listening on this port)";
+              elif grep -qiE "permission denied|publickey" /tmp/ssherr; then echo "reason=AUTH_FAILED (key/user/passphrase wrong or key not authorized)";
+              elif grep -qi "host key" /tmp/ssherr; then echo "reason=HOST_KEY_PROBLEM";
+              elif grep -qi "resolve" /tmp/ssherr; then echo "reason=HOST_NOT_FOUND";
+              else echo "reason=OTHER"; fi
             fi
           } > reports/server-check.txt 2>&1 || true
           cat reports/server-check.txt
