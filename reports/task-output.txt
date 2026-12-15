@@ -1,0 +1,11 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== task start 2026-12-15T22:22:24Z
+backup size bytes: 170425  (gzip test: ok)
+mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead
+crontab total lines: 1
+scheduler line added
+hatmee scheduler lines now: 1
+students=233 enrollments=229 orders=7 migrations=11
+== task end
