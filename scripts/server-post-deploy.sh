@@ -19,6 +19,10 @@ if [ ! -f .env ]; then
   "$PHP" artisan key:generate --force
 fi
 
+# Bangla needs utf8mb4 (database default here is latin1). Ignore failure if privilege is missing.
+if command -v mysql >/dev/null 2>&1; then
+  MYSQL_PWD="${DB_PASSWORD}" mysql -h 127.0.0.1 -u "${DB_USERNAME}" -e "ALTER DATABASE \`${DB_DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" 2>/dev/null || echo "note: could not alter database charset"
+fi
 mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
 chmod -R u+rwX storage bootstrap/cache
 "$PHP" artisan storage:link || true

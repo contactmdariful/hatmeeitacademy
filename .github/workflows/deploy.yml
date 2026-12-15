@@ -48,20 +48,20 @@ jobs:
           ssh-keygen -p -P "$SSH_KEY_PASSPHRASE" -N "" -f ~/.ssh/deploy_key >/dev/null
           ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-      - name: Upload release
+      - name: Upload release (tar over SSH; server has no rsync)
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || 'hatmee_app' }}
         run: |
+          case "$DEPLOY_PATH" in ""|"."|"/"|"~"|"~/") echo "::error::Unsafe DEPLOY_PATH"; exit 1;; esac
           SSH="ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22} -o StrictHostKeyChecking=yes"
+          tar --exclude='./.git' --exclude='./.github' --exclude='./node_modules' --exclude='./.env' \
+              --exclude='./storage/app' --exclude='./storage/logs' -czf /tmp/release.tgz .
           $SSH "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH'"
-          rsync -az --delete \
-            --exclude='.git' --exclude='.github' --exclude='node_modules' \
-            --exclude='.env' --exclude='storage/app' --exclude='storage/logs' \
-            --exclude='storage/framework/sessions' --exclude='storage/framework/cache' \
-            -e "$SSH" ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          cat /tmp/release.tgz | $SSH "$SSH_USER@$SSH_HOST" \
+            "cd '$DEPLOY_PATH' && find . -mindepth 1 -maxdepth 1 ! -name .env ! -name storage -exec rm -rf {} + && tar -xzf -"
 
       - name: Configure and migrate on server
         env:
@@ -73,8 +73,8 @@ jobs:
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           APP_URL: ${{ secrets.APP_URL }}
-          PHP_BIN: ${{ secrets.PHP_BIN }}
+          PHP_BIN: ${{ secrets.PHP_BIN || '/opt/cpanel/ea-php84/root/usr/bin/php' }}
         run: |
           SSH="ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22} -o StrictHostKeyChecking=yes"
           $SSH "$SSH_USER@$SSH_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' DB_DATABASE='$DB_DATABASE' DB_USERNAME='$DB_USERNAME' DB_PASSWORD='$DB_PASSWORD' APP_URL='${APP_URL:-https://example.com}' PHP_BIN='${PHP_BIN:-php}' bash -s" < scripts/server-post-deploy.sh
+            "DEPLOY_PATH='$DEPLOY_PATH' DB_DATABASE='$DB_DATABASE' DB_USERNAME='$DB_USERNAME' DB_PASSWORD='$DB_PASSWORD' APP_URL='${APP_URL:-https://example.com}' PHP_BIN='${PHP_BIN:-/opt/cpanel/ea-php84/root/usr/bin/php}' bash -s" < scripts/server-post-deploy.sh
