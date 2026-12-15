@@ -300,6 +300,7 @@ class Gateways
         }
         if ($result === 'paid') {
             self::onOrderPaid($attemptId);
+            \App\Rpc\Handlers\RewardsHandlers::onPaid((string) DB::table('payment_attempts')->where('id', $attemptId)->value('order_id'));
         }
         return $result;
     }

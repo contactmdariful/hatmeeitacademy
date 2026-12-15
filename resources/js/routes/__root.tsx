@@ -48,6 +48,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(diagnostic(error, "tanstack_root_error_component"));
   const router = useRouter();
+  useEffect(() => { try { const r = new URLSearchParams(window.location.search).get("ref"); if (r && /^[A-Za-z0-9]{4,12}$/.test(r)) localStorage.setItem("hatmee_ref", r.toUpperCase()); } catch { /* ignore */ } }, []);
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);

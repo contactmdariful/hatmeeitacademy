@@ -1,3 +1,4 @@
+import { Rewards } from "@/components/student/Rewards";
 import { JoinLiveButton } from "@/components/learn/JoinLiveButton";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
@@ -21,8 +22,8 @@ import { StudentShell } from "./StudentShell";
 import { Markdown } from "@/components/site/Markdown";
 import { formatBdt } from "@/lib/format";
 
-export type StudentView="dashboard"|"courses"|"learning-path"|"live-classes"|"assignments"|"certificates"|"messages"|"activity"|"wishlist";
-const titles:Record<StudentView,string>={dashboard:"Dashboard",courses:"My Courses","learning-path":"Learning Path","live-classes":"Live Classes",assignments:"Assignments",certificates:"Certificates",messages:"Messages",activity:"Student Activity",wishlist:"Wishlist"};
+export type StudentView="dashboard"|"courses"|"learning-path"|"live-classes"|"assignments"|"certificates"|"messages"|"activity"|"wishlist"|"rewards";
+const titles:Record<StudentView,string>={dashboard:"Dashboard",courses:"My Courses","learning-path":"Learning Path","live-classes":"Live Classes",assignments:"Assignments",certificates:"Certificates",messages:"Messages",activity:"Student Activity",wishlist:"Wishlist",rewards:"Rewards"};
 export function StudentWorkspace({view}:{view:StudentView}) {
  const {data:courses}=useSuspenseQuery(lq.myCourses());const {data:certs}=useSuspenseQuery(learnq.certificates());const {data:access}=useSuspenseQuery(myAccessQuery());
  const {data:feed}=useSuspenseQuery(studentFeedQuery());
@@ -31,7 +32,7 @@ export function StudentWorkspace({view}:{view:StudentView}) {
  const continuing=(recent&&courses.find(c=>c.active&&c.course.slug===recent.slug&&c.done<c.total)) || courses.find(c=>c.active&&c.done<c.total) || courses.find(c=>c.active);
  return <StudentShell><div className="mx-auto max-w-[1300px] space-y-6">
   {view!=="dashboard"&&<h1 className="pt-2 text-2xl font-bold">{titles[view]}</h1>}
-  {view==="dashboard"?<Dashboard name={access.profile.full_name || "Student"} courses={courses} certs={certs.filter(c=>!c.revoked).length} continuing={continuing} resume={recent&&continuing&&recent.slug===continuing.course.slug?recent:undefined} />:view==="courses"?<CourseList />:view==="learning-path"?<LearningPath />:view==="live-classes"?<LiveClasses />:view==="assignments"?<Assignments />:view==="certificates"?<Certificates />:view==="activity"?<Activity />:view==="wishlist"?<Wishlist />:<Messages />}
+  {view==="dashboard"?<Dashboard name={access.profile.full_name || "Student"} courses={courses} certs={certs.filter(c=>!c.revoked).length} continuing={continuing} resume={recent&&continuing&&recent.slug===continuing.course.slug?recent:undefined} />:view==="courses"?<CourseList />:view==="learning-path"?<LearningPath />:view==="live-classes"?<LiveClasses />:view==="assignments"?<Assignments />:view==="certificates"?<Certificates />:view==="activity"?<Activity />:view==="wishlist"?<Wishlist />:view==="rewards"?<Rewards />:<Messages />}
  </div></StudentShell>;
 }
 function Dashboard({name,courses,certs,continuing,resume}:{name:string;courses:any[];certs:number;continuing:any;resume?:ContinueItem}){

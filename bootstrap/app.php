@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestForgery(except: ['api/public/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (\Throwable $e) {
+            $r = request();
+            \App\Support\ErrorAlerts::capture($e, (string) ($r->attributes->get('rpc_id') ?: $r->path()));
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('_rpc') || $request->expectsJson(),
         );

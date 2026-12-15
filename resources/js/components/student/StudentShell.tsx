@@ -13,7 +13,7 @@ import { studentFeedQuery } from "@/lib/student.functions";
 import { useSignOut } from "@/hooks/use-sign-out";
 
 const nav = [
- {to:"/dashboard",title:"Dashboard",icon:LayoutDashboard},{to:"/dashboard/courses",title:"My Courses",icon:BookOpen},{to:"/dashboard/learning-path",title:"Learning Path",icon:PathIcon},{to:"/dashboard/live-classes",title:"Live Classes",icon:Video},{to:"/dashboard/assignments",title:"Assignments",icon:ClipboardList},{to:"/dashboard/certificates",title:"Certificates",icon:Award},{to:"/orders",title:"My Orders",icon:Receipt},{to:"/support",title:"Support",icon:LifeBuoy},{to:"/dashboard/wishlist",title:"Wishlist",icon:Heart},{to:"/dashboard/messages",title:"Messages",icon:Mail},{to:"/settings",title:"Profile Settings",icon:Settings},
+ {to:"/dashboard",title:"Dashboard",icon:LayoutDashboard},{to:"/dashboard/courses",title:"My Courses",icon:BookOpen},{to:"/dashboard/learning-path",title:"Learning Path",icon:PathIcon},{to:"/dashboard/live-classes",title:"Live Classes",icon:Video},{to:"/dashboard/assignments",title:"Assignments",icon:ClipboardList},{to:"/dashboard/certificates",title:"Certificates",icon:Award},{to:"/orders",title:"My Orders",icon:Receipt},{to:"/support",title:"Support",icon:LifeBuoy},{to:"/dashboard/wishlist",title:"Wishlist",icon:Heart},{to:"/dashboard/rewards",title:"Rewards",icon:Award},{to:"/dashboard/messages",title:"Messages",icon:Mail},{to:"/settings",title:"Profile Settings",icon:Settings},
 ] as const;
 
 export function StudentShell({ children }: { children: ReactNode }) {

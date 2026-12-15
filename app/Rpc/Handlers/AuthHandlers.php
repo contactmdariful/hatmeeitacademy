@@ -97,6 +97,9 @@ class AuthHandlers
         Auth::login($u);
         request()->session()->regenerate();
         $u->forceFill(['last_sign_in_at' => now()])->save();
+        // Device limit: written to the sessions table at the end of the request, so trim after the response is sent.
+        $sid = request()->session()->getId();
+        app()->terminating(fn () => RewardsHandlers::enforceDeviceLimit($u->id, $sid));
     }
 
     private static function accessPayload(Ctx $c): array
@@ -194,7 +197,7 @@ class AuthHandlers
             return ['ok' => false, 'error' => self::GENERIC_SIGNUP];
         }
         $id = (string) Str::uuid();
-        DB::transaction(function () use ($id, $name, $email, $phone, $pw) {
+        DB::transaction(function () use ($id, $name, $email, $phone, $pw, $d) {
             DB::table('users')->insert([
                 'id' => $id, 'email' => $email, 'phone' => null, 'password' => Hash::make($pw),
                 'email_verified_at' => now(), 'raw_user_meta_data' => json_encode(['full_name' => $name, 'phone' => $phone]),
@@ -203,6 +206,7 @@ class AuthHandlers
             DB::table('profiles')->insert(['id' => $id, 'full_name' => $name, 'email' => $email, 'phone' => $phone]);
             $role = DB::table('roles')->where('key', 'student')->value('id');
             DB::table('user_roles')->insert(['user_id' => $id, 'role_id' => $role]);
+            RewardsHandlers::attachReferrer($id, isset($d['ref']) ? (string) $d['ref'] : null);
         });
         \App\Rpc\Comms::notify('welcome', $id, "welcome:{$id}", ['url' => rtrim(config('app.url'), '/').'/courses']);
         return ['ok' => true, 'email' => $email];

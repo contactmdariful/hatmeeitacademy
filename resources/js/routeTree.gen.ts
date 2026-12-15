@@ -54,6 +54,7 @@ import { Route as AuthenticatedAdminCouponsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminCurriculumRouteImport } from './routes/_authenticated/admin.curriculum'
 import { Route as AuthenticatedAdminEmailSettingsRouteImport } from './routes/_authenticated/admin.email-settings'
 import { Route as AuthenticatedAdminEnrollmentsRouteImport } from './routes/_authenticated/admin.enrollments'
+import { Route as AuthenticatedAdminErrorsRouteImport } from './routes/_authenticated/admin.errors'
 import { Route as AuthenticatedAdminExamsRouteImport } from './routes/_authenticated/admin.exams'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin.finance'
 import { Route as AuthenticatedAdminGradingRouteImport } from './routes/_authenticated/admin.grading'
@@ -71,6 +72,7 @@ import { Route as AuthenticatedAdminReviewsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminSeoSettingsRouteImport } from './routes/_authenticated/admin.seo-settings'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminSmsSettingsRouteImport } from './routes/_authenticated/admin.sms-settings'
+import { Route as AuthenticatedAdminStudentRulesRouteImport } from './routes/_authenticated/admin.student-rules'
 import { Route as AuthenticatedAdminStudyRemindersRouteImport } from './routes/_authenticated/admin.study-reminders'
 import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin.support'
 import { Route as AuthenticatedAdminSystemRouteImport } from './routes/_authenticated/admin.system'
@@ -83,6 +85,7 @@ import { Route as AuthenticatedDashboardCoursesRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardLearningPathRouteImport } from './routes/_authenticated/dashboard_.learning-path'
 import { Route as AuthenticatedDashboardLiveClassesRouteImport } from './routes/_authenticated/dashboard_.live-classes'
 import { Route as AuthenticatedDashboardMessagesRouteImport } from './routes/_authenticated/dashboard_.messages'
+import { Route as AuthenticatedDashboardRewardsRouteImport } from './routes/_authenticated/dashboard_.rewards'
 import { Route as AuthenticatedDashboardWishlistRouteImport } from './routes/_authenticated/dashboard_.wishlist'
 import { Route as AuthenticatedLearnSlugRouteImport } from './routes/_authenticated/learn.$slug'
 import { Route as AuthenticatedMentorIndexRouteImport } from './routes/_authenticated/mentor.index'
@@ -353,6 +356,12 @@ const AuthenticatedAdminEnrollmentsRoute =
     path: '/enrollments',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminErrorsRoute =
+  AuthenticatedAdminErrorsRouteImport.update({
+    id: '/errors',
+    path: '/errors',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminExamsRoute = AuthenticatedAdminExamsRouteImport.update({
   id: '/exams',
   path: '/exams',
@@ -453,6 +462,12 @@ const AuthenticatedAdminSmsSettingsRoute =
     path: '/sms-settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminStudentRulesRoute =
+  AuthenticatedAdminStudentRulesRouteImport.update({
+    id: '/student-rules',
+    path: '/student-rules',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminStudyRemindersRoute =
   AuthenticatedAdminStudyRemindersRouteImport.update({
     id: '/study-reminders',
@@ -523,6 +538,12 @@ const AuthenticatedDashboardMessagesRoute =
   AuthenticatedDashboardMessagesRouteImport.update({
     id: '/dashboard_/messages',
     path: '/dashboard/messages',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardRewardsRoute =
+  AuthenticatedDashboardRewardsRouteImport.update({
+    id: '/dashboard_/rewards',
+    path: '/dashboard/rewards',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardWishlistRoute =
@@ -760,6 +781,7 @@ export interface FileRoutesByFullPath {
   '/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
+  '/admin/errors': typeof AuthenticatedAdminErrorsRoute
   '/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/grading': typeof AuthenticatedAdminGradingRoute
@@ -777,6 +799,7 @@ export interface FileRoutesByFullPath {
   '/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
+  '/admin/student-rules': typeof AuthenticatedAdminStudentRulesRoute
   '/admin/study-reminders': typeof AuthenticatedAdminStudyRemindersRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/admin/system': typeof AuthenticatedAdminSystemRoute
@@ -789,6 +812,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/learning-path': typeof AuthenticatedDashboardLearningPathRoute
   '/dashboard/live-classes': typeof AuthenticatedDashboardLiveClassesRoute
   '/dashboard/messages': typeof AuthenticatedDashboardMessagesRoute
+  '/dashboard/rewards': typeof AuthenticatedDashboardRewardsRoute
   '/dashboard/wishlist': typeof AuthenticatedDashboardWishlistRoute
   '/learn/$slug': typeof AuthenticatedLearnSlugRoute
   '/mentor/assignments': typeof AuthenticatedMentorAssignmentsRoute
@@ -865,6 +889,7 @@ export interface FileRoutesByTo {
   '/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
+  '/admin/errors': typeof AuthenticatedAdminErrorsRoute
   '/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/grading': typeof AuthenticatedAdminGradingRoute
@@ -882,6 +907,7 @@ export interface FileRoutesByTo {
   '/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
+  '/admin/student-rules': typeof AuthenticatedAdminStudentRulesRoute
   '/admin/study-reminders': typeof AuthenticatedAdminStudyRemindersRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
   '/admin/system': typeof AuthenticatedAdminSystemRoute
@@ -894,6 +920,7 @@ export interface FileRoutesByTo {
   '/dashboard/learning-path': typeof AuthenticatedDashboardLearningPathRoute
   '/dashboard/live-classes': typeof AuthenticatedDashboardLiveClassesRoute
   '/dashboard/messages': typeof AuthenticatedDashboardMessagesRoute
+  '/dashboard/rewards': typeof AuthenticatedDashboardRewardsRoute
   '/dashboard/wishlist': typeof AuthenticatedDashboardWishlistRoute
   '/learn/$slug': typeof AuthenticatedLearnSlugRoute
   '/mentor/assignments': typeof AuthenticatedMentorAssignmentsRoute
@@ -974,6 +1001,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/_authenticated/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/_authenticated/admin/enrollments': typeof AuthenticatedAdminEnrollmentsRoute
+  '/_authenticated/admin/errors': typeof AuthenticatedAdminErrorsRoute
   '/_authenticated/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/grading': typeof AuthenticatedAdminGradingRoute
@@ -991,6 +1019,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/seo-settings': typeof AuthenticatedAdminSeoSettingsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/sms-settings': typeof AuthenticatedAdminSmsSettingsRoute
+  '/_authenticated/admin/student-rules': typeof AuthenticatedAdminStudentRulesRoute
   '/_authenticated/admin/study-reminders': typeof AuthenticatedAdminStudyRemindersRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
   '/_authenticated/admin/system': typeof AuthenticatedAdminSystemRoute
@@ -1003,6 +1032,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard_/learning-path': typeof AuthenticatedDashboardLearningPathRoute
   '/_authenticated/dashboard_/live-classes': typeof AuthenticatedDashboardLiveClassesRoute
   '/_authenticated/dashboard_/messages': typeof AuthenticatedDashboardMessagesRoute
+  '/_authenticated/dashboard_/rewards': typeof AuthenticatedDashboardRewardsRoute
   '/_authenticated/dashboard_/wishlist': typeof AuthenticatedDashboardWishlistRoute
   '/_authenticated/learn/$slug': typeof AuthenticatedLearnSlugRoute
   '/_authenticated/mentor/assignments': typeof AuthenticatedMentorAssignmentsRoute
@@ -1083,6 +1113,7 @@ export interface FileRouteTypes {
     | '/admin/curriculum'
     | '/admin/email-settings'
     | '/admin/enrollments'
+    | '/admin/errors'
     | '/admin/exams'
     | '/admin/finance'
     | '/admin/grading'
@@ -1100,6 +1131,7 @@ export interface FileRouteTypes {
     | '/admin/seo-settings'
     | '/admin/settings'
     | '/admin/sms-settings'
+    | '/admin/student-rules'
     | '/admin/study-reminders'
     | '/admin/support'
     | '/admin/system'
@@ -1112,6 +1144,7 @@ export interface FileRouteTypes {
     | '/dashboard/learning-path'
     | '/dashboard/live-classes'
     | '/dashboard/messages'
+    | '/dashboard/rewards'
     | '/dashboard/wishlist'
     | '/learn/$slug'
     | '/mentor/assignments'
@@ -1188,6 +1221,7 @@ export interface FileRouteTypes {
     | '/admin/curriculum'
     | '/admin/email-settings'
     | '/admin/enrollments'
+    | '/admin/errors'
     | '/admin/exams'
     | '/admin/finance'
     | '/admin/grading'
@@ -1205,6 +1239,7 @@ export interface FileRouteTypes {
     | '/admin/seo-settings'
     | '/admin/settings'
     | '/admin/sms-settings'
+    | '/admin/student-rules'
     | '/admin/study-reminders'
     | '/admin/support'
     | '/admin/system'
@@ -1217,6 +1252,7 @@ export interface FileRouteTypes {
     | '/dashboard/learning-path'
     | '/dashboard/live-classes'
     | '/dashboard/messages'
+    | '/dashboard/rewards'
     | '/dashboard/wishlist'
     | '/learn/$slug'
     | '/mentor/assignments'
@@ -1296,6 +1332,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/curriculum'
     | '/_authenticated/admin/email-settings'
     | '/_authenticated/admin/enrollments'
+    | '/_authenticated/admin/errors'
     | '/_authenticated/admin/exams'
     | '/_authenticated/admin/finance'
     | '/_authenticated/admin/grading'
@@ -1313,6 +1350,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/seo-settings'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/sms-settings'
+    | '/_authenticated/admin/student-rules'
     | '/_authenticated/admin/study-reminders'
     | '/_authenticated/admin/support'
     | '/_authenticated/admin/system'
@@ -1325,6 +1363,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard_/learning-path'
     | '/_authenticated/dashboard_/live-classes'
     | '/_authenticated/dashboard_/messages'
+    | '/_authenticated/dashboard_/rewards'
     | '/_authenticated/dashboard_/wishlist'
     | '/_authenticated/learn/$slug'
     | '/_authenticated/mentor/assignments'
@@ -1707,6 +1746,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEnrollmentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/errors': {
+      id: '/_authenticated/admin/errors'
+      path: '/errors'
+      fullPath: '/admin/errors'
+      preLoaderRoute: typeof AuthenticatedAdminErrorsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/exams': {
       id: '/_authenticated/admin/exams'
       path: '/exams'
@@ -1826,6 +1872,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSmsSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/student-rules': {
+      id: '/_authenticated/admin/student-rules'
+      path: '/student-rules'
+      fullPath: '/admin/student-rules'
+      preLoaderRoute: typeof AuthenticatedAdminStudentRulesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/study-reminders': {
       id: '/_authenticated/admin/study-reminders'
       path: '/study-reminders'
@@ -1908,6 +1961,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard/messages'
       fullPath: '/dashboard/messages'
       preLoaderRoute: typeof AuthenticatedDashboardMessagesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard_/rewards': {
+      id: '/_authenticated/dashboard_/rewards'
+      path: '/dashboard/rewards'
+      fullPath: '/dashboard/rewards'
+      preLoaderRoute: typeof AuthenticatedDashboardRewardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard_/wishlist': {
@@ -2152,6 +2212,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminCurriculumRoute: typeof AuthenticatedAdminCurriculumRoute
   AuthenticatedAdminEmailSettingsRoute: typeof AuthenticatedAdminEmailSettingsRoute
   AuthenticatedAdminEnrollmentsRoute: typeof AuthenticatedAdminEnrollmentsRoute
+  AuthenticatedAdminErrorsRoute: typeof AuthenticatedAdminErrorsRoute
   AuthenticatedAdminExamsRoute: typeof AuthenticatedAdminExamsRoute
   AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
   AuthenticatedAdminGradingRoute: typeof AuthenticatedAdminGradingRoute
@@ -2169,6 +2230,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminSeoSettingsRoute: typeof AuthenticatedAdminSeoSettingsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminSmsSettingsRoute: typeof AuthenticatedAdminSmsSettingsRoute
+  AuthenticatedAdminStudentRulesRoute: typeof AuthenticatedAdminStudentRulesRoute
   AuthenticatedAdminStudyRemindersRoute: typeof AuthenticatedAdminStudyRemindersRoute
   AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
   AuthenticatedAdminSystemRoute: typeof AuthenticatedAdminSystemRoute
@@ -2206,6 +2268,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminCurriculumRoute: AuthenticatedAdminCurriculumRoute,
   AuthenticatedAdminEmailSettingsRoute: AuthenticatedAdminEmailSettingsRoute,
   AuthenticatedAdminEnrollmentsRoute: AuthenticatedAdminEnrollmentsRoute,
+  AuthenticatedAdminErrorsRoute: AuthenticatedAdminErrorsRoute,
   AuthenticatedAdminExamsRoute: AuthenticatedAdminExamsRoute,
   AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
   AuthenticatedAdminGradingRoute: AuthenticatedAdminGradingRoute,
@@ -2225,6 +2288,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminSeoSettingsRoute: AuthenticatedAdminSeoSettingsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminSmsSettingsRoute: AuthenticatedAdminSmsSettingsRoute,
+  AuthenticatedAdminStudentRulesRoute: AuthenticatedAdminStudentRulesRoute,
   AuthenticatedAdminStudyRemindersRoute: AuthenticatedAdminStudyRemindersRoute,
   AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
   AuthenticatedAdminSystemRoute: AuthenticatedAdminSystemRoute,
@@ -2298,6 +2362,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardLearningPathRoute: typeof AuthenticatedDashboardLearningPathRoute
   AuthenticatedDashboardLiveClassesRoute: typeof AuthenticatedDashboardLiveClassesRoute
   AuthenticatedDashboardMessagesRoute: typeof AuthenticatedDashboardMessagesRoute
+  AuthenticatedDashboardRewardsRoute: typeof AuthenticatedDashboardRewardsRoute
   AuthenticatedDashboardWishlistRoute: typeof AuthenticatedDashboardWishlistRoute
   AuthenticatedLearnSlugRoute: typeof AuthenticatedLearnSlugRoute
   AuthenticatedOrdersOrderNumberRoute: typeof AuthenticatedOrdersOrderNumberRoute
@@ -2324,6 +2389,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardLiveClassesRoute:
     AuthenticatedDashboardLiveClassesRoute,
   AuthenticatedDashboardMessagesRoute: AuthenticatedDashboardMessagesRoute,
+  AuthenticatedDashboardRewardsRoute: AuthenticatedDashboardRewardsRoute,
   AuthenticatedDashboardWishlistRoute: AuthenticatedDashboardWishlistRoute,
   AuthenticatedLearnSlugRoute: AuthenticatedLearnSlugRoute,
   AuthenticatedOrdersOrderNumberRoute: AuthenticatedOrdersOrderNumberRoute,

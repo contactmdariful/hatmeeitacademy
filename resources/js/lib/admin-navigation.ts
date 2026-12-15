@@ -12,6 +12,8 @@ export const adminItems: AdminItem[] = [
   { to: "/admin/import-export", label: "Import & export", icon: Download, perm: "enrollments.manage" },
   { to: "/admin/analytics", label: "Learning analytics", icon: BarChart3, perm: "reports.view" },
   { to: "/admin/certificate", label: "Certificate design", icon: GraduationCap, perm: "settings.manage" },
+  { to: "/admin/student-rules", label: "Student rules", icon: UserCheck, perm: "settings.manage" },
+  { to: "/admin/errors", label: "Website errors", icon: ScrollText, perm: "settings.manage" },
   { to: "/admin/batches", label: "Batches & attendance", icon: CalendarClock, perm: "courses.view" },
   { to: "/admin/payments", label: "Payments", icon: Wallet, perm: "payments.view" },
   { to: "/admin/finance", label: "Finance & reports", icon: BarChart3, perm: "reports.view" },
@@ -75,7 +77,7 @@ export const adminGroups: AdminGroup[] = [
  { label: "Users & Roles", icon: Users, keys: [], children: [{ label: "Users & Roles", icon: Users, keys: ["/admin/access", "/admin/audit"] }] },
  { label: "Analytics & Reports", icon: BarChart3, keys: [], children: [{ label: "Analytics & Reports", icon: BarChart3, keys: ["/admin/finance", "/admin/analytics", "/admin/import-export"] }] },
  { label: "Marketing & Tracking", icon: Send, keys: [], children: [{ label: "Marketing & Tracking", icon: Send, keys: ["/admin/tracking/meta", "/admin/tracking/google", "/admin/tracking/tiktok", "/admin/tracking/events", "/admin/tracking/consent"] }] },
- { label: "Settings", icon: Settings, keys: [], children: [{ label: "Settings", icon: Settings, keys: ["/admin/settings", "/admin/contact-settings", "/admin/email-settings", "/admin/sms-settings", "/admin/campaigns", "/admin/study-reminders", "/admin/video-hosting", "/admin/certificate", "/admin/payment-settings", "/admin/seo-settings", "redirects", "/admin/notification-settings", "/admin/system"] }] },
+ { label: "Settings", icon: Settings, keys: [], children: [{ label: "Settings", icon: Settings, keys: ["/admin/settings", "/admin/contact-settings", "/admin/email-settings", "/admin/sms-settings", "/admin/campaigns", "/admin/study-reminders", "/admin/video-hosting", "/admin/certificate", "/admin/student-rules", "/admin/errors", "/admin/payment-settings", "/admin/seo-settings", "redirects", "/admin/notification-settings", "/admin/system"] }] },
 ];
 export const groupKeys = (group: AdminGroup) => [...group.keys, ...group.children.flatMap(branch => branch.keys)];
 export function visibleAdminGroups(permissions: string[]) {

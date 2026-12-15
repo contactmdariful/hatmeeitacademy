@@ -42,7 +42,8 @@ function RegisterPage() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      const res = await register({ data: values });
+      let ref = ""; try { ref = localStorage.getItem("hatmee_ref") ?? ""; } catch { /* storage blocked */ }
+      const res = await register({ data: { ...values, ref } as typeof values });
       if (!res.ok) return void toast.error(res.error);
       const { error } = await supabase.auth.signInWithPassword({ email: res.email, password: values.password });
       if (error) return void toast.error("Account created. Please sign in.");
