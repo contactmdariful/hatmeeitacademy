@@ -80,7 +80,7 @@ jobs:
         run: |
           SSH="ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22} -o StrictHostKeyChecking=yes"
           $SSH "$SSH_USER@$SSH_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' DB_DATABASE='$DB_DATABASE' DB_USERNAME='$DB_USERNAME' DB_PASSWORD='$DB_PASSWORD' APP_URL='${APP_URL:-https://demo.hatmeeitacademy.com}' SITE_DOMAIN='${SITE_DOMAIN:-demo.hatmeeitacademy.com}' PHP_BIN='${PHP_BIN:-/opt/cpanel/ea-php84/root/usr/bin/php}' bash -s" < scripts/server-post-deploy.sh 2>&1 | tee /tmp/deploy-output.txt
+            "DEPLOY_PATH='$DEPLOY_PATH' DB_DATABASE='$DB_DATABASE' DB_USERNAME='$DB_USERNAME' DB_PASSWORD='$DB_PASSWORD' APP_URL='https://hatmeeitacademy.com' SITE_DOMAIN='hatmeeitacademy.com' PHP_BIN='${PHP_BIN:-/opt/cpanel/ea-php84/root/usr/bin/php}' bash -s" < scripts/server-post-deploy.sh 2>&1 | tee /tmp/deploy-output.txt
 
       - name: Publish deploy log (secrets redacted)
         if: always()

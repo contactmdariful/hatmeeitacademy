@@ -2,13 +2,17 @@
 set -uo pipefail
 echo "== task start $(date -u +%FT%TZ)"
 PHP=/opt/cpanel/ea-php84/root/usr/bin/php
-echo "new app DB name:"; grep -E '^DB_DATABASE=' "$HOME/hatmee_app/.env" | sed 's/DB_DATABASE=/  /'
-echo "WP DB name:"; grep -oE "DB_NAME'[^']*'[^']*'" "$HOME/hatmeeitacademy.com/wp-config.php" | head -1
-echo "cPanel domains and docroots:"
-uapi --output=json DomainInfo domains_data 2>/dev/null | $PHP -r '$j=json_decode(stream_get_contents(STDIN),true);$d=$j["result"]["data"]??[];foreach(array_merge([$d["main_domain"]??[]],$d["addon_domains"]??[],$d["sub_domains"]??[],$d["parked_domains"]??[]) as $x) if(is_array($x)) echo "  ",$x["domain"]," -> ",$x["documentroot"],"\n";'
-echo "WP docroot top-level (names only):"; ls -A "$HOME/hatmeeitacademy.com" | head -40
-echo "size: $(du -sh "$HOME/hatmeeitacademy.com" 2>/dev/null | cut -f1)"
-echo "any nested docroot inside WP dir? (dirs with index.php/.htaccess one level down):"
-for d in "$HOME"/hatmeeitacademy.com/*/; do [ -f "$d/index.php" ] && echo "  $d"; done | head
-echo "ssl certs for main domain:"; uapi --output=json SSL list_certs 2>/dev/null | $PHP -r '$j=json_decode(stream_get_contents(STDIN),true);foreach(($j["result"]["data"]??[]) as $c){ $d=$c["domains"]??[]; if(in_array("hatmeeitacademy.com",$d)) echo "  hatmeeitacademy.com cert ok, not_after=",$c["not_after"]??"?","\n";}'
+ROOT="$HOME/hatmeeitacademy.com"
+[ "$(realpath "$ROOT")" = "/home/zabelyco/hatmeeitacademy.com" ] || { echo "ABORT: unexpected docroot"; exit 1; }
+WPDB="$(grep -oE "DB_NAME'[^']*'[^']*'" "$ROOT/wp-config.php" | head -1 | sed -E "s/.*, '([^']*)'/\1/")"
+NEWDB="$(grep -E '^DB_DATABASE=' "$HOME/hatmee_app/.env" | cut -d= -f2- | tr -d '"')"
+echo "wp db: $WPDB | app db: $NEWDB"
+if [ "$WPDB" = "zabelyco_hatmee" ] && [ "$WPDB" != "$NEWDB" ]; then
+  uapi --output=json Mysql delete_database name="$WPDB" 2>&1 | $PHP -r '$j=json_decode(stream_get_contents(STDIN),true);echo "  delete_database status=",$j["result"]["status"]??"?"," ",json_encode($j["result"]["errors"]??null),"\n";'
+else echo "ABORT: db names unexpected"; exit 1; fi
+echo "remaining DBs with wpbg_ tables check:"
+uapi --output=json Mysql list_databases 2>/dev/null | $PHP -r '$j=json_decode(stream_get_contents(STDIN),true);foreach(($j["result"]["data"]??[]) as $d) echo "  ",$d["database"],"\n";' | grep -i hatmee
+echo "clearing WordPress files from $ROOT (keeping cgi-bin, .well-known, php.ini, .user.ini)"
+find "$ROOT" -mindepth 1 -maxdepth 1 ! -name cgi-bin ! -name .well-known ! -name php.ini ! -name .user.ini -exec rm -rf {} +
+echo "left:"; ls -A "$ROOT"
 echo "== task end"

@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$DEPLOY_PATH"
 APP_DIR="$(pwd -P)"
 PHP="${PHP_BIN:-/opt/cpanel/ea-php84/root/usr/bin/php}"
-: "${SITE_DOMAIN:=demo.hatmeeitacademy.com}"
+: "${SITE_DOMAIN:=hatmeeitacademy.com}"
 
 if [ ! -f .env ]; then
   cp .env.example .env
