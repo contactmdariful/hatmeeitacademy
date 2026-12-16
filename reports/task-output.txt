@@ -1,8 +1,6 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-/ 200
-/courses 200
-/login 200
-/admin/whatsapp 200
-errors logged in last 12 min: 0
+db backup ok: 196K
+code backup ok: 11M
+whatsapp before: connected
