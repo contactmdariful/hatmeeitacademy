@@ -1,25 +1,49 @@
 #!/usr/bin/env bash
+# Probe: can this host run a long-lived Node.js process that reaches WhatsApp? Touches only ~/hatmee_app/storage/app/private/wa-probe.
+# Output is published: print versions and yes/no results only, no paths or account details.
 set -uo pipefail
-PHP=/opt/cpanel/ea-php84/root/usr/bin/php
-APP="$HOME/hatmee_app"
 echo "== task start $(date -u +%FT%TZ)"
-cd "$APP" || { echo "app folder missing"; exit 1; }
-get() { grep "^$1=" .env | head -1 | cut -d= -f2- | sed 's/^"//; s/"$//'; }
-# 1) Safety copy of the database before the big update (kept outside the web root).
-mkdir -p storage/app/private/backups
-F="storage/app/private/backups/pre-update-$(date +%Y%m%d-%H%M).sql.gz"
-if command -v mysqldump >/dev/null 2>&1; then
-  MYSQL_PWD="$(get DB_PASSWORD)" mysqldump -h 127.0.0.1 -u "$(get DB_USERNAME)" --single-transaction --routines "$(get DB_DATABASE)" 2>/tmp/dump.err | gzip > "$F"
-  echo "backup size bytes: $(stat -c %s "$F")  (gzip test: $(gzip -t "$F" 2>&1 && echo ok))"; head -c 200 /tmp/dump.err
-else echo "mysqldump not available"; fi
-# 2) Scheduler cron present? (idempotent add)
-LINE="* * * * * cd $APP && $PHP artisan schedule:run >> /dev/null 2>&1 # hatmee-scheduler"
-CUR="$(crontab -l 2>/dev/null || true)"
-echo "crontab total lines: $(printf '%s' "$CUR" | grep -c .)"
-if printf '%s\n' "$CUR" | grep -q "hatmee-scheduler"; then echo "scheduler line already present"; else
-  { [ -n "$CUR" ] && printf '%s\n' "$CUR"; printf '%s\n' "$LINE"; } | crontab - && echo "scheduler line added"
-fi
-echo "hatmee scheduler lines now: $(crontab -l 2>/dev/null | grep -c hatmee-scheduler)"
-# 3) Counts before the update (numbers only)
-$PHP artisan tinker --execute='echo "students=".DB::table("profiles")->count()." enrollments=".DB::table("enrollments")->count()." orders=".DB::table("orders")->count()." migrations=".DB::table("migrations")->count();' 2>&1 | tail -1
+APP="$HOME/hatmee_app"
+[ -d "$APP/storage/app/private" ] || { echo "app folder missing"; exit 1; }
+NODE=""; best=0
+for n in "$(command -v node 2>/dev/null)" /opt/alt/alt-nodejs*/root/usr/bin/node /opt/cpanel/ea-nodejs*/bin/node; do
+  [ -n "$n" ] && [ -x "$n" ] || continue
+  v="$("$n" -v 2>/dev/null)" || continue
+  echo "found node $v"
+  m="${v#v}"; m="${m%%.*}"
+  [ "$m" -gt "$best" ] 2>/dev/null && { best=$m; NODE="$n"; }
+done
+[ -n "$NODE" ] || { echo "RESULT: no node binary"; exit 0; }
+echo "using node major $best"
+D="$APP/storage/app/private/wa-probe"
+rm -rf "$D"; mkdir -p "$D"
+cat > "$D/probe.js" <<'JS'
+const https = require('https'), fs = require('fs'), crypto = require('crypto');
+const log = __dirname + '/beat.log', once = process.argv[2] === 'once', t0 = Date.now();
+function shake(cb) {
+  let done = false; const fin = (m) => { if (!done) { done = true; cb(m); } };
+  const r = https.request({ host: 'web.whatsapp.com', path: '/ws/chat', timeout: 15000, headers: {
+    Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Version': '13',
+    'Sec-WebSocket-Key': crypto.randomBytes(16).toString('base64'), Origin: 'https://web.whatsapp.com' } });
+  r.on('upgrade', (res, sock) => { sock.destroy(); fin('websocket ok ' + res.statusCode); });
+  r.on('response', (res) => { res.destroy(); fin('http ' + res.statusCode); });
+  r.on('timeout', () => { r.destroy(); fin('timeout'); });
+  r.on('error', (e) => fin('error ' + (e.code || 'unknown')));
+  r.end();
+}
+if (once) shake((m) => console.log('whatsapp from server: ' + m));
+else {
+  const beat = () => shake((m) => {
+    const min = Math.round((Date.now() - t0) / 60000);
+    fs.appendFileSync(log, min + 'min rss=' + Math.round(process.memoryUsage().rss / 1048576) + 'MB ' + m + '\n');
+    if (min >= 20) process.exit(0);
+  });
+  beat(); setInterval(beat, 60000);
+  setTimeout(() => process.exit(0), 22 * 60000);
+}
+JS
+"$NODE" "$D/probe.js" once 2>&1 | grep -E "^whatsapp from server" || echo "one-shot check failed"
+setsid nohup "$NODE" "$D/probe.js" > /dev/null 2>&1 < /dev/null &
+sleep 5
+echo "background probe first line: $(head -1 "$D/beat.log" 2>/dev/null || echo none)"
 echo "== task end"
