@@ -41,29 +41,14 @@ export function SiteFooter() {
         )}
       </div>
 
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-14 pt-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <div className="md:col-span-2 lg:col-span-1">
+      <div className="relative mx-auto grid max-w-7xl gap-x-8 gap-y-12 px-4 pb-14 pt-16 sm:px-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.35fr_0.9fr_0.95fr_0.95fr_1.25fr]">
+        <div className="md:col-span-2 lg:col-span-3 xl:col-span-1">
           {s?.logo_url ? (
             <img src={s.logo_url} alt={name} className="h-11 w-auto" loading="lazy" />
           ) : (
             <p className="font-display text-xl font-bold">{name}</p>
           )}
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">{f?.body || s?.tagline}</p>
-
-          <ul className="mt-6 space-y-2.5 text-sm text-muted-foreground">
-            {s?.contact_email && (
-              <li className="flex items-center gap-2.5"><Mail className="h-4 w-4 shrink-0 text-primary" /><a href={`mailto:${s.contact_email}`} className="min-w-0 break-all hover:text-foreground">{s.contact_email}</a></li>
-            )}
-            {s?.contact_phone && (
-              <li className="flex items-center gap-2.5"><Phone className="h-4 w-4 shrink-0 text-primary" /><a href={`tel:${s.contact_phone}`} className="hover:text-foreground">{s.contact_phone}</a></li>
-            )}
-            {wa && support?.whatsapp_number && (
-              <li className="flex items-center gap-2.5"><MessageCircle className="h-4 w-4 shrink-0 text-primary" /><a href={wa} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">+{support.whatsapp_number}</a></li>
-            )}
-            {s?.address && (
-              <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 whitespace-pre-line break-words">{s.address}</span></li>
-            )}
-          </ul>
 
           <AppDownloadBadge className="mt-6" />
 
@@ -103,10 +88,33 @@ export function SiteFooter() {
             </ul>
           </nav>
         ))}
+
+        {(s?.contact_email || s?.contact_phone || s?.address || wa) && (
+        <div>
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-foreground">
+            <span className="h-1 w-4 rounded-full bg-gradient-cta" aria-hidden />
+            Contact
+          </p>
+          <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
+            {s?.contact_email && (
+              <li className="flex items-center gap-2.5"><Mail className="h-4 w-4 shrink-0 text-primary" /><a href={`mailto:${s.contact_email}`} className="min-w-0 break-all hover:text-foreground">{s.contact_email}</a></li>
+            )}
+            {s?.contact_phone && (
+              <li className="flex items-center gap-2.5"><Phone className="h-4 w-4 shrink-0 text-primary" /><a href={`tel:${s.contact_phone}`} className="hover:text-foreground">{s.contact_phone}</a></li>
+            )}
+            {wa && support?.whatsapp_number && (
+              <li className="flex items-center gap-2.5"><MessageCircle className="h-4 w-4 shrink-0 text-primary" /><a href={wa} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">+{support.whatsapp_number}</a></li>
+            )}
+            {s?.address && (
+              <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 whitespace-pre-line break-words">{s.address}</span></li>
+            )}
+          </ul>
+        </div>
+        )}
       </div>
 
       <div className="relative border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:px-6">
           <p>{footerLine(s?.footer_text, name, new Date().getFullYear())}</p>
           <button type="button" className="underline underline-offset-2 transition-colors hover:text-primary" onClick={resetConsent}>Cookie preferences</button>
         </div>
