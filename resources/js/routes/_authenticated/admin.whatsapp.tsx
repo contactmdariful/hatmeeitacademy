@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { WhatsAppBulk } from "@/components/admin/WhatsAppBulk";
 import { connectWhatsapp, disconnectWhatsapp, saveWhatsappSettings, sendWhatsappTest, whatsappOverviewQuery, type WaConfig, type WaStatus } from "@/lib/whatsapp.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/whatsapp")({
@@ -44,12 +45,13 @@ function WhatsAppPage() {
       {!saved.enabled ? <div className="space-y-3">
         <p className="text-sm">WhatsApp is turned off.</p>
         <Button disabled={save.isPending} onClick={() => save.mutate({ ...saved, enabled: true })}>Turn on WhatsApp</Button>
-        <p className="text-xs text-muted-foreground">This uses WhatsApp's "Linked devices", which is not an official business API. WhatsApp can block a number that sends a lot of messages, so use a separate number and never send bulk promotions from it.</p>
+        <p className="text-xs text-muted-foreground">This uses WhatsApp's "Linked devices", which is not an official business API. WhatsApp can block a number that sends a lot of messages, so use a separate number and keep bulk messages slow and few.</p>
       </div> : <Connection status={q.data.status} />}
     </CardContent></Card>
 
     {saved.enabled && <>
       {q.data.status.state === "connected" && <TestMessage />}
+      <WhatsAppBulk dailyLimit={saved.daily_limit} />
       <Card><CardHeader><CardTitle className="text-base">Automatic messages</CardTitle></CardHeader><CardContent className="space-y-5">
         <p className="text-xs text-muted-foreground">These go in addition to your email and SMS. Words inside {"{{ }}"} are filled in automatically.</p>
         {Object.entries(cfg.events).map(([key, e]) => <div key={key} className="space-y-2 border-b border-border pb-4 last:border-0">
@@ -64,7 +66,7 @@ function WhatsAppPage() {
         {toggle("otp_register", "Verify mobile number at registration", "New students enter a 6-digit code before their account is created. If a code cannot be delivered, registration continues without it.")}
       </CardContent></Card>
       <Card><CardHeader><CardTitle className="text-base">Safety</CardTitle></CardHeader><CardContent className="space-y-4">
-        <div className="space-y-2"><Label htmlFor="wa-limit">Most automatic messages per day</Label><Input id="wa-limit" type="number" min={1} max={2000} value={cfg.daily_limit} onChange={(e) => setCfg({ ...cfg, daily_limit: Number(e.target.value) })} /></div>
+        <div className="space-y-2"><Label htmlFor="wa-limit">Most messages per day (automatic and bulk)</Label><Input id="wa-limit" type="number" min={1} max={2000} value={cfg.daily_limit} onChange={(e) => setCfg({ ...cfg, daily_limit: Number(e.target.value) })} /></div>
         <div className="flex items-start justify-between gap-4"><div><Label htmlFor="wa-enabled">WhatsApp turned on</Label><p className="mt-1 text-xs text-muted-foreground">Turn off to stop all WhatsApp messages. Email and SMS are not affected.</p></div><Switch id="wa-enabled" checked={cfg.enabled} onCheckedChange={(v) => setCfg({ ...cfg, enabled: v })} /></div>
       </CardContent></Card>
       <Button disabled={save.isPending} onClick={() => save.mutate(cfg)}>{save.isPending ? "Saving…" : "Save settings"}</Button>

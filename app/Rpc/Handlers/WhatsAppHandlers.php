@@ -6,6 +6,7 @@ use App\Rpc\Comms;
 use App\Rpc\Ctx;
 use App\Rpc\RpcException;
 use App\Support\WhatsApp;
+use App\Support\WhatsAppBulk;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -17,7 +18,7 @@ class WhatsAppHandlers
     {
         $p = 'lib/whatsapp.functions:';
         $out = [];
-        foreach (['overview', 'saveSettings', 'connect', 'disconnect', 'sendTest', 'sendNotice', 'publicOptions'] as $fn) {
+        foreach (['overview', 'saveSettings', 'connect', 'disconnect', 'sendTest', 'sendNotice', 'publicOptions', 'bulkOverview', 'bulkCount', 'bulkStart', 'bulkControl'] as $fn) {
             $out[$p.$fn] = [self::class, $fn];
         }
         return $out;
@@ -91,6 +92,83 @@ class WhatsAppHandlers
         Cache::forget('whatsapp:down-since');
         Cache::forget('whatsapp:pair');
         return ['ok' => true];
+    }
+
+    // ---------- one-click message to many students ----------
+
+    private static function audience($d): array
+    {
+        $a = (string) ($d['audience'] ?? '');
+        $course = (string) ($d['courseId'] ?? '');
+        if (! in_array($a, ['imported', 'course', 'all'], true) || ($a === 'course' && $course === '')) {
+            throw new RpcException('Choose who the message goes to.', 422);
+        }
+        return WhatsAppBulk::recipients($a, $course ?: null, (bool) ($d['neverSignedIn'] ?? false));
+    }
+
+    public static function bulkOverview(Ctx $c): array
+    {
+        self::need($c);
+        return ['campaign' => WhatsAppBulk::current(), 'courses' => DB::table('courses')->orderBy('title')->get(['id', 'title'])->map(fn ($r) => (array) $r)->all()];
+    }
+
+    public static function bulkCount(Ctx $c, $d): array
+    {
+        self::need($c);
+        return ['count' => count(self::audience($d))];
+    }
+
+    public static function bulkStart(Ctx $c, $d): array
+    {
+        self::need($c);
+        if (! WhatsApp::config()['enabled']) {
+            throw new RpcException('WhatsApp is turned off.', 422);
+        }
+        $text = trim((string) ($d['text'] ?? ''));
+        if ($text === '' || mb_strlen($text) > 2000) {
+            throw new RpcException('Write a message (up to 2000 characters).', 422);
+        }
+        $gap = (int) ($d['gap'] ?? 0);
+        if ($gap < 10 || $gap > 3600) {
+            throw new RpcException('The gap between messages must be 10 to 3600 seconds.', 422);
+        }
+        $start = now();
+        if (! empty($d['startAt'])) {
+            try {
+                $start = \Carbon\Carbon::parse((string) $d['startAt'])->utc();
+            } catch (\Throwable) {
+                throw new RpcException('Choose a valid start time.', 422);
+            }
+            if ($start->lt(now()->subMinutes(2)) || $start->gt(now()->addDays(60))) {
+                throw new RpcException('The start time must be in the future (within 60 days).', 422);
+            }
+        }
+        $to = self::audience($d);
+        if (! $to) {
+            throw new RpcException('No students with a mobile number match this choice.', 422);
+        }
+        Cache::lock('whatsapp:bulk-create', 15)->get(function () use ($text, $gap, $start, $to, $c, &$made) {
+            if (! DB::table('whatsapp_campaigns')->whereIn('status', WhatsAppBulk::ACTIVE)->exists()) {
+                $made = WhatsAppBulk::create($text, $gap, $start, $to, $c->uid());
+            }
+        });
+        if (empty($made)) {
+            throw new RpcException('Another bulk message is still running. Wait for it to finish or cancel it first.', 409);
+        }
+        return ['campaign' => WhatsAppBulk::current()];
+    }
+
+    public static function bulkControl(Ctx $c, $d): array
+    {
+        self::need($c);
+        [$from, $set] = match ((string) ($d['action'] ?? '')) {
+            'pause' => [['scheduled', 'running'], ['status' => 'paused', 'note' => null]],
+            'resume' => [['paused'], ['status' => 'scheduled', 'note' => null]],
+            'cancel' => [WhatsAppBulk::ACTIVE, ['status' => 'cancelled', 'note' => null]],
+            default => throw new RpcException('Invalid action', 422),
+        };
+        DB::table('whatsapp_campaigns')->where('id', (string) ($d['id'] ?? ''))->whereIn('status', $from)->update($set);
+        return ['campaign' => WhatsAppBulk::current()];
     }
 
     private static function explain(string $result): string

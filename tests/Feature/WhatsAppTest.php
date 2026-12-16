@@ -262,4 +262,104 @@ class WhatsAppTest extends TestCase
         $form = ['fullName' => 'Karim', 'email' => 'k@example.test', 'phone' => '01755555555', 'password' => 'a-good-password'];
         $this->rpc('lib/auth.functions:registerAccount', $form)->assertOk()->assertJsonPath('result.ok', true);
     }
+
+    // ---------- bulk ----------
+
+    private function admin(): string
+    {
+        foreach (['settings.manage'] as $k) {
+            DB::table('permissions')->insertOrIgnore(['key' => $k, 'module' => 'x']);
+        }
+        return $this->user('super_admin', 'a@example.test', '01722222222');
+    }
+
+    private function bulk(int $gap = 30, array $over = [])
+    {
+        $this->enable();
+        DB::table('whatsapp_campaigns')->delete();
+        return $this->rpc('lib/whatsapp.functions:bulkStart', $over + ['audience' => 'all', 'text' => 'Hi {{name}} {{email}}', 'gap' => $gap], $this->admin());
+    }
+
+    public function test_bulk_sends_one_message_per_gap(): void
+    {
+        $this->user('student', 's2@example.test', '01766666666');
+        $this->bulk()->assertOk()->assertJsonPath('result.campaign.total', 2);
+        \App\Support\WhatsAppBulk::tick();
+        $this->assertCount(1, $this->sent);
+        $this->assertStringContainsString('Rahim Uddin', $this->sent[0]['text']);
+        $this->travel(20)->seconds();
+        \App\Support\WhatsAppBulk::tick();
+        $this->assertCount(1, $this->sent);
+        $this->travel(15)->seconds();
+        \App\Support\WhatsAppBulk::tick();
+        $this->assertCount(2, $this->sent);
+        $this->travel(40)->seconds();
+        $this->assertSame('done', \App\Support\WhatsAppBulk::tick());
+    }
+
+    public function test_bulk_waits_for_the_start_time(): void
+    {
+        $this->bulk(30, ['startAt' => now()->addHour()->toIso8601String()])->assertOk();
+        \App\Support\WhatsAppBulk::tick();
+        $this->assertSame([], $this->sent);
+        $this->travel(61)->minutes();
+        \App\Support\WhatsAppBulk::tick();
+        $this->assertCount(1, $this->sent);
+    }
+
+    public function test_bulk_pause_resume_cancel(): void
+    {
+        $id = $this->bulk()->json('result.campaign.id');
+        $ctl = fn ($a) => $this->rpc('lib/whatsapp.functions:bulkControl', ['id' => $id, 'action' => $a])->assertOk();
+        $ctl('pause');
+        \App\Support\WhatsAppBulk::tick();
+        $this->assertSame([], $this->sent);
+        $ctl('resume');
+        $ctl('cancel');
+        \App\Support\WhatsAppBulk::tick();
+        $this->assertSame([], $this->sent);
+    }
+
+    public function test_bulk_excludes_staff_and_filters_never_signed_in(): void
+    {
+        $seen = $this->user('student', 's3@example.test', '01777777777');
+        DB::table('users')->where('id', $seen)->update(['last_sign_in_at' => now()]);
+        $this->admin();
+        $this->assertSame(['8801711111111'], array_map('strval', array_keys(\App\Support\WhatsAppBulk::recipients('all', null, true))));
+        $this->assertCount(2, \App\Support\WhatsAppBulk::recipients('all', null, false));
+        $this->assertSame([], \App\Support\WhatsAppBulk::recipients('imported', null, false));
+    }
+
+    public function test_bulk_only_one_at_a_time(): void
+    {
+        $this->bulk()->assertOk();
+        $this->rpc('lib/whatsapp.functions:bulkStart', ['audience' => 'all', 'text' => 'again', 'gap' => 30])->assertStatus(409);
+    }
+
+    public function test_bulk_respects_daily_limit(): void
+    {
+        $this->user('student', 's2@example.test', '01766666666');
+        $this->bulk()->assertOk();
+        $this->enable(['daily_limit' => 1]);
+        \App\Support\WhatsAppBulk::tick();
+        $this->travel(40)->seconds();
+        $this->assertSame('daily_limit', \App\Support\WhatsAppBulk::tick());
+        $this->assertCount(1, $this->sent);
+    }
+
+    public function test_bulk_keeps_the_recipient_when_whatsapp_drops(): void
+    {
+        $this->bulk()->assertOk();
+        $this->sendResult = 'not_connected';
+        \App\Support\WhatsAppBulk::tick();
+        $this->assertSame('queued', DB::table('whatsapp_campaign_recipients')->value('status'));
+    }
+
+    public function test_bulk_is_admin_only(): void
+    {
+        $this->enable();
+        foreach (['bulkOverview', 'bulkCount', 'bulkStart', 'bulkControl'] as $fn) {
+            $this->rpc('lib/whatsapp.functions:'.$fn, ['audience' => 'all'], $this->student)->assertStatus(403);
+        }
+    }
 }

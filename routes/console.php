@@ -16,3 +16,18 @@ Illuminate\Support\Facades\Schedule::call(fn () => App\Rpc\Handlers\StudyHandler
 Illuminate\Support\Facades\Schedule::call(fn () => App\Support\Gateways::reconcilePaystation())->everyTenMinutes()->name('paystation-reconcile')->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::call(fn () => App\Support\WhatsApp::watch())->everyMinute()->name('whatsapp-watch')->withoutOverlapping(10);
 Illuminate\Support\Facades\Schedule::call(fn () => App\Support\WhatsApp::dispatchDue())->everyMinute()->name('whatsapp-dispatch')->withoutOverlapping(10);
+// Bulk messages need second-level spacing, so this runs in its own process for most of each minute.
+Illuminate\Support\Facades\Artisan::command('hatmee:whatsapp-bulk', function () {
+    $until = time() + 55;
+    do {
+        $r = App\Support\WhatsAppBulk::tick();
+        if (in_array($r, ['off', 'done', 'daily_limit', 'not_connected'], true)) {
+            break;
+        }
+        if ($r === 'idle' && ! Illuminate\Support\Facades\DB::table('whatsapp_campaigns')->whereIn('status', ['scheduled', 'running'])->where('next_send_at', '<=', now()->addMinute())->exists()) {
+            break;
+        }
+        sleep(1);
+    } while (time() < $until);
+})->purpose('Send due bulk WhatsApp messages');
+Illuminate\Support\Facades\Schedule::command('hatmee:whatsapp-bulk')->everyMinute()->withoutOverlapping(5)->runInBackground();
