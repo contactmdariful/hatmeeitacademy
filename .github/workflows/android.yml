@@ -1,0 +1,30 @@
+# Builds the unsigned Android app. Push to the app-build branch to run it; the files land on a new
+# app-out-<run> branch and are signed outside GitHub (the signing key never enters this public repo).
+name: Android app
+on:
+  push:
+    branches: [app-build]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.13" }
+      - name: Build
+        working-directory: android
+        run: gradle --no-daemon assembleRelease bundleRelease
+      - name: Publish unsigned files to a branch
+        run: |
+          mkdir /tmp/out
+          cp android/app/build/outputs/apk/release/*.apk /tmp/out/app-unsigned.apk
+          cp android/app/build/outputs/bundle/release/*.aab /tmp/out/app-unsigned.aab
+          cd /tmp/out
+          git init -q -b out
+          git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "unsigned app build [skip ci]"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "out:refs/heads/app-out-${{ github.run_id }}"

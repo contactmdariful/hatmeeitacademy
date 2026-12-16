@@ -1,0 +1,24 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.hatmeeitacademy.app"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.hatmeeitacademy.app"
+        minSdk 26
+        targetSdk 36
+        // Increase versionCode by 1 for every new upload to Play Store.
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}

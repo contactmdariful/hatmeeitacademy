@@ -18,6 +18,7 @@ import { LessonNotes } from "@/components/learn/LessonNotes";
 import { sq } from "@/lib/study.functions";
 import { AssignmentPanel, CertificateBanner, CourseFeed, QuizPanel } from "@/components/learn/Activities";
 import { seoHead } from "@/lib/seo";
+import { isApp } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/_authenticated/learn/$slug")({
   validateSearch: (s: SearchRaw) => ({ lesson: sp.uuid(s.lesson) }),
@@ -89,12 +90,12 @@ function Player() {
     <div className="flex min-h-screen flex-col bg-background lg:flex-row">
       <main className="flex-1">
         <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-          <Link to="/dashboard" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Dashboard</Link>
+          <Link to={isApp ? "/app" : "/dashboard"} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />{isApp ? "Home" : "Dashboard"}</Link>
           <span className="truncate font-semibold">{data.course.title}</span>
         </div>
         {!data.canLearn && (
           <div className="m-4 rounded-lg border border-primary/40 bg-primary-soft p-4 text-sm">
-            You're viewing free previews only. <Link to="/courses/$slug" params={{ slug }} className="font-semibold text-primary underline">Enroll to unlock all lessons</Link>.
+            {isApp ? "This course is not active on your account." : <>You're viewing free previews only. <Link to="/courses/$slug" params={{ slug }} className="font-semibold text-primary underline">Enroll to unlock all lessons</Link>.</>}
           </div>
         )}
         {data.certificateCode && <CertificateBanner code={data.certificateCode} />}

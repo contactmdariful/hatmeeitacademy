@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0B0907}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif}
+.glow{position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(245,140,11,.55),rgba(245,140,11,0) 68%);opacity:0;animation:glow 1.8s .25s ease-out forwards}
+.ring{position:absolute;width:132px;height:132px;border-radius:34px;border:2px solid rgba(245,158,11,.7);opacity:0;animation:ring 1.3s .65s ease-out forwards}
+.box{position:relative;display:flex;align-items:center;justify-content:center}
+.logo{position:relative;width:132px;height:132px;border-radius:30px;overflow:hidden;opacity:0;animation:logo .95s cubic-bezier(.2,1.25,.35,1) forwards;box-shadow:0 18px 50px -12px rgba(245,140,11,.75)}
+.logo img{width:100%;height:100%;display:block}
+.logo:after{content:"";position:absolute;top:-30%;bottom:-30%;width:38%;left:-70%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:shine .85s .9s ease-in-out forwards}
+.name{position:relative;margin-top:26px;color:#fff;font-size:24px;font-weight:700;letter-spacing:.3px;opacity:0;animation:up .6s .85s ease-out forwards}
+.line{position:relative;margin-top:14px;height:3px;width:0;border-radius:3px;background:linear-gradient(90deg,#F59E0B,#EA6A0A);animation:line .6s 1.15s ease-out forwards}
+@keyframes logo{from{opacity:0;transform:scale(.55) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes glow{0%{opacity:0;transform:scale(.5)}60%{opacity:1}100%{opacity:.7;transform:scale(1.15)}}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
+@keyframes shine{to{left:140%}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes line{to{width:56px}}
+</style></head>
+<body><div class="wrap">
+  <div class="box"><div class="glow"></div><div class="ring"></div><div class="logo"><img src="logo.png" alt=""></div></div>
+  <div class="name">Hatmee iT Academy</div><div class="line"></div>
+</div></body></html>

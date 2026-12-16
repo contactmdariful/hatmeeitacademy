@@ -22,6 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pq } from "@/lib/public.functions";
 import { siteSettingsQuery } from "@/lib/site.functions";
 import { parseThemeSettings } from "@/lib/theme-rules";
+import { appRedirectFor, applyAppTheme, isApp } from "@/lib/app-mode";
 
 function NotFoundComponent() {
   return (
@@ -152,6 +153,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <HeadContent />
       <ThemePreferences />
+      <AppMode />
       <ServerHeadCleanup />
       <NavProgress />
       <Outlet />
@@ -162,6 +164,23 @@ function RootComponent() {
       </Suspense>
     </QueryClientProvider>
   );
+}
+
+/** Inside the Android app, keep students on the app's own screens and apply its light/dark choice. */
+function AppMode() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const router = useRouter();
+  useEffect(() => {
+    if (!isApp) return;
+    const to = appRedirectFor(path);
+    if (to) return void router.navigate({ to: to.to, search: { mode: to.mode } as never, replace: true });
+    applyAppTheme(path);
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onChange = () => applyAppTheme(path);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [path, router]);
+  return null;
 }
 
 function ThemePreferences() {

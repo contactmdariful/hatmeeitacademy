@@ -25,6 +25,10 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated/mentor'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppCoursesRouteImport } from './routes/app.courses'
+import { Route as AppLoginRouteImport } from './routes/app.login'
+import { Route as AppProfileRouteImport } from './routes/app.profile'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as BundlesIndexRouteImport } from './routes/bundles.index'
@@ -198,6 +202,26 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/app/',
+  path: '/app/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppCoursesRoute = AppCoursesRouteImport.update({
+  id: '/app/courses',
+  path: '/app/courses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppLoginRoute = AppLoginRouteImport.update({
+  id: '/app/login',
+  path: '/app/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/app/profile',
+  path: '/app/profile',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
@@ -760,6 +784,9 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/mentor': typeof AuthenticatedMentorRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRoute
+  '/app/courses': typeof AppCoursesRoute
+  '/app/login': typeof AppLoginRoute
+  '/app/profile': typeof AppProfileRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/bundles/$slug': typeof BundlesSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -768,6 +795,7 @@ export interface FileRoutesByFullPath {
   '/courses/$slug': typeof CoursesSlugRoute
   '/membership/$slug': typeof MembershipSlugRoute
   '/mentors/$slug': typeof MentorsSlugRoute
+  '/app/': typeof AppIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/bundles/': typeof BundlesIndexRoute
   '/categories/': typeof CategoriesIndexRoute
@@ -869,6 +897,9 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/app/courses': typeof AppCoursesRoute
+  '/app/login': typeof AppLoginRoute
+  '/app/profile': typeof AppProfileRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/bundles/$slug': typeof BundlesSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -877,6 +908,7 @@ export interface FileRoutesByTo {
   '/courses/$slug': typeof CoursesSlugRoute
   '/membership/$slug': typeof MembershipSlugRoute
   '/mentors/$slug': typeof MentorsSlugRoute
+  '/app': typeof AppIndexRoute
   '/blog': typeof BlogIndexRoute
   '/bundles': typeof BundlesIndexRoute
   '/categories': typeof CategoriesIndexRoute
@@ -982,6 +1014,9 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/mentor': typeof AuthenticatedMentorRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/app/courses': typeof AppCoursesRoute
+  '/app/login': typeof AppLoginRoute
+  '/app/profile': typeof AppProfileRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/bundles/$slug': typeof BundlesSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -990,6 +1025,7 @@ export interface FileRoutesById {
   '/courses/$slug': typeof CoursesSlugRoute
   '/membership/$slug': typeof MembershipSlugRoute
   '/mentors/$slug': typeof MentorsSlugRoute
+  '/app/': typeof AppIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/bundles/': typeof BundlesIndexRoute
   '/categories/': typeof CategoriesIndexRoute
@@ -1095,6 +1131,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/mentor'
     | '/settings'
+    | '/app/courses'
+    | '/app/login'
+    | '/app/profile'
     | '/blog/$slug'
     | '/bundles/$slug'
     | '/categories/$slug'
@@ -1103,6 +1142,7 @@ export interface FileRouteTypes {
     | '/courses/$slug'
     | '/membership/$slug'
     | '/mentors/$slug'
+    | '/app/'
     | '/blog/'
     | '/bundles/'
     | '/categories/'
@@ -1204,6 +1244,9 @@ export interface FileRouteTypes {
     | '/search'
     | '/dashboard'
     | '/settings'
+    | '/app/courses'
+    | '/app/login'
+    | '/app/profile'
     | '/blog/$slug'
     | '/bundles/$slug'
     | '/categories/$slug'
@@ -1212,6 +1255,7 @@ export interface FileRouteTypes {
     | '/courses/$slug'
     | '/membership/$slug'
     | '/mentors/$slug'
+    | '/app'
     | '/blog'
     | '/bundles'
     | '/categories'
@@ -1316,6 +1360,9 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/mentor'
     | '/_authenticated/settings'
+    | '/app/courses'
+    | '/app/login'
+    | '/app/profile'
     | '/blog/$slug'
     | '/bundles/$slug'
     | '/categories/$slug'
@@ -1324,6 +1371,7 @@ export interface FileRouteTypes {
     | '/courses/$slug'
     | '/membership/$slug'
     | '/mentors/$slug'
+    | '/app/'
     | '/blog/'
     | '/bundles/'
     | '/categories/'
@@ -1425,6 +1473,9 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  AppCoursesRoute: typeof AppCoursesRoute
+  AppLoginRoute: typeof AppLoginRoute
+  AppProfileRoute: typeof AppProfileRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BundlesSlugRoute: typeof BundlesSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
@@ -1433,6 +1484,7 @@ export interface RootRouteChildren {
   CoursesSlugRoute: typeof CoursesSlugRoute
   MembershipSlugRoute: typeof MembershipSlugRoute
   MentorsSlugRoute: typeof MentorsSlugRoute
+  AppIndexRoute: typeof AppIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   BundlesIndexRoute: typeof BundlesIndexRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
@@ -1555,6 +1607,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/app'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/courses': {
+      id: '/app/courses'
+      path: '/app/courses'
+      fullPath: '/app/courses'
+      preLoaderRoute: typeof AppCoursesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/login': {
+      id: '/app/login'
+      path: '/app/login'
+      fullPath: '/app/login'
+      preLoaderRoute: typeof AppLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/profile': {
+      id: '/app/profile'
+      path: '/app/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/blog/': {
       id: '/blog/'
@@ -2438,6 +2518,9 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  AppCoursesRoute: AppCoursesRoute,
+  AppLoginRoute: AppLoginRoute,
+  AppProfileRoute: AppProfileRoute,
   BlogSlugRoute: BlogSlugRoute,
   BundlesSlugRoute: BundlesSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
@@ -2446,6 +2529,7 @@ const rootRouteChildren: RootRouteChildren = {
   CoursesSlugRoute: CoursesSlugRoute,
   MembershipSlugRoute: MembershipSlugRoute,
   MentorsSlugRoute: MentorsSlugRoute,
+  AppIndexRoute: AppIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   BundlesIndexRoute: BundlesIndexRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
