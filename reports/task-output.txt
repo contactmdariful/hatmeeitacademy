@@ -1,15 +1,13 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-php now (UTC): 2026-12-16 17:36:01 | app tz: UTC | db now: 2026-12-16 17:36:01
-whatsapp: connected | switched on: yes | daily limit: 300
-campaign cancelled note=- gap=60 created=2026-12-16 16:43:12 start=2026-12-16 16:43:12 next=2026-12-16 16:43:12
-   queued: 219 last_sent=-
-campaign scheduled note=- gap=60 created=2026-12-16 16:46:23 start=2026-12-16 16:46:00 next=2026-12-16 16:46:00
-   queued: 219 last_sent=-
-fails counter: -
-event: whatsapp-watch | background=no | lock held: no
-event: whatsapp-dispatch | background=no | lock held: no
-event: whatsapp-bulk command | background=yes | lock held: no
-processes: bulk=0, connector=1
-errors in last 90 min (message heads, digits masked):
+crontab: schedule:run lines=1, for hatmee_app=0
+sapi=cli binary=/opt/cpanel/ea-php84/root/usr/bin/php finder='/opt/cpanel/ea-php84/root/usr/bin/php'
+tasks/run.sh: line 11: /proc/659779/cmdline: No such file or directory
+tasks/run.sh: line 11: /proc/666737/cmdline: No such file or directory
+tasks/run.sh: line 11: /proc/668668/cmdline: No such file or directory
+tasks/run.sh: line 11: /proc/669469/cmdline: No such file or directory
+tasks/run.sh: line 11: /proc/671512/cmdline: No such file or directory
+tasks/run.sh: line 11: /proc/671516/cmdline: No such file or directory
+tasks/run.sh: line 11: /proc/671609/cmdline: No such file or directory
+processes seen from hatmee_app in 140s:
