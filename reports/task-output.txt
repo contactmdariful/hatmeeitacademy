@@ -1,5 +1,10 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-db backup ok: 216K
-code backup ok: 11M
+/ 200
+/login 200
+/dashboard 200
+/courses 200
+apk: 200 application/vnd.android.package-archive
+apk identical
+scheduler cron lines: 0
