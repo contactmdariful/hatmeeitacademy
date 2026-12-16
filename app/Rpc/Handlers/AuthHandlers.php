@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Rpc\Ctx;
 use App\Rpc\RpcException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -92,6 +93,33 @@ class AuthHandlers
         return DB::table('profiles')->where('id', $u->id)->where('status', 'active')->exists();
     }
 
+    public const TOO_MANY = 'Too many wrong tries. Please wait 15 minutes and try again, or reset your password.';
+
+    /** Failed-password counters: tight per account+address, looser per account (the address can be spoofed). */
+    private static function failKeys(string $account): array
+    {
+        $h = sha1(strtolower($account));
+        return ['login-fail:'.$h.':'.sha1((string) request()->ip()) => 10, 'login-fail:'.$h => 40];
+    }
+
+    private static function tooManyFails(string $account): bool
+    {
+        foreach (self::failKeys($account) as $key => $max) {
+            if ((int) Cache::get($key, 0) >= $max) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function noteFail(string $account): void
+    {
+        foreach (self::failKeys($account) as $key => $max) {
+            Cache::add($key, 0, now()->addMinutes(15));
+            Cache::increment($key);
+        }
+    }
+
     private static function startSession(User $u): void
     {
         Auth::login($u);
@@ -113,8 +141,12 @@ class AuthHandlers
     public static function signIn(Ctx $c, $d): array
     {
         $email = strtolower(trim((string) ($d['email'] ?? '')));
+        if (self::tooManyFails($email)) {
+            throw new RpcException(self::TOO_MANY, 429);
+        }
         $u = User::where('email', $email)->first();
         if (! $u || ! self::checkPassword($u, (string) ($d['password'] ?? '')) || ! self::loginAllowed($u)) {
+            self::noteFail($email);
             throw new RpcException('Invalid login credentials', 400);
         }
         if ($why = SecurityHandlers::signInChallenge($u, $d['otp'] ?? null)) {
@@ -141,6 +173,9 @@ class AuthHandlers
         $pw = (string) ($d['password'] ?? '');
         if (mb_strlen($pw) < 8 || mb_strlen($pw) > 72) {
             throw new RpcException('Password must be at least 8 characters');
+        }
+        if (! self::checkPassword($u, (string) ($d['current_password'] ?? ''))) {
+            throw new RpcException('Current password is incorrect.', 422);
         }
         $u->forceFill(['password' => Hash::make($pw), 'alt_password' => null])->save();
         return ['ok' => true];
@@ -180,6 +215,10 @@ class AuthHandlers
         DB::table('password_reset_tokens')->where('email', $email)->delete();
         $u->forceFill(['password' => Hash::make($pw), 'alt_password' => null])->save();
         DB::table('sessions')->where('user_id', $u->getAuthIdentifier())->delete();
+        // A mailbox alone must not get past two-step sign-in: these accounts sign in normally, with their code.
+        if ($u->two_factor_confirmed_at) {
+            return ['ok' => true, 'twoFactor' => true];
+        }
         self::startSession($u);
         return ['ok' => true];
     }
@@ -220,8 +259,13 @@ class AuthHandlers
             return ['ok' => false, 'error' => self::GENERIC_LOGIN];
         }
         $email = $id[0] === 'email' ? $id[1] : DB::table('profiles')->where('phone', $id[1])->value('email');
+        $account = $email ?: $id[1];
+        if (self::tooManyFails($account)) {
+            return ['ok' => false, 'error' => self::TOO_MANY];
+        }
         $u = $email ? User::where('email', $email)->first() : null;
         if (! $u || ! self::checkPassword($u, (string) ($d['password'] ?? ''))) {
+            self::noteFail($account);
             return ['ok' => false, 'error' => self::GENERIC_LOGIN];
         }
         $p = DB::table('profiles')->where('id', $u->id)->first();

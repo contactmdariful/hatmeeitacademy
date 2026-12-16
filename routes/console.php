@@ -13,3 +13,4 @@ Illuminate\Support\Facades\Schedule::call(fn () => App\Rpc\Comms::dispatchDue(3)
 Illuminate\Support\Facades\Schedule::command('hatmee:backup')->dailyAt('03:17')->timezone('Asia/Dhaka')->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::call(fn () => App\Rpc\Handlers\CommerceHandlers::remindAbandoned())->everyFiveMinutes()->name('abandoned-orders')->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::call(fn () => App\Rpc\Handlers\StudyHandlers::sendReminders())->dailyAt('10:07')->timezone('Asia/Dhaka')->name('study-reminders')->withoutOverlapping();
+Illuminate\Support\Facades\Schedule::call(fn () => App\Support\Gateways::reconcilePaystation())->everyTenMinutes()->name('paystation-reconcile')->withoutOverlapping();

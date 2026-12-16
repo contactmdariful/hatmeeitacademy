@@ -164,7 +164,7 @@ class IntegrationHandlers
             if (! $s || ! $s->meta_pixel_id || ! ($tok = Creds::get('META_CAPI_TOKEN'))) {
                 throw new \RuntimeException('not set');
             }
-            $res = Http::timeout(10)->post('https://graph.facebook.com/v21.0/'.$s->meta_pixel_id.'/events?access_token='.urlencode($tok), ['test_event_code' => $code, 'data' => [[
+            $res = Http::timeout(10)->post('https://graph.facebook.com/v26.0/'.$s->meta_pixel_id.'/events?access_token='.urlencode($tok), ['test_event_code' => $code, 'data' => [[
                 'event_name' => 'PageView', 'event_time' => time(), 'event_id' => $eventId, 'action_source' => 'website', 'event_source_url' => $r->getSchemeAndHttpHost().'/admin/tracking/meta',
                 'user_data' => array_filter(['client_user_agent' => $ua, 'client_ip_address' => $ip])]]]);
             if (! $res->ok() || ! ($res->json('events_received'))) {

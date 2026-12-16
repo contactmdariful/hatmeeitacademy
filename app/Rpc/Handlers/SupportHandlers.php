@@ -461,7 +461,7 @@ class SupportHandlers
                 'content_type' => ! empty($p['content_ids']) ? 'product' : null], fn ($x) => $x !== null);
         }
         try {
-            $res = Http::timeout(8)->post('https://graph.facebook.com/v21.0/'.$s->meta_pixel_id.'/events?access_token='.urlencode($token), array_filter(['partner_agent' => 'hatmee-laravel', 'test_event_code' => $s->meta_test_event_code ?: null,
+            $res = Http::timeout(8)->post('https://graph.facebook.com/v26.0/'.$s->meta_pixel_id.'/events?access_token='.urlencode($token), array_filter(['partner_agent' => 'hatmee-laravel', 'test_event_code' => $s->meta_test_event_code ?: null,
                 'data' => [array_filter(['event_name' => $name, 'event_time' => time(), 'event_id' => $eventId, 'action_source' => 'website', 'event_source_url' => $url,
                     'user_data' => array_filter(['client_user_agent' => $r->userAgent(), 'client_ip_address' => $ip, 'fbp' => $fbp ?: null, 'fbc' => $fbc ?: null]), 'custom_data' => $custom])]]));
             if (! $res->ok()) {

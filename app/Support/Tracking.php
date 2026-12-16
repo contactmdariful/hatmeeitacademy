@@ -44,7 +44,7 @@ class Tracking
                 return;
             }
             $o = DB::table('orders as o')->leftJoin('profiles as p', 'p.id', '=', 'o.user_id')->where('o.id', $orderId)
-                ->first(['o.id', 'o.order_number', 'o.amount', 'o.currency', 'o.item_title', 'o.user_id', 'o.course_id', 'o.plan_id', 'o.paid_at', 'p.email', 'p.phone']);
+                ->first(['o.id', 'o.order_number', 'o.amount', 'o.currency', 'o.item_title', 'o.user_id', 'o.course_id', 'o.plan_id', 'o.bundle_id', 'o.paid_at', 'p.email', 'p.phone']);
             if (! $o || self::staffBlocked((new Ctx($o->user_id))->accessType())) {
                 return;
             }
@@ -55,7 +55,7 @@ class Tracking
             $phone = Comms::normalizePhone($o->phone);
             $ph = $phone ? self::sha($phone) : null;
             $value = (float) $o->amount;
-            $contentId = $o->course_id ?? $o->plan_id;
+            $contentId = $o->course_id ?? $o->plan_id ?? $o->bundle_id;
             $xid = self::sha($o->user_id);
             $ts = $o->paid_at ? \Carbon\CarbonImmutable::parse($o->paid_at, 'UTC')->getTimestamp() : time();
             $receipt = Comms::siteOrigin().'/orders/'.$o->order_number;
@@ -72,7 +72,7 @@ class Tracking
             };
             $strip = fn (array $a) => array_filter($a, fn ($v) => $v !== null && $v !== '');
             if ($s->meta_pixel_id && Creds::get('META_CAPI_TOKEN')) {
-                $run('meta', fn () => Http::timeout(15)->post('https://graph.facebook.com/v21.0/'.$s->meta_pixel_id.'/events?access_token='.urlencode(Creds::get('META_CAPI_TOKEN')), $strip([
+                $run('meta', fn () => Http::timeout(15)->post('https://graph.facebook.com/v26.0/'.$s->meta_pixel_id.'/events?access_token='.urlencode(Creds::get('META_CAPI_TOKEN')), $strip([
                     'partner_agent' => 'lovable', 'test_event_code' => $s->meta_test_event_code ?: null,
                     'data' => [[
                         'event_name' => 'Purchase', 'event_time' => $ts, 'event_id' => $eventId, 'action_source' => 'website', 'event_source_url' => $receipt,

@@ -319,7 +319,10 @@ class ExamHandlers
                 $answers[$qid] = (int) $idx;
             }
         }
-        // Past the deadline the draft saved so far is not extended with late answers beyond the grace window.
+        // Past the deadline (plus the small grace window) late answers don't count; only what was saved in time is graded.
+        if (self::deadline($a, $e) <= CarbonImmutable::now('UTC')) {
+            $answers = (array) json_decode($a->answers ?? '[]', true);
+        }
         self::grade($a, $e, $answers);
         return self::result(DB::table('exam_attempts')->where('id', $a->id)->first(), $e);
     }

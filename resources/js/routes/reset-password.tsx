@@ -45,10 +45,17 @@ function ResetPassword() {
     try {
       const q = new URLSearchParams(window.location.search);
       let error: unknown = null;
+      let twoFactor = false;
       try {
-        await rpc("auth:resetPassword", { email: q.get("email") ?? "", token: q.get("token") ?? "", password: r.data });
-        await supabase.auth.setSession();
+        const res = (await rpc("auth:resetPassword", { email: q.get("email") ?? "", token: q.get("token") ?? "", password: r.data })) as { twoFactor?: boolean } | null;
+        twoFactor = !!res?.twoFactor;
+        if (!twoFactor) await supabase.auth.setSession();
       } catch (e) { error = e; }
+      if (!error && twoFactor) {
+        toast.success("Password updated. Sign in with your new password and authenticator code.");
+        navigate({ to: "/login", replace: true });
+        return;
+      }
       if (error) { setFailure("Your password could not be changed. This link may be invalid or expired. Request a new reset link, open the newest email and try again. If it still fails, contact the Academy."); return; }
       toast.success("Password updated");
       navigate({ to: "/dashboard", replace: true });

@@ -17,9 +17,10 @@ class Grants
         $e = DB::table('enrollments')->where('user_id', $userId)->where('course_id', $courseId)->lockForUpdate()->first();
         if ($e) {
             $newExp = $exp === null ? null : max($exp, ($e->expires_at ? CarbonImmutable::parse($e->expires_at, 'UTC') : $now)->addDays($days));
-            // An existing lifetime enrollment stays lifetime.
+            // Already owned for life: leave it untouched, including source/note, so refunding
+            // a later order (e.g. a bundle containing this course) cannot revoke it.
             if ($e->status === 'active' && $e->expires_at === null) {
-                $newExp = null;
+                return;
             }
             DB::table('enrollments')->where('id', $e->id)->update(['status' => 'active', 'source' => $source, 'note' => $note, 'expires_at' => $newExp]);
         } else {

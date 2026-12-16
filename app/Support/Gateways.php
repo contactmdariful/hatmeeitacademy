@@ -221,11 +221,50 @@ class Gateways
         }
         if ($st === 'failed') {
             $cancelled = str_starts_with(strtolower((string) $callbackStatus), 'cancel');
-            DB::table('payment_attempts')->where('id', $a->id)->where('status', '<>', 'success')->update(['status' => $cancelled ? 'cancelled' : 'failed', 'raw' => json_encode($j)]);
+            $prev = DB::table('payment_attempts')->where('id', $a->id)->value('raw');
+            DB::table('payment_attempts')->where('id', $a->id)->where('status', '<>', 'success')->update(['status' => $cancelled ? 'cancelled' : 'failed', 'raw' => self::rawWithTracking($prev, $j)]);
             DB::table('orders')->where('id', $a->order_id)->where('status', 'pending')->update(['status' => $cancelled ? 'cancelled' : 'failed']);
             return ['orderNumber' => $on, 'result' => $cancelled ? 'cancelled' : 'failed'];
         }
         return ['orderNumber' => $on, 'result' => 'pending'];
+    }
+
+    /**
+     * Scheduler safety net: a student can pay and never come back to the site, and the gateway
+     * callback can be lost. Re-check recent unpaid PayStation attempts with the gateway.
+     */
+    public static function reconcilePaystation(): int
+    {
+        if (! self::configured('paystation')) {
+            return 0;
+        }
+        $invoices = DB::table('payment_attempts as a')->join('orders as o', 'o.id', '=', 'a.order_id')
+            ->where('a.gateway', 'paystation')->where('a.status', 'pending')->where('o.status', 'pending')
+            ->whereBetween('a.created_at', [now()->subHours(48), now()->subMinutes(10)])
+            ->inRandomOrder()->limit(15)->pluck('a.invoice_number');
+        $paid = 0;
+        foreach ($invoices as $invoice) {
+            try {
+                if (self::verifyPaystation($invoice)['result'] === 'paid') {
+                    $paid++;
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+        return $paid;
+    }
+
+    /** The gateway reply replaces `raw`, but the buyer's ad-attribution data captured at checkout must stay. */
+    private static function rawWithTracking(?string $previous, $reply): string
+    {
+        $out = (array) $reply;
+        unset($out['tracking']);
+        $t = json_decode((string) $previous, true)['tracking'] ?? null;
+        if ($t) {
+            $out['tracking'] = $t;
+        }
+        return json_encode($out);
     }
 
     public static function bkashRefund(string $paymentId, string $trxId, float $amount, string $reason): string
@@ -263,10 +302,10 @@ class Gateways
                     throw new \RuntimeException('Transaction reference required');
                 }
                 if (round($amount, 2) != round((float) $o->amount, 2)) {
-                    DB::table('payment_attempts')->where('id', $a->id)->update(['status' => 'amount_mismatch', 'raw' => json_encode($raw), 'trx_id' => $trxId]);
+                    DB::table('payment_attempts')->where('id', $a->id)->update(['status' => 'amount_mismatch', 'raw' => self::rawWithTracking($a->raw, $raw), 'trx_id' => $trxId]);
                     return 'amount_mismatch';
                 }
-                DB::table('payment_attempts')->where('id', $a->id)->update(['status' => 'success', 'trx_id' => $trxId, 'raw' => json_encode($raw), 'verified_at' => now()]);
+                DB::table('payment_attempts')->where('id', $a->id)->update(['status' => 'success', 'trx_id' => $trxId, 'raw' => self::rawWithTracking($a->raw, $raw), 'verified_at' => now()]);
                 if ($o->status === 'paid') {
                     return 'already_paid';
                 }
