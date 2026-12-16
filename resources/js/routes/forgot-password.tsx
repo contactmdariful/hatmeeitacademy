@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { siteSettingsQuery } from "@/lib/site.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -26,6 +28,7 @@ export const Route = createFileRoute("/forgot-password")({
 });
 
 function ForgotPassword() {
+  const { data: settings } = useQuery(siteSettingsQuery());
   const [email, setEmail] = useState("");
   const delivery = useAuthEmail();
   const [submittedEmail, setSubmittedEmail] = useState("");
@@ -39,7 +42,7 @@ function ForgotPassword() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <Logo />
+        <Logo logoUrl={settings?.logo_url} name={settings?.site_name} imgClassName="h-12" />
         <h1 className="mt-8 text-2xl font-bold">Forgot your password?</h1>
           <form method="post" onSubmit={submit} className="mt-6 space-y-4" noValidate>
             <div className="space-y-2">

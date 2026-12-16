@@ -69,7 +69,7 @@ function SettingsPage() {
         <div className="space-y-2">
           <Label htmlFor="favicon_url">Favicon (browser tab icon)</Label>
           <ImageField id="favicon_url" value={form.watch("favicon_url")} onChange={(v) => form.setValue("favicon_url", v, { shouldDirty: true, shouldValidate: true })} />
-          <p className="text-xs text-muted-foreground">Use a square image (PNG, at least 64×64). Leave empty for the Hatmee IT Academy icon.</p>
+          <p className="text-xs text-muted-foreground">Use a square PNG, 512×512 is best (it is also the app icon on phones). Leave empty for the Hatmee IT Academy icon.</p>
           {errs.favicon_url && <p className="text-xs text-destructive">{errs.favicon_url.message}</p>}
         </div>
         <div className="space-y-2">

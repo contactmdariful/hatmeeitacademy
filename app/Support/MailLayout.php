@@ -73,7 +73,7 @@ class MailLayout
         $s = DB::table('site_settings')->where('id', 1)->first(['site_name', 'logo_url', 'contact_email', 'contact_phone', 'address', 'social_links']);
         $name = $s->site_name ?? 'Hatmee IT Academy';
         $origin = self::origin();
-        $logo = self::abs($s->logo_url ?? null);
+        $logo = self::abs(Branding::emailLogo($s->logo_url ?? null));
         $logoHtml = ($logo && preg_match('~\.(png|jpe?g|gif)(\?|$)~i', $logo))
             ? '<img src="'.self::e($logo).'" alt="'.self::e($name).'" height="80" style="display:block;margin:0 auto;height:80px;width:auto;border:0;">'
             : '<span style="font-size:30px;font-weight:800;letter-spacing:.3px;color:#ffffff;">Hatmee<span style="color:'.self::ORANGE.';">IT</span> <span style="font-weight:500;font-size:16px;color:#d9d3cc;">Academy</span></span>';

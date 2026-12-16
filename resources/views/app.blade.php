@@ -14,8 +14,8 @@
     @if(!empty($seo['image']))<meta property="og:image" content="{{ $seo['image'] }}">
     <meta name="twitter:card" content="summary_large_image">@endif
     <meta name="theme-color" content="#0C0B0A">
-    <link rel="icon" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="icon" href="{{ $seo['favicon'] ?? '/favicon.png' }}">
+    <link rel="apple-touch-icon" href="{{ $seo['favicon'] ?? '/icons/apple-touch-icon.png' }}">
     <link rel="manifest" href="/manifest.webmanifest">
     @if (!empty($imp))<script>window.__IMP__={!! json_encode($imp, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};</script>@endif
     <script>window.__BOOT__={!! json_encode((object) ($boot ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION) !!};</script>

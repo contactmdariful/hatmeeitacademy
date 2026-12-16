@@ -141,6 +141,7 @@ class Boot
             'image' => null,
             'type' => 'website',
             'site' => $name,
+            'favicon' => ($site['favicon_url'] ?? null) ?: null,
         ];
         foreach ($boot as $k => $v) {
             if (str_starts_with($k, 'lib/public.functions:getCourse|') && is_array($v)) {

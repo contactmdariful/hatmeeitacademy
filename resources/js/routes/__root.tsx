@@ -174,6 +174,10 @@ function ThemePreferences() {
   useEffect(() => {
     document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach((l) => { l.href = favicon; l.removeAttribute("type"); });
   }, [favicon]);
+  const touchIcon = settings.favicon_url || "/icons/apple-touch-icon.png";
+  useEffect(() => {
+    document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-icon"]').forEach((l) => { l.href = touchIcon; });
+  }, [touchIcon]);
   return null;
 }
 

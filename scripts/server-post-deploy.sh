@@ -45,6 +45,8 @@ case "$DOCROOT" in "$HOME/public_html"|"$HOME/public_html/"|"$HOME"|"$HOME/") ec
 mkdir -p "$DOCROOT"
 # keep cPanel's own .htaccess / php.ini / .user.ini / cgi-bin / .well-known untouched; merge Laravel rules into .htaccess
 for f in "$APP_DIR/public/"* ; do cp -a "$f" "$DOCROOT/"; done
+# /favicon.ico is served by the app (follows Site settings); drop the empty placeholder older deploys copied here
+[ -s "$DOCROOT/favicon.ico" ] || rm -f "$DOCROOT/favicon.ico"
 # (re)write our block every deploy so rule changes reach the server; cPanel's own lines stay as they are
 { sed '/^# BEGIN HATMEE LARAVEL$/,/^# END HATMEE LARAVEL$/d' "$DOCROOT/.htaccess" 2>/dev/null; echo "# BEGIN HATMEE LARAVEL"; cat "$APP_DIR/public/.htaccess"; echo "# END HATMEE LARAVEL"; } > "$DOCROOT/.htaccess.new" && mv "$DOCROOT/.htaccess.new" "$DOCROOT/.htaccess"
 # point the front controller at the app folder outside the web root

@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { siteSettingsQuery } from "@/lib/site.functions";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPassword() {
+  const { data: settings } = useQuery(siteSettingsQuery());
   const navigate = useNavigate();
   const [pw, setPw] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -65,7 +68,7 @@ function ResetPassword() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <form method="post" onSubmit={submit} className="w-full max-w-sm space-y-4">
-        <Logo />
+        <Logo logoUrl={settings?.logo_url} name={settings?.site_name} imgClassName="h-12" />
         <h1 className="pt-4 text-2xl font-bold">Set a new password</h1>
         {failure && <p role="alert" className="border-l-2 border-destructive pl-3 text-sm text-destructive">{failure}</p>}
         <div className="space-y-2">
