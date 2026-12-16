@@ -5,6 +5,8 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
+import android.webkit.WebResourceResponse;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -29,7 +31,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
-/** Student app: the academy's mobile screens (/app) in a WebView, with a native entry animation. */
+/**
+ * Student app. Every screen ships inside the APK (assets/web) and is served to the WebView on the academy's
+ * origin, so no website page is ever loaded; only data, images and video come from the network.
+ */
 public class MainActivity extends Activity {
     private static final String HOME = "https://hatmeeitacademy.com/app";
     private static final String HOST = "hatmeeitacademy.com";
@@ -50,7 +55,11 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         // Blocks screenshots and screen recording of the classes.
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        } else {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#0B0907"));
@@ -78,7 +87,7 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setSupportZoom(false);
         s.setTextZoom(100);
-        s.setUserAgentString(s.getUserAgentString() + " HatmeeApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " HatmeeApp/1.1");
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.addJavascriptInterface(new Bridge(), "HatmeeNative");
@@ -129,6 +138,14 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface
+        public void open(final String url) {
+            runOnUiThread(() -> {
+                Uri u = Uri.parse(url);
+                if ("https".equals(u.getScheme())) openOutside(u);
+            });
+        }
+
+        @JavascriptInterface
         public void setLight(final boolean light) {
             runOnUiThread(() -> {
                 int bg = Color.parseColor(light ? "#F9F6F2" : "#0B0907");
@@ -141,11 +158,48 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static boolean ours(Uri u) {
+        return "https".equals(u.getScheme()) && HOST.equals(u.getHost());
+    }
+
+    /** Screens and their scripts, styles and fonts come from the APK. */
+    private WebResourceResponse fromApk(WebResourceRequest req) {
+        Uri u = req.getUrl();
+        String path = u.getPath();
+        if (!ours(u) || path == null || !"GET".equals(req.getMethod())) return null;
+        String file = null;
+        if (req.isForMainFrame()) {
+            if (!path.startsWith("/media/") && !path.startsWith("/storage/")) file = "index.html";
+        } else if ((path.startsWith("/build/") || path.equals("/icons/app-logo.png")) && !path.contains("..")) {
+            file = path.substring(1);
+        }
+        if (file == null) return null;
+        String mime = "text/html";
+        if (file.endsWith(".js")) mime = "text/javascript";
+        else if (file.endsWith(".css")) mime = "text/css";
+        else if (file.endsWith(".woff2")) mime = "font/woff2";
+        else if (file.endsWith(".woff")) mime = "font/woff";
+        else if (file.endsWith(".png")) mime = "image/png";
+        else if (file.endsWith(".webp")) mime = "image/webp";
+        else if (file.endsWith(".svg")) mime = "image/svg+xml";
+        else if (file.endsWith(".jpg")) mime = "image/jpeg";
+        try {
+            return new WebResourceResponse(mime, mime.startsWith("text/") ? "utf-8" : null, getAssets().open("web/" + file));
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
     private class Client extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+            return fromApk(req);
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
             Uri u = req.getUrl();
-            if ("https".equals(u.getScheme()) && (HOST.equals(u.getHost()) || ("www." + HOST).equals(u.getHost()))) return false;
+            if (ours(u)) return false;
             if (!req.isForMainFrame()) return false;
             if (req.hasGesture()) openOutside(u);
             return true;

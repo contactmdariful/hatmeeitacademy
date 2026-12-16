@@ -57,7 +57,7 @@ function Player() {
   useEffect(() => {
     if (lessonId || resolving || !data) return;
     const all = data.outline.flatMap((s) => s.lessons);
-    const recent = Object.entries(watch.data ?? {}).sort((a, b) => b[1].at.localeCompare(a[1].at)).map(([id]) => all.find((l) => l.id === id && !l.locked)).find(Boolean);
+    const recent = Object.entries(watch.data ?? {}).sort((a, b) => (b[1].at ?? "").localeCompare(a[1].at ?? "")).map(([id]) => all.find((l) => l.id === id && !l.locked)).find(Boolean);
     let target = recent ?? all.find((l) => !data.completed.includes(l.id)) ?? all[0];
     if (recent && data.completed.includes(recent.id)) {
       const w = watch.data![recent.id]!;

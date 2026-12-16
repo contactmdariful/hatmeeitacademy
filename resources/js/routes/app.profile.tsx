@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
@@ -11,7 +11,7 @@ import { myAccessQuery } from "@/lib/access.functions";
 import { learnq } from "@/lib/learning.functions";
 import { changeMyPassword, changePasswordSchema } from "@/lib/account.functions";
 import { submitContact } from "@/lib/public.functions";
-import { getAppTheme, setAppTheme, type AppTheme } from "@/lib/app-mode";
+import { getAppTheme, openExternal, setAppTheme, type AppTheme } from "@/lib/app-mode";
 import { useSignOut } from "@/hooks/use-sign-out";
 
 export const Route = createFileRoute("/app/profile")({
@@ -90,7 +90,7 @@ function AppProfile() {
           <button type="button" className={row} aria-expanded={open === "certs"} onClick={() => toggle("certs")}><Award className="h-5 w-5 text-primary" /><span className="flex-1">আমার certificate</span><ChevronRight className="h-4 w-4 text-muted-foreground" /></button>
           {open === "certs" && <div className="space-y-2 px-4 pb-4">
             {(certs.data ?? []).filter((c: { revoked: boolean }) => !c.revoked).map((c: { code: string; course_title: string }) => (
-              <Link key={c.code} to="/certificates/$code" params={{ code: c.code }} className="block rounded-xl bg-muted px-3 py-2.5 text-xs">{c.course_title}</Link>
+              <button type="button" key={c.code} onClick={() => openExternal(`/certificates/${c.code}`)} className="block w-full rounded-xl bg-muted px-3 py-2.5 text-left text-xs">{c.course_title}</button>
             ))}
             {!certs.isPending && !(certs.data ?? []).length && <p className="text-xs text-muted-foreground">Course শেষ করলে certificate এখানে আসবে।</p>}
           </div>}
@@ -104,7 +104,7 @@ function AppProfile() {
             <Button className="w-full" disabled={busy}>Save</Button>
           </form>}
         </div>
-        <Link to="/$slug" params={{ slug: "privacy" }} className={row}><ShieldCheck className="h-5 w-5 text-primary" /><span className="flex-1">Privacy policy</span><ChevronRight className="h-4 w-4 text-muted-foreground" /></Link>
+        <button type="button" onClick={() => openExternal("/privacy")} className={row}><ShieldCheck className="h-5 w-5 text-primary" /><span className="flex-1">Privacy policy</span><ChevronRight className="h-4 w-4 text-muted-foreground" /></button>
         <div>
           <button type="button" className={row} aria-expanded={open === "delete"} onClick={() => toggle("delete")}><Trash2 className="h-5 w-5 text-destructive" /><span className="flex-1">Account delete</span><ChevronRight className="h-4 w-4 text-muted-foreground" /></button>
           {open === "delete" && <div className="px-4 pb-4">

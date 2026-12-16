@@ -352,3 +352,6 @@ html.app-light :is(input, textarea, select) { color-scheme: light; }
 .app-rise { animation: app-rise .55s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .app-rise { animation: none; } }
 html.app-mode .bg-card:not(input):not(textarea):not(button):not([role="combobox"]) { background-image: none; }
+html.app-mode { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+html.app-mode body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+html.app-mode :is(input, textarea) { -webkit-user-select: text; user-select: text; }

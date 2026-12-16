@@ -26,8 +26,12 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated/mentor'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppAssignmentsRouteImport } from './routes/app.assignments'
 import { Route as AppCoursesRouteImport } from './routes/app.courses'
+import { Route as AppForgotRouteImport } from './routes/app.forgot'
+import { Route as AppLiveRouteImport } from './routes/app.live'
 import { Route as AppLoginRouteImport } from './routes/app.login'
+import { Route as AppNoticesRouteImport } from './routes/app.notices'
 import { Route as AppProfileRouteImport } from './routes/app.profile'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -208,14 +212,34 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/app/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAssignmentsRoute = AppAssignmentsRouteImport.update({
+  id: '/app/assignments',
+  path: '/app/assignments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppCoursesRoute = AppCoursesRouteImport.update({
   id: '/app/courses',
   path: '/app/courses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppForgotRoute = AppForgotRouteImport.update({
+  id: '/app/forgot',
+  path: '/app/forgot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppLiveRoute = AppLiveRouteImport.update({
+  id: '/app/live',
+  path: '/app/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppLoginRoute = AppLoginRouteImport.update({
   id: '/app/login',
   path: '/app/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppNoticesRoute = AppNoticesRouteImport.update({
+  id: '/app/notices',
+  path: '/app/notices',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppProfileRoute = AppProfileRouteImport.update({
@@ -784,8 +808,12 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/mentor': typeof AuthenticatedMentorRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRoute
+  '/app/assignments': typeof AppAssignmentsRoute
   '/app/courses': typeof AppCoursesRoute
+  '/app/forgot': typeof AppForgotRoute
+  '/app/live': typeof AppLiveRoute
   '/app/login': typeof AppLoginRoute
+  '/app/notices': typeof AppNoticesRoute
   '/app/profile': typeof AppProfileRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -897,8 +925,12 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/app/assignments': typeof AppAssignmentsRoute
   '/app/courses': typeof AppCoursesRoute
+  '/app/forgot': typeof AppForgotRoute
+  '/app/live': typeof AppLiveRoute
   '/app/login': typeof AppLoginRoute
+  '/app/notices': typeof AppNoticesRoute
   '/app/profile': typeof AppProfileRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -1014,8 +1046,12 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/mentor': typeof AuthenticatedMentorRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/app/assignments': typeof AppAssignmentsRoute
   '/app/courses': typeof AppCoursesRoute
+  '/app/forgot': typeof AppForgotRoute
+  '/app/live': typeof AppLiveRoute
   '/app/login': typeof AppLoginRoute
+  '/app/notices': typeof AppNoticesRoute
   '/app/profile': typeof AppProfileRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/bundles/$slug': typeof BundlesSlugRoute
@@ -1131,8 +1167,12 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/mentor'
     | '/settings'
+    | '/app/assignments'
     | '/app/courses'
+    | '/app/forgot'
+    | '/app/live'
     | '/app/login'
+    | '/app/notices'
     | '/app/profile'
     | '/blog/$slug'
     | '/bundles/$slug'
@@ -1244,8 +1284,12 @@ export interface FileRouteTypes {
     | '/search'
     | '/dashboard'
     | '/settings'
+    | '/app/assignments'
     | '/app/courses'
+    | '/app/forgot'
+    | '/app/live'
     | '/app/login'
+    | '/app/notices'
     | '/app/profile'
     | '/blog/$slug'
     | '/bundles/$slug'
@@ -1360,8 +1404,12 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/mentor'
     | '/_authenticated/settings'
+    | '/app/assignments'
     | '/app/courses'
+    | '/app/forgot'
+    | '/app/live'
     | '/app/login'
+    | '/app/notices'
     | '/app/profile'
     | '/blog/$slug'
     | '/bundles/$slug'
@@ -1473,8 +1521,12 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  AppAssignmentsRoute: typeof AppAssignmentsRoute
   AppCoursesRoute: typeof AppCoursesRoute
+  AppForgotRoute: typeof AppForgotRoute
+  AppLiveRoute: typeof AppLiveRoute
   AppLoginRoute: typeof AppLoginRoute
+  AppNoticesRoute: typeof AppNoticesRoute
   AppProfileRoute: typeof AppProfileRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BundlesSlugRoute: typeof BundlesSlugRoute
@@ -1615,6 +1667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/assignments': {
+      id: '/app/assignments'
+      path: '/app/assignments'
+      fullPath: '/app/assignments'
+      preLoaderRoute: typeof AppAssignmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/courses': {
       id: '/app/courses'
       path: '/app/courses'
@@ -1622,11 +1681,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCoursesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/forgot': {
+      id: '/app/forgot'
+      path: '/app/forgot'
+      fullPath: '/app/forgot'
+      preLoaderRoute: typeof AppForgotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/live': {
+      id: '/app/live'
+      path: '/app/live'
+      fullPath: '/app/live'
+      preLoaderRoute: typeof AppLiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/login': {
       id: '/app/login'
       path: '/app/login'
       fullPath: '/app/login'
       preLoaderRoute: typeof AppLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/notices': {
+      id: '/app/notices'
+      path: '/app/notices'
+      fullPath: '/app/notices'
+      preLoaderRoute: typeof AppNoticesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/profile': {
@@ -2518,8 +2598,12 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  AppAssignmentsRoute: AppAssignmentsRoute,
   AppCoursesRoute: AppCoursesRoute,
+  AppForgotRoute: AppForgotRoute,
+  AppLiveRoute: AppLiveRoute,
   AppLoginRoute: AppLoginRoute,
+  AppNoticesRoute: AppNoticesRoute,
   AppProfileRoute: AppProfileRoute,
   BlogSlugRoute: BlogSlugRoute,
   BundlesSlugRoute: BundlesSlugRoute,

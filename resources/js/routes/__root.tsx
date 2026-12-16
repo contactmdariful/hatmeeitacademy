@@ -159,7 +159,7 @@ function RootComponent() {
       <Outlet />
       <Suspense fallback={null}>
         <Toaster theme="dark" position="top-center" />
-        <TrackingManager />
+        {!isApp && <TrackingManager />}
         {typeof window !== "undefined" && (window as unknown as { __IMP__?: string }).__IMP__ ? <ImpersonationBanner /> : null}
       </Suspense>
     </QueryClientProvider>
@@ -173,7 +173,7 @@ function AppMode() {
   useEffect(() => {
     if (!isApp) return;
     const to = appRedirectFor(path);
-    if (to) return void router.navigate({ to: to.to, search: { mode: to.mode } as never, replace: true });
+    if (to) return void router.navigate({ to, replace: true });
     applyAppTheme(path);
     const mq = window.matchMedia("(prefers-color-scheme: light)");
     const onChange = () => applyAppTheme(path);
