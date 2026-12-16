@@ -1,11 +1,10 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-schedule: * * * * *
-path in line: ~/zabely-app/current
-path in line: /opt/cpanel/ea-php83/root/usr/bin/php
-path in line: /dev/null
-cron target is NOT hatmee_app
-newest session/cache activity and outbox:
-queued outbox older than 10 min: 0
-last outbox sent_at: 2026-12-16 05:50:03.000000
+courses that would auto-publish now: 0
+messages waiting in outbox: 0
+  outbox sent: 229
+  outbox skipped: 23
+unfinished-order reminders: off, unpaid orders in last 3 days: 2
+study reminders: off
+paystation pending payments to re-check: 1
