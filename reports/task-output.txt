@@ -1,5 +1,11 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-diff: /dev/fd/63: No such file or directory
-unexpected difference, restored the old crontab
+cron added; every previous line unchanged
+schedule:run lines now: 2
+whatsapp switched on: yes
+service state after cron: idle
+state after asking for QR: qr
+state 75s later (still alive?): qr
+connector log, last lines:
+2026-12-16T16:08:04.807Z listening, build 05f0b653c166
