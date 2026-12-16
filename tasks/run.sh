@@ -17,7 +17,7 @@ done
 echo "using node major $best"
 D="$APP/storage/app/private/wa-probe"
 rm -rf "$D"; mkdir -p "$D"
-cat > "$D/probe.js" <<'JS'
+cat > "$D/probe.cjs" <<'JS'
 const https = require('https'), fs = require('fs'), crypto = require('crypto');
 const log = __dirname + '/beat.log', once = process.argv[2] === 'once', t0 = Date.now();
 function shake(cb) {
@@ -45,12 +45,12 @@ JS
 echo "limits: vmem=$(ulimit -v) procs=$(ulimit -u)"
 ok=""
 for flags in "" "--jitless" "--max-old-space-size=256" "--jitless --max-old-space-size=256"; do
-  out="$(timeout 30 "$NODE" $flags "$D/probe.js" once 2>&1)"; rc=$?
+  out="$(timeout 30 "$NODE" $flags "$D/probe.cjs" once 2>&1)"; rc=$?
   echo "try [${flags:-default}] rc=$rc: $(printf '%s' "$out" | sed "s|$HOME|~|g" | grep -iE "whatsapp from|error|memory|fatal|killed" | head -4)"
   if printf '%s' "$out" | grep -q "websocket ok"; then ok=1; FL="$flags"; break; fi
 done
 if [ -n "$ok" ]; then
-  setsid nohup "$NODE" $FL "$D/probe.js" > /dev/null 2>&1 < /dev/null &
+  setsid nohup "$NODE" $FL "$D/probe.cjs" > /dev/null 2>&1 < /dev/null &
   sleep 5
   echo "background probe first line: $(head -1 "$D/beat.log" 2>/dev/null || echo none)"
 fi
