@@ -10,14 +10,14 @@ export type Playback =
   | { provider: "file"; src: string; resume: number; watermark: string }
   | { provider: "unavailable"; reason: string; resume: number; watermark: string }
   | { provider: "none"; resume?: number; watermark?: string };
-export type WatchMap = Record<string, { position: number; duration: number; pct: number }>;
+export type WatchMap = Record<string, { position: number; duration: number; pct: number; at: string }>;
 export type ContinueItem = { course_id: string; slug: string; course_title: string; cover_url: string | null; lesson_id: string; lesson_title: string; position: number; duration: number; progress: number; updated_at: string };
 export type Note = { id: string; lesson_id: string; position: number | null; body: string; created_at: string; lesson_title: string };
 export type VideoSettings = { bunny_library_id: string; bunny_token_key_set: boolean; vdocipher_set: boolean; usage: Record<string, number> };
 export type ReminderSettings = { enabled: boolean; inactive_days: number; channel: "sms" | "email" | "both"; sms_text: string; email_subject: string; email_body: string; sent_30d?: number };
 
 export const playback = (lessonId: string) => rpc<Playback>(id("playback"), { lessonId });
-export const saveWatch = (d: { lessonId: string; position: number; duration: number; watchedDelta: number }) => rpc<{ ok: boolean; completed: { lessonId: string; certificateCode: string | null } | null }>(id("saveWatch"), d);
+export const saveWatch = (d: { lessonId: string; position: number; duration: number; watchedDelta: number }) => rpc<{ ok: boolean; completed: { lessonId: string; certificateCode: string | null } | null }>(id("saveWatch"), d, { keepalive: true });
 export const courseWatch = (courseId: string) => rpc<WatchMap>(id("courseWatch"), { courseId });
 export const continueLearning = () => rpc<ContinueItem[]>(id("continueLearning"));
 export const listNotes = (d: { lessonId?: string; courseId?: string }) => rpc<Note[]>(id("listNotes"), d);
@@ -29,7 +29,7 @@ export const reminderSettings = () => rpc<ReminderSettings>(id("reminderSettings
 export const saveReminderSettings = (d: ReminderSettings) => rpc<{ ok: true }>(id("saveReminderSettings"), d);
 
 export const sq = {
-  playback: (lessonId: string) => queryOptions({ queryKey: ["me", "playback", lessonId], queryFn: () => playback(lessonId), staleTime: 30 * 60_000, gcTime: 30 * 60_000, refetchOnWindowFocus: false }),
+  playback: (lessonId: string) => queryOptions({ queryKey: ["me", "playback", lessonId], queryFn: () => playback(lessonId), staleTime: 30 * 60_000, gcTime: 0, refetchOnWindowFocus: false }),
   watch: (courseId: string) => queryOptions({ queryKey: ["me", "watch", courseId], queryFn: () => courseWatch(courseId) }),
   continue: () => queryOptions({ queryKey: ["me", "continue"], queryFn: continueLearning }),
   notes: (lessonId: string) => queryOptions({ queryKey: ["me", "notes", lessonId], queryFn: () => listNotes({ lessonId }) }),

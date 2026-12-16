@@ -1,7 +1,7 @@
 import { ExamsPanel } from "@/components/learn/ExamsPanel";
 import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -49,7 +49,22 @@ function Player() {
     onError: (e: Error) => toast.error(e.message),
   });
   const navigate = useNavigate();
-  const watch = useQuery({ ...sq.watch(data?.course.id ?? ""), enabled: !!data?.isStudent });
+  const watch = useQuery({ ...sq.watch(data?.course.id ?? ""), enabled: !!data?.isStudent, refetchOnMount: "always" });
+  // Opened without a lesson in the address: go to the lesson watched most recently (else the first unfinished one),
+  // and pin it in the address so finishing it doesn't swap the video under the student.
+  const resolving = !lessonId && !!data?.isStudent && !watch.isFetchedAfterMount;
+  useEffect(() => {
+    if (lessonId || resolving || !data) return;
+    const all = data.outline.flatMap((s) => s.lessons);
+    const recent = Object.entries(watch.data ?? {}).sort((a, b) => b[1].at.localeCompare(a[1].at)).map(([id]) => all.find((l) => l.id === id && !l.locked)).find(Boolean);
+    let target = recent ?? all.find((l) => !data.completed.includes(l.id)) ?? all[0];
+    if (recent && data.completed.includes(recent.id)) {
+      const w = watch.data![recent.id]!;
+      const after = all.slice(all.indexOf(recent) + 1).find((l) => !data.completed.includes(l.id) && !l.locked);
+      if (after && (w.duration === 0 || w.position >= w.duration - 15)) target = after;
+    }
+    if (target) void navigate({ to: "/learn/$slug", params: { slug }, search: { lesson: target.id }, replace: true });
+  }, [lessonId, resolving, data, watch.data, navigate, slug]);
   const timeRef = useRef<() => number>(() => 0);
   const seekRef = useRef<(s: number) => void>(() => undefined);
   const [tab, setTab] = useState<"about" | "notes" | "qa">("about");
@@ -60,6 +75,7 @@ function Player() {
     if (r.certificateCode) { toast.success("Course completed — your certificate is ready!"); qc.invalidateQueries({ queryKey: ["me", "player", slug] }); }
   }, [qc, slug]);
   if (!data) return null;
+  if (resolving) return <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">Loading…</div>;
   const flat = data.outline.flatMap((s) => s.lessons);
   const current = flat.find((l) => l.id === lessonId) ?? flat.find((l) => !data.completed.includes(l.id)) ?? flat[0];
   const idx = current ? flat.indexOf(current) : -1;

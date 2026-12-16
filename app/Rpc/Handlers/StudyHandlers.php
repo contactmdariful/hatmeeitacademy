@@ -108,8 +108,8 @@ class StudyHandlers
         if (! $c->userId) {
             return [];
         }
-        return DB::table('lesson_watch')->where('user_id', $c->uid())->where('course_id', self::uuid($d['courseId'] ?? null))->get(['lesson_id', 'position', 'duration', 'watched'])
-            ->mapWithKeys(fn ($w) => [$w->lesson_id => ['position' => (int) $w->position, 'duration' => (int) $w->duration, 'pct' => $w->duration ? min(100, (int) round($w->watched * 100 / $w->duration)) : 0]])->all();
+        return DB::table('lesson_watch')->where('user_id', $c->uid())->where('course_id', self::uuid($d['courseId'] ?? null))->get(['lesson_id', 'position', 'duration', 'watched', 'updated_at'])
+            ->mapWithKeys(fn ($w) => [$w->lesson_id => ['position' => (int) $w->position, 'duration' => (int) $w->duration, 'pct' => $w->duration ? min(100, (int) round($w->watched * 100 / $w->duration)) : 0, 'at' => (string) $w->updated_at]])->all();
     }
 
     /** The lesson each active course was last watched at — powers "Continue where you left off". */

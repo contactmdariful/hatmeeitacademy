@@ -17,7 +17,7 @@ export class RpcError extends Error {
 // once — for the first request of that call — so later refetches still hit the network.
 const boot: Record<string, unknown> | undefined = typeof window !== "undefined" ? (window as { __BOOT__?: Record<string, unknown> }).__BOOT__ : undefined;
 
-export async function rpc<T = unknown>(id: string, data?: unknown): Promise<T> {
+export async function rpc<T = unknown>(id: string, data?: unknown, init?: { keepalive?: boolean }): Promise<T> {
   const isForm = typeof FormData !== "undefined" && data instanceof FormData;
   if (boot && !isForm) {
     const key = `${id}|${JSON.stringify(data ?? null)}`;
@@ -29,6 +29,7 @@ export async function rpc<T = unknown>(id: string, data?: unknown): Promise<T> {
   }
   if (isForm) (data as FormData).set("id", id);
   const res = await fetch("/_rpc", {
+    keepalive: init?.keepalive,
     method: "POST",
     credentials: "same-origin",
     headers: { ...(isForm ? {} : { "Content-Type": "application/json" }), Accept: "application/json", "X-XSRF-TOKEN": xsrf(), "X-Requested-With": "XMLHttpRequest" },

@@ -26,6 +26,13 @@ function loadYouTube(): Promise<any> {
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
+/**
+ * YouTube picks the stream quality itself (the IFrame API no longer lets a page force it), and one of
+ * its inputs is the size of the player. So the iframe is laid out at 1080p and scaled down to fit.
+ */
+const RENDER_W = 1920, RENDER_H = 1080;
+const QUALITY: Record<string, string> = { tiny: "144p", small: "240p", medium: "360p", large: "480p", hd720: "720p", hd1080: "1080p", hd1440: "1440p", hd2160: "4K", highres: "4K" };
+
 type Props = {
   lessonId: string;
   title: string;
@@ -111,6 +118,18 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
   const [notice, setNotice] = useState<string | null>(resumed ? `Resumed at ${fmtTime(start)}` : null);
   const [countdown, setCountdown] = useState<number | null>(null);
   const watched = useRef({ acc: 0, last: start });
+  // Last position seen while the player was alive. Saving reads this, because on unmount the player is already gone.
+  const last = useRef({ pos: Math.floor(start), dur: 0, started: false });
+  const [quality, setQuality] = useState("");
+  const [scale, setScale] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => { if (e) setScale(e.contentRect.width / RENDER_W); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const hideTimer = useRef<number | undefined>(undefined);
 
   // Build the player.
@@ -130,9 +149,12 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
             onReady: (e: any) => { if (cancelled) return; setReady(true); setDur(e.target.getDuration() || 0); e.target.setPlaybackRate(rate); },
             onStateChange: (e: any) => {
               const s = e.data; // -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
+              if (s === 1) last.current.started = true;
+              if (last.current.started && e.target.getCurrentTime) last.current = { pos: Math.floor(e.target.getCurrentTime() || 0), dur: Math.floor(e.target.getDuration() || 0), started: true };
               setState(s === 1 ? "playing" : s === 2 ? "paused" : s === 3 ? "buffering" : s === 0 ? "ended" : "unstarted");
               if (s === 1) setDur(player.current?.getDuration?.() || 0);
             },
+            onPlaybackQualityChange: (e: any) => setQuality(String(e.data || "")),
             onError: () => setErr("This video could not be played. Please try again later."),
           },
         });
@@ -145,9 +167,9 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
   }, [ref_, userId]);
 
   const flush = useCallback((final = false) => {
-    const p = player.current;
-    if (!p?.getCurrentTime) return;
-    const pos = Math.floor(p.getCurrentTime() || 0), d = Math.floor(p.getDuration() || 0);
+    // Nothing to save until the video has actually played: opening a lesson must not reset its position.
+    const { pos, dur: d, started } = last.current;
+    if (!started || d <= 0) return;
     const delta = Math.floor(watched.current.acc);
     if (!final && delta < 1) return;
     watched.current.acc -= delta;
@@ -162,6 +184,8 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
       const p = player.current;
       if (!p?.getCurrentTime) return;
       const now = p.getCurrentTime() || 0;
+      if (last.current.started) last.current = { pos: Math.floor(now), dur: Math.floor(p.getDuration?.() || 0), started: true };
+      setQuality(p.getPlaybackQuality?.() || "");
       setT(now);
       setBuf((p.getVideoLoadedFraction?.() || 0) * (p.getDuration?.() || 0));
       const step = now - watched.current.last;
@@ -176,8 +200,10 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
   useEffect(() => { if (state === "paused" || state === "ended") flush(true); }, [state, flush]);
   useEffect(() => {
     const h = () => flush(true);
+    const hidden = () => { if (document.visibilityState === "hidden") flush(true); };
     window.addEventListener("pagehide", h);
-    return () => { window.removeEventListener("pagehide", h); h(); };
+    document.addEventListener("visibilitychange", hidden);
+    return () => { window.removeEventListener("pagehide", h); document.removeEventListener("visibilitychange", hidden); h(); };
   }, [flush]);
 
   // Expose time / seek to notes.
@@ -216,8 +242,8 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
   const p = player.current;
   const playing = state === "playing" || state === "buffering";
   const toggle = () => { if (!p) return; if (state === "ended") { p.seekTo(0, true); p.playVideo(); } else if (playing) p.pauseVideo(); else p.playVideo(); };
-  const seekBy = (s: number) => { if (!p) return; const x = Math.max(0, Math.min((p.getDuration() || 0) - 1, (p.getCurrentTime() || 0) + s)); p.seekTo(x, true); setT(x); };
-  const seekTo = (x: number) => { if (!p) return; p.seekTo(x, true); setT(x); };
+  const seekBy = (s: number) => { if (!p) return; const x = Math.max(0, Math.min((p.getDuration() || 0) - 1, (p.getCurrentTime() || 0) + s)); p.seekTo(x, true); last.current.pos = Math.floor(x); setT(x); };
+  const seekTo = (x: number) => { if (!p) return; p.seekTo(x, true); last.current.pos = Math.floor(x); setT(x); };
   const setSpeed = (r: number) => { p?.setPlaybackRate?.(r); setRate(r); };
   const toggleMute = () => { if (!p) return; if (muted) { p.unMute(); setMuted(false); } else { p.mute(); setMuted(true); } };
   const setVolume = (v: number) => { p?.setVolume?.(v); setVol(v); if (v > 0 && muted) { p?.unMute?.(); setMuted(false); } };
@@ -238,9 +264,9 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
     <div ref={wrap} tabIndex={0} onKeyDown={onKey} onMouseMove={poke} onTouchStart={poke} onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}
       aria-label={`Video: ${title}`}
       className={`group relative select-none overflow-hidden bg-black outline-none ${pseudoFs ? "fixed inset-0 z-[100] flex items-center" : "aspect-video rounded-xl"} ${fs ? "flex items-center" : ""}`}>
-      <div className={`relative w-full ${pseudoFs || fs ? "aspect-video max-h-full" : "h-full"}`}>
+      <div ref={stage} className={`relative w-full overflow-hidden ${pseudoFs || fs ? "aspect-video max-h-full" : "h-full"}`}>
         {/* YouTube iframe sits underneath; nothing on it is clickable. */}
-        <div className="pointer-events-none absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full"><div ref={host} /></div>
+        <div data-testid="yt-stage" className="pointer-events-none absolute left-0 top-0 origin-top-left [&>iframe]:h-full [&>iframe]:w-full" style={{ width: RENDER_W, height: RENDER_H, transform: `scale(${scale})` }}><div ref={host} /></div>
         {/* Click shield: hides YouTube's title, links, logo and pause/end overlays. */}
         <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} onDoubleClick={toggleFs} className="absolute inset-0 z-10 cursor-pointer bg-transparent" />
         {(state === "unstarted" || state === "paused") && ready && (
@@ -275,6 +301,9 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
             </div>
             <span className="text-xs tabular-nums text-white/85">{fmtTime(t)} / {fmtTime(dur)}</span>
             <span className="flex-1" />
+            {QUALITY[quality] && (/^(hd|highres)/.test(quality)
+              ? <span data-testid="hd-badge" title={`Playing in ${QUALITY[quality]}`} className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-primary-foreground">HD<span className="hidden sm:inline"> {QUALITY[quality]}</span></span>
+              : <span data-testid="hd-badge" title={`Playing in ${QUALITY[quality]}`} className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/80">{QUALITY[quality]}</span>)}
             <select aria-label="Playback speed" value={rate} onChange={(e) => setSpeed(Number(e.target.value))} className="rounded bg-white/10 px-1.5 py-1 text-xs text-white [&>option]:text-black">
               {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
             </select>
