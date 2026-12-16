@@ -1,13 +1,15 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-/ 200
-/courses 200
-/login 200
-/register 200
-/admin-login 200
-/admin/whatsapp 200
-whatsapp now: connected
-bulk sender scheduled: 1
-bulk campaigns (should be 0): 0
-errors logged since deploy: 0
+php now (UTC): 2026-12-16 17:36:01 | app tz: UTC | db now: 2026-12-16 17:36:01
+whatsapp: connected | switched on: yes | daily limit: 300
+campaign cancelled note=- gap=60 created=2026-12-16 16:43:12 start=2026-12-16 16:43:12 next=2026-12-16 16:43:12
+   queued: 219 last_sent=-
+campaign scheduled note=- gap=60 created=2026-12-16 16:46:23 start=2026-12-16 16:46:00 next=2026-12-16 16:46:00
+   queued: 219 last_sent=-
+fails counter: -
+event: whatsapp-watch | background=no | lock held: no
+event: whatsapp-dispatch | background=no | lock held: no
+event: whatsapp-bulk command | background=yes | lock held: no
+processes: bulk=0, connector=1
+errors in last 90 min (message heads, digits masked):
