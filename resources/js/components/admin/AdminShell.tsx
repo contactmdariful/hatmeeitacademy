@@ -22,7 +22,7 @@ function MiniMenuGroup({ group, items, active, close }: { group: AdminGroup; ite
   const hide = () => { cancelClose(); if (!pinned.current) timer.current = setTimeout(() => setOpen(false), 250); };
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   return <Popover open={open} onOpenChange={next => { pinned.current = next; cancelClose(); setOpen(next); }}>
-    <PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label={group.label} title={group.label} onClick={event => { event.preventDefault(); pinned.current = true; show(); }} onPointerEnter={event => { if (event.pointerType === "mouse") show(); }} onPointerLeave={hide} className={`h-11 w-full ${active ? "bg-sidebar-accent text-primary-foreground" : "text-sidebar-foreground"}`}><group.icon className="h-5 w-5" /></Button></PopoverTrigger>
+    <PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label={group.label} title={group.label} onClick={event => { event.preventDefault(); pinned.current = true; show(); }} onPointerEnter={event => { if (event.pointerType === "mouse") show(); }} onPointerLeave={hide} data-active={active} className="adm-link adm-mini"><group.icon className="h-5 w-5" strokeWidth={1.6} /></Button></PopoverTrigger>
     <PopoverContent side="right" align="start" sideOffset={10} onPointerEnter={cancelClose} onPointerLeave={hide} onOpenAutoFocus={event => event.preventDefault()} aria-label={`${group.label} submenu`} className="w-64 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-2">
       <p className="border-b border-border px-3 py-3 text-sm font-semibold">{group.label}</p>
       <nav className="space-y-1 pt-2" aria-label={`${group.label} links`}>{items.map(item => <MenuLink key={adminItemPath(item)} item={item} mini={false} close={() => { cancelClose(); setOpen(false); close(); }} />)}</nav>
@@ -30,10 +30,10 @@ function MiniMenuGroup({ group, items, active, close }: { group: AdminGroup; ite
   </Popover>;
 }
 
-function MenuLink({ item, mini, close }: { item: AdminItem; mini: boolean; close: () => void }) {
+function MenuLink({ item, mini, close, sub = false }: { item: AdminItem; mini: boolean; close: () => void; sub?: boolean }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const active = adminItemActive(item, path);
-  return <Button asChild variant="ghost" title={mini ? item.label : undefined} className={`admin-menu-link h-auto min-h-10 w-full ${mini ? "justify-center px-2" : "justify-start px-3"} ${active ? "bg-sidebar-accent text-primary-foreground" : "text-sidebar-foreground"}`}><Link to={item.to as any} activeOptions={{ exact: true }} activeProps={{}} params={(item.resource ? { resource: item.resource } : {}) as any} aria-current={active ? "page" : undefined} onClick={close}><item.icon className="h-4 w-4 shrink-0" />{!mini && <span className="min-w-0 whitespace-normal text-left text-[13px] leading-5">{item.label}</span>}</Link></Button>;
+  return <Button asChild variant="ghost" title={mini ? item.label : undefined} className={`admin-menu-link adm-link ${mini ? "adm-mini" : ""} ${sub ? "adm-sub" : ""}`}><Link to={item.to as any} activeOptions={{ exact: true }} activeProps={{}} params={(item.resource ? { resource: item.resource } : {}) as any} aria-current={active ? "page" : undefined} onClick={close}><item.icon className={sub ? "h-[18px] w-[18px] shrink-0" : "h-5 w-5 shrink-0"} strokeWidth={1.6} />{!mini && <span className="min-w-0 whitespace-normal text-left">{item.label}</span>}</Link></Button>;
 }
 
 function MenuGroup({ group, items, mini, close, badge }: { group: AdminGroup; items: AdminItem[]; mini: boolean; close: () => void; badge?: number | undefined }) {
@@ -42,12 +42,12 @@ function MenuGroup({ group, items, mini, close, badge }: { group: AdminGroup; it
   const [open, setOpen] = useState(active);
   useEffect(() => { if (active) setOpen(true); }, [path, active]);
   const leaves = (keys: string[]) => items.filter(item => keys.includes(item.resource || item.to));
-  if (!group.children.length) return <div className="py-1">{leaves(group.keys).map(item => <MenuLink key={adminItemPath(item)} item={item} mini={mini} close={close} />)}</div>;
-  if (mini) return <div className="py-1"><MiniMenuGroup group={group} items={leaves(groupKeys(group))} active={active} close={close} /></div>;
-  return <div className="py-1"><Button variant="ghost" title={mini ? group.label : undefined} aria-label={group.label} aria-expanded={open} onClick={() => setOpen(!open)} className={`h-auto min-h-11 w-full gap-2 ${mini ? "justify-center px-2" : "justify-start px-3"} ${active ? "text-primary" : "text-sidebar-foreground"}`}><group.icon className="h-4 w-4 shrink-0" />{!mini && <><span className="min-w-0 flex-1 whitespace-normal text-left text-[13px] leading-5">{group.label}</span>{badge ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-primary-foreground" aria-label={`${badge} open`}>{badge}</span> : null}<ChevronDown className={`h-3 w-3 shrink-0 ${open ? "" : "-rotate-90"}`} /></>}</Button>{open && <div className={mini ? "space-y-1" : "ml-4 border-l border-border pl-2"}>{group.children.map(branch => <MenuBranch key={branch.label} label={branch.label} items={leaves(branch.keys)} mini={mini} close={close} />)}</div>}</div>;
+  if (!group.children.length) return <div className="py-[3px]">{leaves(group.keys).map(item => <MenuLink key={adminItemPath(item)} item={item} mini={mini} close={close} />)}</div>;
+  if (mini) return <div className="py-[3px]"><MiniMenuGroup group={group} items={leaves(groupKeys(group))} active={active} close={close} /></div>;
+  return <div className="py-[3px]"><Button variant="ghost" title={mini ? group.label : undefined} aria-label={group.label} aria-expanded={open} onClick={() => setOpen(!open)} data-active={active} className="adm-link adm-group"><group.icon className="h-5 w-5 shrink-0" strokeWidth={1.6} />{!mini && <><span className="min-w-0 flex-1 whitespace-normal text-left">{group.label}</span>{badge ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-primary-foreground" aria-label={`${badge} open`}>{badge}</span> : null}<ChevronDown className={`h-3 w-3 shrink-0 ${open ? "" : "-rotate-90"}`} /></>}</Button>{open && <div className={mini ? "space-y-1" : "ml-7 mt-1.5 space-y-1 border-l border-primary/25 pl-2"}>{group.children.map(branch => <MenuBranch key={branch.label} label={branch.label} items={leaves(branch.keys)} mini={mini} close={close} />)}</div>}</div>;
 }
 function MenuBranch({ items, mini, close }: { label: string; items: AdminItem[]; mini: boolean; close: () => void }) {
- return <>{items.map(item => <MenuLink key={adminItemPath(item)} item={item} mini={mini} close={close} />)}</>;
+ return <>{items.map(item => <MenuLink key={adminItemPath(item)} item={item} mini={mini} close={close} sub={!mini} />)}</>;
 }
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -88,7 +88,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const alerts = [{ k: "overdueTickets", l: "Overdue tickets", to: "/admin/support" }, { k: "unassignedTickets", l: "Unassigned tickets", to: "/admin/support" }, { k: "pendingRefunds", l: "Pending refunds", to: "/admin/payments" }, { k: "failedMessages", l: "Failed messages", to: "/admin/email-settings" }].filter(a => Number(ops[a.k] ?? 0) > 0 && items.some(i => i.to === a.to));
   const alertTotal = alerts.reduce((n, a) => n + Number(ops[a.k]), 0);
   const brand = <Link to="/admin" className="flex min-w-0 items-center gap-2" aria-label="Hatmee Admin overview">{settings?.logo_url ? <img src={settings.logo_url} alt={settings.site_name || "Hatmee IT Academy"} className="h-11 max-w-44 object-contain" /> : <span className="text-base font-bold text-foreground">Hatmee <span className="text-primary">Admin</span></span>}</Link>;
-  const menu = (mini: boolean) => <nav aria-label="Admin navigation" className="px-2">{groups.map(g => <MenuGroup key={g.label} group={g} items={items} mini={mini} close={() => setMobileOpen(false)} badge={g.label === "Support Tickets" ? Number(ops["openTickets"] ?? 0) || undefined : undefined} />)}</nav>;
+  const menu = (mini: boolean) => <nav aria-label="Admin navigation" className={mini ? "px-2 pb-4" : "px-3.5 pb-4"}>{groups.map(g => <MenuGroup key={g.label} group={g} items={items} mini={mini} close={() => setMobileOpen(false)} badge={g.label === "Support Tickets" ? Number(ops["openTickets"] ?? 0) || undefined : undefined} />)}</nav>;
   return <div className={`admin-shell flex min-h-screen w-full bg-background ${collapsed ? "admin-collapsed" : ""}`}>
     <aside data-collapsed={collapsed} className="admin-sidebar sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
       <div className="flex h-[72px] shrink-0 items-center justify-center px-3">{collapsed ? <Link to="/admin" aria-label="Admin overview" title="Admin overview" className="text-primary"><LayoutDashboard className="h-6 w-6" /></Link> : brand}</div>
