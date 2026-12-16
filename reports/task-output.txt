@@ -1,17 +1,11 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-crontab lines total: 1, with schedule:run: 1, mentioning hatmee: 0
-favicon set in settings: yes, ext png
-logo set: yes
-<link rel="icon" href="/media/uploads/1792753879080-b77014.png">
-<link rel="apple-touch-icon" href="/media/uploads/1792753879080-b77014.png">
-HTTP/2 404 
-date: Wed, 16 Dec 2026 14:14:07 GMT
-server: LiteSpeed
-alt-svc: h3=":443"; ma=2592000, h3-29=":443"; ma=2592000
-
-other site 1: 200 (without cert check: 200)
-other site 2: 200 (without cert check: 200)
-other site 3: 000 (without cert check: 404)
-other site 4: 200 (without cert check: 200)
+schedule: * * * * *
+path in line: ~/zabely-app/current
+path in line: /opt/cpanel/ea-php83/root/usr/bin/php
+path in line: /dev/null
+cron target is NOT hatmee_app
+newest session/cache activity and outbox:
+queued outbox older than 10 min: 0
+last outbox sent_at: 2026-12-16 05:50:03.000000
