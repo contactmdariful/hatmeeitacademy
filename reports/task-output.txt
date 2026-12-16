@@ -1,7 +1,7 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-== task start 2026-12-16T12:54:21Z
+== task start 2026-12-16T12:55:15Z
 found node v18.20.8
 found node v19.9.0
 found node v20.20.2
@@ -9,6 +9,9 @@ found node v22.23.0
 found node v24.18.0
 found node v22.23.2
 using node major 24
-one-shot check failed
-background probe first line: none
+limits: vmem=unlimited procs=1029076
+try [default] rc=1: ReferenceError: require is not defined in ES module scope, you can use import instead
+try [--jitless] rc=1: ReferenceError: require is not defined in ES module scope, you can use import instead
+try [--max-old-space-size=256] rc=1: ReferenceError: require is not defined in ES module scope, you can use import instead
+try [--jitless --max-old-space-size=256] rc=1: ReferenceError: require is not defined in ES module scope, you can use import instead
 == task end
