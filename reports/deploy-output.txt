@@ -1,8 +1,6 @@
-# deploy 2026-12-16T16:38:54Z result=success
+# deploy 2026-12-16T18:43:06Z result=success
 
-   INFO  Running migrations.  
-
-  2026_12_17_000800_whatsapp_bulk ............................... 29.11ms DONE
+   INFO  Nothing to migrate.  
 
 
    INFO  Configuration cached successfully.  
