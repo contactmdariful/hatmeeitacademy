@@ -1,13 +1,8 @@
-# deploy 2026-12-15T22:25:50Z result=success
+# deploy 2026-12-16T14:12:38Z result=success
 
    INFO  Running migrations.  
 
-  2026_12_17_000100_add_two_factor_to_users ..................... 16.45ms DONE
-  2026_12_17_000200_commerce_and_reviews ........................ 64.83ms DONE
-  2026_12_17_000300_learning_experience ......................... 15.75ms DONE
-  2026_12_17_000400_batches_and_attendance ...................... 59.49ms DONE
-  2026_12_17_000500_exams ....................................... 47.91ms DONE
-  2026_12_17_000600_rewards_and_errors .......................... 21.26ms DONE
+  2026_12_17_000700_whatsapp .................................... 27.29ms DONE
 
 
    INFO  Configuration cached successfully.  
