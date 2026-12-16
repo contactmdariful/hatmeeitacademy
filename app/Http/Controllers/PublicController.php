@@ -27,7 +27,7 @@ class PublicController extends Controller
     {
         $seo = AdminHandlers::getPublicAppSettings()['seo'];
         $origin = self::origin($seo['canonical_origin']);
-        $urls = [['/', null], ['/courses', null], ['/mentors', null], ['/blog', null], ['/faq', null], ['/contact', null], ['/membership', null]];
+        $urls = [['/', null], ['/courses', null], ['/categories', null], ['/mentors', null], ['/blog', null], ['/faq', null], ['/contact', null], ['/membership', null]];
         $add = function (string $table, string $prefix, array $where = []) use (&$urls) {
             $q = DB::table($table);
             foreach ($where as $k => $v) {
@@ -70,6 +70,13 @@ class PublicController extends Controller
             }
         }
         return response("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /login\nDisallow: /admin-login\nDisallow: /register\n{$extra}\nSitemap: ".self::origin($seo['canonical_origin'])."/sitemap.xml\n", 200, $h);
+    }
+
+    /** Search Console's "HTML file" method: serves the file name saved in SEO settings. */
+    public function googleVerificationFile(string $file)
+    {
+        abort_unless(AdminHandlers::getPublicAppSettings()['seo']['google_file'] === $file, 404);
+        return response('google-site-verification: '.$file, 200, ['Content-Type' => 'text/html; charset=utf-8']);
     }
 
     public function manifest()

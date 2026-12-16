@@ -15,7 +15,7 @@ export const Route = createFileRoute("/categories/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "/categories" }],
+    links: [{ rel: "canonical", href: "https://hatmeeitacademy.com/categories" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(pq.categories()),
   component: CategoriesPage,

@@ -126,46 +126,4 @@ class Boot
     {
         return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
-
-    /** Server-side <head> tags so crawlers and link previews see real titles without running JS. */
-    public static function seo(array $boot, Request $request): array
-    {
-        $site = $boot['lib/site.functions:getSiteSettings|null'] ?? [];
-        $name = (string) ($site['site_name'] ?? config('app.name'));
-        $origin = rtrim((string) config('app.url'), '/');
-        $path = '/'.trim($request->path(), '/');
-        $seo = [
-            'title' => $name,
-            'description' => (string) ($site['tagline'] ?? ''),
-            'canonical' => $origin.($path === '/' ? '/' : $path),
-            'image' => null,
-            'type' => 'website',
-            'site' => $name,
-            'favicon' => ($site['favicon_url'] ?? null) ?: null,
-        ];
-        foreach ($boot as $k => $v) {
-            if (str_starts_with($k, 'lib/public.functions:getCourse|') && is_array($v)) {
-                $c = $v['course'] ?? $v;
-                if (! empty($c['title'])) {
-                    $seo['title'] = ($c['seo_title'] ?? null) ?: $c['title'];
-                    $seo['description'] = ($c['seo_description'] ?? null) ?: (string) ($c['subtitle'] ?? '');
-                    $cover = (string) ($c['cover_url'] ?? '');
-                    $seo['image'] = $cover === '' ? null : (str_starts_with($cover, '/') ? $origin.$cover : $cover);
-                    $seo['type'] = 'product';
-                }
-            }
-        }
-        if ($path === '/courses') {
-            $seo['title'] = 'Courses';
-        } elseif ($path === '/bundles') {
-            $calls[] = ['lib/commerce.functions:listBundles', null];
-        } elseif ($path === '/blog') {
-            $seo['title'] = 'Blog';
-        }
-        if (! str_contains($seo['title'], $name)) {
-            $seo['title'] .= ' — '.$name;
-        }
-        $seo['description'] = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($seo['description']))), 0, 170);
-        return $seo;
-    }
 }

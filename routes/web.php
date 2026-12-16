@@ -17,6 +17,7 @@ Route::get('/sitemap.xml', [PublicController::class, 'sitemap']);
 Route::get('/robots.txt', [PublicController::class, 'robots']);
 Route::get('/manifest.webmanifest', [PublicController::class, 'manifest']);
 Route::get('/favicon.ico', fn () => redirect(\App\Support\Branding::faviconSetting() ?? '/favicon.png'));
+Route::get('/{file}', [PublicController::class, 'googleVerificationFile'])->where('file', 'google[a-z0-9]+\.html');
 Route::get('/api/public/health', [PublicController::class, 'health']);
 Route::post('/api/public/comms/dispatch', [PublicController::class, 'dispatch']);
 Route::get('/api/public/support/events', [PublicController::class, 'supportEvents']);

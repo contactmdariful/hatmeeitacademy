@@ -7,7 +7,7 @@ import { z } from "zod";
 import { seoSchema, pwaSchema, type SeoConfig, type PwaConfig } from "./app-settings-schema";
 export type { SeoConfig, PwaConfig };
 
-export const SEO_DEFAULTS: SeoConfig = { indexing_enabled: true, canonical_origin: "", extra_disallow: "", google_verification: "", bing_verification: "" };
+export const SEO_DEFAULTS: SeoConfig = { indexing_enabled: true, canonical_origin: "", extra_disallow: "", google_verification: "", bing_verification: "", google_file: "", share_image: "" };
 export const PWA_DEFAULTS: PwaConfig = { name: "Hatmee IT Academy", short_name: "Hatmee", description: "Practical courses, mentors and business support.", theme_color: "#F26B1D", background_color: "#090909" };
 
 /** Public, non-secret sections (robots.txt, verification tags, install manifest). */

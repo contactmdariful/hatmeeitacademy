@@ -3,16 +3,24 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $seo['title'] ?? config('app.name') }}</title>
-    @if(!empty($seo['description']))<meta name="description" content="{{ $seo['description'] }}">
-    <meta property="og:description" content="{{ $seo['description'] }}">@endif
-    @isset($seo['canonical'])<link rel="canonical" href="{{ $seo['canonical'] }}">
-    <meta property="og:url" content="{{ $seo['canonical'] }}">@endisset
-    <meta property="og:title" content="{{ $seo['title'] ?? config('app.name') }}">
-    <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
-    <meta property="og:site_name" content="{{ $seo['site'] ?? config('app.name') }}">
-    @if(!empty($seo['image']))<meta property="og:image" content="{{ $seo['image'] }}">
-    <meta name="twitter:card" content="summary_large_image">@endif
+    <title data-ssr>{{ $seo['title'] ?? config('app.name') }}</title>
+    @if(!empty($seo['description']))<meta data-ssr name="description" content="{{ $seo['description'] }}">
+    <meta data-ssr property="og:description" content="{{ $seo['description'] }}">
+    <meta data-ssr name="twitter:description" content="{{ $seo['description'] }}">@endif
+    @if(!empty($seo['noindex']))<meta data-ssr name="robots" content="noindex">@endif
+    @if(!empty($seo['canonical']))<link data-ssr rel="canonical" href="{{ $seo['canonical'] }}">
+    <meta data-ssr property="og:url" content="{{ $seo['canonical'] }}">@endif
+    <meta data-ssr property="og:title" content="{{ $seo['title'] ?? config('app.name') }}">
+    <meta data-ssr name="twitter:title" content="{{ $seo['title'] ?? config('app.name') }}">
+    <meta data-ssr property="og:type" content="{{ $seo['type'] ?? 'website' }}">
+    <meta data-ssr property="og:site_name" content="{{ $seo['site'] ?? config('app.name') }}">
+    @if(!empty($seo['image']))<meta data-ssr property="og:image" content="{{ $seo['image'] }}">
+    <meta data-ssr name="twitter:image" content="{{ $seo['image'] }}">
+    <meta data-ssr name="twitter:card" content="summary_large_image">@endif
+    @foreach(($seo['verify'] ?? []) as $verifyName => $verifyCode)<meta data-ssr name="{{ $verifyName }}" content="{{ $verifyCode }}">
+    @endforeach
+    @foreach(($seo['jsonld'] ?? []) as $ld)<script data-ssr type="application/ld+json">{!! json_encode($ld, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    @endforeach
     <meta name="theme-color" content="#0C0B0A">
     <link rel="icon" href="{{ $seo['favicon'] ?? '/favicon.png' }}">
     <link rel="apple-touch-icon" href="{{ $seo['favicon'] ?? '/icons/apple-touch-icon.png' }}">

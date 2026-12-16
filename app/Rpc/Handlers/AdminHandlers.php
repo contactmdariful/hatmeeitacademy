@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 /** Port of admin-dashboard, course-builder, app-settings and staff-email server functions. */
 class AdminHandlers
 {
-    private const SEO_DEFAULTS = ['indexing_enabled' => true, 'canonical_origin' => '', 'extra_disallow' => '', 'google_verification' => '', 'bing_verification' => ''];
+    private const SEO_DEFAULTS = ['indexing_enabled' => true, 'canonical_origin' => '', 'extra_disallow' => '', 'google_verification' => '', 'bing_verification' => '', 'google_file' => '', 'share_image' => ''];
     private const PWA_DEFAULTS = ['name' => 'Hatmee IT Academy', 'short_name' => 'Hatmee', 'description' => 'Practical courses, mentors and business support.', 'theme_color' => '#F26B1D', 'background_color' => '#090909'];
 
     public static function routes(): array
@@ -296,6 +296,8 @@ class AdminHandlers
         if (! in_array($section, ['seo', 'pwa'], true) || ! is_array($cfg)) {
             throw new RpcException('Invalid settings', 422);
         }
+        // Laravel turns empty form fields into null before they get here; an empty field is valid.
+        $cfg = array_map(fn ($v) => $v ?? '', $cfg);
         if (! $c->can($section === 'seo' ? 'seo.manage' : 'settings.manage')) {
             throw new RpcException('You do not have permission for this action.', 403);
         }
@@ -315,12 +317,26 @@ class AdminHandlers
             }
             $out = ['indexing_enabled' => (bool) ($cfg['indexing_enabled'] ?? false), 'canonical_origin' => $origin, 'extra_disallow' => $extra];
             foreach (['google_verification', 'bing_verification'] as $k) {
-                $v = self::str($cfg[$k] ?? null, 120);
+                $v = self::str($cfg[$k] ?? null, 500);
+                // People usually paste the whole <meta ...> tag Google gives them; keep just the code.
+                if (preg_match('/content\s*=\s*["\']([^"\']*)["\']/i', $v, $m)) {
+                    $v = trim($m[1]);
+                }
+                $v = self::str($v, 120);
                 if (! preg_match('/^[A-Za-z0-9_\-=.]*$/', $v)) {
                     throw new RpcException('Paste only the code inside content="…"', 422);
                 }
                 $out[$k] = $v;
             }
+            $file = strtolower(self::str($cfg['google_file'] ?? '', 120));
+            if ($file !== '' && ! preg_match('/^google[a-z0-9]+\.html$/', $file)) {
+                throw new RpcException('The Google file name looks like google1234abcd.html', 422);
+            }
+            $share = self::str($cfg['share_image'] ?? '', 500);
+            if ($share !== '' && ! preg_match('#^(https://\S+|/media/uploads/[\w.-]+)$#', $share)) {
+                throw new RpcException('Use an uploaded image or an https:// link for the share image', 422);
+            }
+            $out += ['google_file' => $file, 'share_image' => $share];
         } else {
             $out = ['name' => self::str($cfg['name'] ?? null, 60, 2), 'short_name' => self::str($cfg['short_name'] ?? null, 20, 1), 'description' => self::str($cfg['description'] ?? null, 200)];
             foreach (['theme_color', 'background_color'] as $k) {

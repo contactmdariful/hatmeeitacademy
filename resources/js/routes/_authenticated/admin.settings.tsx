@@ -56,7 +56,7 @@ function SettingsPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold">Website &amp; branding</h1>
-      <Button asChild variant="link" className="mt-2 px-0"><Link to="/admin/contact-settings">Contact settings</Link></Button>
+      <div className="mt-2 flex flex-wrap gap-x-6"><Button asChild variant="link" className="px-0"><Link to="/admin/contact-settings">Contact settings</Link></Button><Button asChild variant="link" className="px-0"><Link to="/admin/seo-settings">SEO, Google verification &amp; link preview image</Link></Button></div>
       <form method="post" onSubmit={form.handleSubmit((v) => m.mutate(v))} className="mt-8 space-y-5">
         {f("site_name", "Academy name")}
         {f("tagline", "Tagline")}

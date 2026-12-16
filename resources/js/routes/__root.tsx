@@ -152,6 +152,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <HeadContent />
       <ThemePreferences />
+      <ServerHeadCleanup />
       <NavProgress />
       <Outlet />
       <Suspense fallback={null}>
@@ -178,6 +179,24 @@ function ThemePreferences() {
   useEffect(() => {
     document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-icon"]').forEach((l) => { l.href = touchIcon; });
   }, [touchIcon]);
+  return null;
+}
+
+/** The HTML arrives with crawler tags marked data-ssr; drop each one as soon as the page renders its own. */
+function ServerHeadCleanup() {
+  useEffect(() => {
+    const key = (e: Element) => e.tagName === "TITLE" ? "title" : e.tagName === "SCRIPT" ? "ld" : e.tagName === "LINK" ? `link:${e.getAttribute("rel")}` : `meta:${e.getAttribute("name") ?? e.getAttribute("property")}`;
+    const clean = () => {
+      const ssr = document.head.querySelectorAll("[data-ssr]");
+      if (!ssr.length) return;
+      const own = new Set(Array.from(document.querySelectorAll('title, meta, link[rel="canonical"], script[type="application/ld+json"]')).filter((e) => !e.hasAttribute("data-ssr") && !e.closest("svg")).map(key));
+      ssr.forEach((e) => { if (own.has(key(e))) e.remove(); });
+    };
+    clean();
+    const o = new MutationObserver(clean);
+    o.observe(document.head, { childList: true });
+    return () => o.disconnect();
+  }, []);
   return null;
 }
 
