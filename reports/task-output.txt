@@ -1,5 +1,9 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-process: stopped
-folder: removed
+== task start 2026-12-16T13:15:44Z
+after start: "state":"idle"
+t+5s: "state":"qr"
+RESULT: QR ready on this server
+rss MB: 111
+== task end
