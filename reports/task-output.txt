@@ -1,15 +1,20 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-== task start 2026-12-16T12:55:55Z
-found node v18.20.8
-found node v19.9.0
-found node v20.20.2
-found node v22.23.0
-found node v24.18.0
-found node v22.23.2
-using node major 24
-limits: vmem=unlimited procs=1029076
-try [default] rc=0: whatsapp from server: websocket ok 101
-background probe first line: 0min rss=55MB websocket ok 101
+== task start 2026-12-16T13:08:57Z
+0min rss=55MB websocket ok 101
+1min rss=55MB websocket ok 101
+2min rss=55MB websocket ok 101
+3min rss=55MB websocket ok 101
+4min rss=55MB websocket ok 101
+5min rss=55MB websocket ok 101
+6min rss=55MB websocket ok 101
+7min rss=55MB websocket ok 101
+8min rss=56MB websocket ok 101
+9min rss=56MB websocket ok 101
+10min rss=56MB websocket ok 101
+11min rss=56MB websocket ok 101
+12min rss=56MB websocket ok 101
+13min rss=56MB websocket ok 101
+process: still running
 == task end
