@@ -1,10 +1,5 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-cron line restored; every other line unchanged
-17:39:55 campaign=scheduled note=- queued=219
-17:40:50 campaign=running note=- queued=218 sent=1
-17:41:45 campaign=running note=- queued=217 sent=2
-17:42:40 campaign=running note=- queued=216 sent=3
-17:43:36 campaign=running note=- queued=215 sent=4
-hatmee cron lines at end: 1
+db backup ok: 216K
+code backup ok: 11M
