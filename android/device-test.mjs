@@ -44,9 +44,20 @@ try {
     set('#app-id', 'app-smoke-test@example.invalid'); set('#app-pass', 'not-a-real-password');
   })()`);
   await sleep(800);
+  await run(`(() => {
+    window.__seen = [];
+    const f = window.fetch;
+    window.fetch = async (...a) => {
+      const r = await f(...a);
+      if (String(a[0]).includes('_rpc')) { const b = await r.clone().json().catch(() => null); window.__seen.push(r.status + ' ' + (b?.result?.error || b?.error?.message || '')); }
+      return r;
+    };
+  })()`);
   await run("document.querySelector('button[type=submit]').click()");
-  await sleep(8000);
+  await sleep(2500);
   shot("3-after-wrong-login");
+  await sleep(6000);
+  note(`server replies: ${await run("JSON.stringify(window.__seen)")}`);
   note(`after wrong login: ${(await run("document.body.innerText") || "").replace(/\s+/g, " ").slice(0, 400)}`);
   ws.close();
 } catch (e) {

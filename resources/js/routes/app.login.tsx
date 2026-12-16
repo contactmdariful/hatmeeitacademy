@@ -24,7 +24,7 @@ export const Route = createFileRoute("/app/login")({
 function AppLogin() {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-background">
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-9rem] h-80 w-80 -translate-x-1/2 rounded-full bg-primary/25 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(60%_70%_at_50%_10%,rgba(245,140,11,0.28),transparent)]" />
       <div className="app-rise relative flex flex-col items-center px-6 pb-8 pt-16 text-center">
         <img src="/icons/app-logo.png" alt="" className="h-28 w-28" />
         <h1 className="mt-5 text-2xl font-bold">Hatmee iT Academy</h1>
