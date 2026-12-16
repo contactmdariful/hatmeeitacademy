@@ -1,0 +1,6 @@
+app running: true
+webview url: https://hatmeeitacademy.com/app/login
+screen text: Hatmee iT Academy Login করে আপনার class দেখুন Student Login Mobile number বা email Password Password ভুলে গেছেন? Login
+has login form: true
+has website header or footer: false
+after wrong login: Hatmee iT Academy Login করে আপনার class দেখুন Student Login Mobile number বা email Password Password ভুলে গেছেন? Login
