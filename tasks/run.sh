@@ -1,19 +1,17 @@
 #!/usr/bin/env bash
-# read-only follow-up checks
-APP="$HOME/hatmee_app"; PHP=/opt/cpanel/ea-php84/root/usr/bin/php
-echo "crontab lines total: $(crontab -l 2>/dev/null | grep -v '^#' | grep -c .), with schedule:run: $(crontab -l 2>/dev/null | grep -v '^#' | grep -c schedule:run), mentioning hatmee: $(crontab -l 2>/dev/null | grep -v '^#' | grep -ic hatmee)"
-crontab -l 2>/dev/null | grep -v '^#' | grep -i hatmee | sed -E "s#$HOME#~#g; s#(key|token|secret)=[^ ]+#\1=***#Ig" | cut -c1-200
-ls "$APP/storage/app/private/whatsapp" 2>/dev/null | sed 's/^/whatsapp dir: /'
-cd "$APP" && $PHP -r '
+# read-only: which app does the existing scheduler cron line belong to?
+line=$(crontab -l 2>/dev/null | grep -v '^#' | grep schedule:run)
+echo "schedule: $(printf '%s' "$line" | awk '{print $1,$2,$3,$4,$5}')"
+printf '%s\n' "$line" | grep -oE '(/|~)[A-Za-z0-9._/-]+' | sed -E "s#$HOME#~#g" | sed 's/^/path in line: /'
+dir=$(printf '%s' "$line" | grep -oE 'cd +[^ ;&]+' | awk '{print $2}')
+art=$(printf '%s' "$line" | grep -oE '[^ ]*artisan' | head -1)
+t="${dir:-$(dirname "$art")}"; t="${t/#\~/$HOME}"
+[ -d "$t" ] && { [ "$(cd "$t" && pwd -P)" = "$(cd "$HOME/hatmee_app" && pwd -P)" ] && echo "cron target IS hatmee_app" || echo "cron target is NOT hatmee_app"; }
+APP="$HOME/hatmee_app"
+echo "newest session/cache activity and outbox:"
+cd "$APP" && /opt/cpanel/ea-php84/root/usr/bin/php -r '
 require "vendor/autoload.php"; $a=require "bootstrap/app.php"; $a->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-$s=DB::table("site_settings")->where("id",1)->first();
-echo "favicon set in settings: ".(!empty($s->favicon_url)?"yes, ext ".pathinfo(parse_url($s->favicon_url,PHP_URL_PATH),PATHINFO_EXTENSION):"no")."\n";
-echo "logo set: ".(!empty($s->logo_url)?"yes":"no")."\n";
+echo "queued outbox older than 10 min: ".DB::table("message_outbox")->where("status","queued")->where("next_attempt_at","<",now()->subMinutes(10))->count()."\n";
+echo "last outbox sent_at: ".(DB::table("message_outbox")->max("sent_at") ?: "never")."\n";
 '
-html=$(curl -s -m 20 https://hatmeeitacademy.com/)
-printf '%s' "$html" | grep -oE '<link[^>]+rel="[^"]*icon[^"]*"[^>]*>' | head -5
-curl -sI -m 20 https://hatmeeitacademy.com/favicon.ico | head -8
-i=0
-for d in $(uapi --output=json DomainInfo list_domains 2>/dev/null | $PHP -r '$j=json_decode(stream_get_contents(STDIN),true)["result"]["data"]??[]; foreach(array_merge([$j["main_domain"]??""],$j["addon_domains"]??[]) as $x) if($x && $x!=="hatmeeitacademy.com") echo $x."\n";'); do
-  i=$((i+1)); echo "other site $i: $(curl -s -o /dev/null -L -m 15 -w '%{http_code}' "https://$d/") (without cert check: $(curl -sk -o /dev/null -L -m 15 -w '%{http_code}' "http://$d/"))"
-done
+ls -la --time-style=full-iso "$APP"/storage/framework/schedule-* 2>/dev/null | awk '{print "schedule mutex file:", $6, $7}' | tail -3
