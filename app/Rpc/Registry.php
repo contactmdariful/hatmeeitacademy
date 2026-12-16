@@ -38,6 +38,7 @@ class Registry
         static $map = null;
         return $map ??= array_merge(
             AuthHandlers::routes(),
+            \App\Rpc\Handlers\WhatsAppHandlers::routes(),
             AccessHandlers::routes(),
             PublicHandlers::routes(),
             SiteHandlers::routes(),

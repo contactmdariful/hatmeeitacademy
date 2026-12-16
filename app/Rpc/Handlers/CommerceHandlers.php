@@ -428,6 +428,7 @@ class CommerceHandlers
             $slug = $o->course_id ? DB::table('courses')->where('id', $o->course_id)->value('slug') : null;
             $url = Comms::siteOrigin().($slug ? '/checkout/'.$slug : ($o->bundle_id ? '/bundles/'.DB::table('bundles')->where('id', $o->bundle_id)->value('slug') : '/membership'));
             $vars = ['{{name}}' => (string) $p->full_name, '{{first_name}}' => explode(' ', trim((string) $p->full_name))[0] ?: 'শিক্ষার্থী', '{{item}}' => preg_replace('/^(Bundle|Membership): /', '', (string) $o->item_title), '{{url}}' => $url];
+            \App\Support\WhatsApp::event('abandoned_order', $o->user_id, 'abandoned:'.$o->id.':whatsapp', ['item' => $vars['{{item}}'], 'url' => $url]);
             $rows2 = [];
             if (in_array($s['channel'], ['sms', 'both'], true) && $p->phone) {
                 $rows2[] = ['channel' => 'sms', 'recipient' => $p->phone, 'subject' => '', 'body' => strtr($s['sms_text'], $vars)];

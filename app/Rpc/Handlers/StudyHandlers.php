@@ -300,6 +300,7 @@ class StudyHandlers
             $vars = ['{{name}}' => (string) $r->full_name, '{{first_name}}' => explode(' ', trim((string) $r->full_name))[0] ?: 'শিক্ষার্থী', '{{course}}' => (string) $r->title,
                 '{{progress}}' => (string) ($total ? (int) round($doneN * 100 / $total) : 0), '{{url}}' => Comms::siteOrigin().'/learn/'.$r->slug];
             $week = now()->format('o-W');
+            \App\Support\WhatsApp::event('study_reminder', $r->user_id, "study:{$r->course_id}:{$week}:whatsapp:{$r->user_id}", ['course' => $vars['{{course}}'], 'progress' => $vars['{{progress}}'], 'url' => $vars['{{url}}']]);
             $msgs = [];
             if (in_array($s['channel'], ['sms', 'both'], true) && $r->phone) {
                 $msgs[] = ['channel' => 'sms', 'recipient' => $r->phone, 'subject' => '', 'body' => strtr($s['sms_text'], $vars)];

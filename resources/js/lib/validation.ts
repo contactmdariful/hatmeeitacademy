@@ -47,6 +47,7 @@ export function parseIdentifier(raw: string): { type: "email"; value: string } |
 export const profileUpdateSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   phone: phoneSchema,
+  currentPassword: z.string().max(72).optional(),
 });
 
 const socialUrl = z.string().trim().max(300).regex(/^(https:\/\/\S+)?$/, "Use a full https:// link");

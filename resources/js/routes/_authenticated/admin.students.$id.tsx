@@ -16,6 +16,8 @@ import { deleteEnrollment, grantEnrollment, lq, setEnrollmentStatus } from "@/li
 import { enrollmentAccess } from "@/lib/student-admin-rules";
 import { formatBdt } from "@/lib/format";
 import { impersonateStart } from "@/lib/security.functions";
+import { sendWhatsappNotice } from "@/lib/whatsapp.functions";
+import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/admin/students/$id")({
   head: () => ({ meta: [{ title: "Student details — Hatmee Admin" }, { name: "robots", content: "noindex" }, { name: "description", content: "Student profile, access and history." }, { property: "og:title", content: "Student details — Hatmee Admin" }, { property: "og:description", content: "Student profile, access and history." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -40,6 +42,7 @@ function StudentPage() {
       {data.canManage && <Profile id={id} name={p.full_name} phone={p.phone ?? ""} onDone={refresh} />}
       {data.canManage && <Status id={id} status={p.status} onDone={refresh} />}
       {data.canManage && <Login id={id} email={p.email ?? ""} onDone={refresh} />}
+      {data.canManage && p.phone && <Notice id={id} phone={p.phone} />}
     </div>
     <Card><CardHeader><CardTitle className="text-base">Course access</CardTitle></CardHeader><CardContent className="space-y-4">
       {data.canGrant && <Grant identifier={p.email || p.phone || ""} onDone={refresh} />}
@@ -63,6 +66,17 @@ function Login({ id, email, onDone }: { id: string; email: string; onDone: () =>
   return <Card className="lg:col-span-2"><CardHeader><CardTitle className="text-base">Sign-in details</CardTitle></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2">
     <form className="space-y-2" onSubmit={e => { e.preventDefault(); em.mutate(); }}><Label htmlFor="sl-mail">Login email</Label><Input id="sl-mail" type="email" required value={mail} onChange={e => setMail(e.target.value)} /><Button type="submit" variant="outline" disabled={em.isPending || mail.trim().toLowerCase() === email}>{em.isPending ? "Saving…" : "Change email"}</Button></form>
     <form className="space-y-2" onSubmit={e => { e.preventDefault(); pm.mutate(); }}><Label htmlFor="sl-pw">Set a new password</Label><div className="flex gap-2"><Input id="sl-pw" minLength={8} maxLength={72} value={pw} onChange={e => setPw(e.target.value)} placeholder="At least 8 characters" /><Button type="button" variant="ghost" onClick={gen}>Generate</Button></div><Button type="submit" disabled={pw.length < 8 || pm.isPending}>{pm.isPending ? "Saving…" : "Set password"}</Button><p className="text-xs text-muted-foreground">Use when a student cannot reset it themselves. Works immediately.</p></form>
+  </CardContent></Card>;
+}
+
+function Notice({ id, phone }: { id: string; phone: string }) {
+  const [text, setText] = useState("");
+  const m = useMutation({ mutationFn: () => sendWhatsappNotice(id, text), onSuccess: () => { toast.success("Message sent on WhatsApp"); setText(""); }, onError: (e: Error) => toast.error(e.message) });
+  return <Card className="lg:col-span-2"><CardHeader><CardTitle className="text-base">Send a WhatsApp message</CardTitle></CardHeader><CardContent>
+    <form className="space-y-3" onSubmit={e => { e.preventDefault(); m.mutate(); }}>
+      <Textarea aria-label="WhatsApp message" rows={4} maxLength={2000} value={text} onChange={e => setText(e.target.value)} placeholder={`Write a message to ${phone}`} />
+      <Button type="submit" disabled={m.isPending || !text.trim()}>{m.isPending ? "Sending…" : "Send on WhatsApp"}</Button>
+    </form>
   </CardContent></Card>;
 }
 

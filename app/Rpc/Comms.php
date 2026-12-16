@@ -136,6 +136,7 @@ class Comms
 
     public static function notify(string $template, string $userId, string $eventKey, array $vars = []): void
     {
+        \App\Support\WhatsApp::event($template, $userId, "{$eventKey}:whatsapp", $vars);
         try {
             $tpls = DB::table('message_templates')->where('key', $template)->where('is_active', 1)->get(['channel', 'subject', 'body']);
             $p = DB::table('profiles')->where('id', $userId)->first(['full_name', 'email', 'phone']);
@@ -190,6 +191,7 @@ class Comms
             if (! $e || $e->status !== 'active' || ($e->expires_at && \Carbon\CarbonImmutable::parse($e->expires_at, 'UTC')->lte(now('UTC')))) {
                 return;
             }
+            \App\Support\WhatsApp::event('enrollment', $e->user_id, "enrollment:{$e->id}:whatsapp", ['course' => (string) ($e->title ?? 'Course')]);
             if (! $tpl || ! $tpl->is_active) {
                 return;
             }

@@ -26,6 +26,8 @@ class AuthHandlers
             'auth:requestPasswordReset' => [self::class, 'requestPasswordReset'],
             'auth:resetPassword' => [self::class, 'resetPassword'],
             'auth:resendVerification' => fn () => ['ok' => true],
+            'auth:requestPhoneReset' => [self::class, 'requestPhoneReset'],
+            'auth:resetPasswordWithPhone' => [self::class, 'resetPasswordWithPhone'],
             'lib/auth.functions:registerAccount' => [self::class, 'registerAccount'],
             'lib/auth.functions:signInWithIdentifier' => [self::class, 'signInWithIdentifier'],
         ];
@@ -223,6 +225,66 @@ class AuthHandlers
         return ['ok' => true];
     }
 
+    /** The one student or mentor account a mobile number may reset by code. Staff accounts never qualify. */
+    private static function phoneResetUser(string $phone): ?User
+    {
+        $ids = DB::table('profiles')->whereIn('phone', [$phone, '88'.$phone])->limit(2)->pluck('id');
+        if ($ids->count() !== 1) {
+            return null;
+        }
+        $u = User::find($ids[0]);
+        if (! $u || ! self::loginAllowed($u) || ! in_array((new Ctx($u->id))->accessType(), ['student', 'mentor'], true)) {
+            return null;
+        }
+        return $u;
+    }
+
+    public static function requestPhoneReset(Ctx $c, $d): array
+    {
+        $cfg = \App\Support\WhatsApp::config();
+        if (! $cfg['enabled'] || ! $cfg['otp_reset']) {
+            throw new RpcException('Password reset by WhatsApp is not available. Use your email instead.', 422);
+        }
+        $phone = self::normalizePhone((string) ($d['phone'] ?? ''));
+        if (! $phone) {
+            throw new RpcException('Enter a valid Bangladesh mobile number (01XXXXXXXXX)', 422);
+        }
+        if (! \App\Support\WhatsAppOtp::allow($phone, 'reset')) {
+            throw new RpcException('Please wait a little before asking for another code.', 429);
+        }
+        // Sent after the response, and the answer is the same either way, so nobody can test which numbers have accounts.
+        if (self::phoneResetUser($phone)) {
+            \Illuminate\Support\defer(fn () => \App\Support\WhatsAppOtp::issue($phone, 'reset'));
+        }
+        return ['ok' => true];
+    }
+
+    public static function resetPasswordWithPhone(Ctx $c, $d): array
+    {
+        $cfg = \App\Support\WhatsApp::config();
+        $phone = self::normalizePhone((string) ($d['phone'] ?? ''));
+        $pw = (string) ($d['password'] ?? '');
+        if (mb_strlen($pw) < 8 || mb_strlen($pw) > 72) {
+            throw new RpcException('Password must be at least 8 characters', 422);
+        }
+        $bad = new RpcException('That code is wrong or has expired.', 400);
+        if (! $cfg['enabled'] || ! $cfg['otp_reset'] || ! $phone) {
+            throw $bad;
+        }
+        $u = self::phoneResetUser($phone);
+        if (! $u || ! \App\Support\WhatsAppOtp::consume($phone, 'reset', (string) ($d['code'] ?? ''))) {
+            throw $bad;
+        }
+        $u->forceFill(['password' => Hash::make($pw), 'alt_password' => null])->save();
+        DB::table('password_reset_tokens')->where('email', $u->email)->delete();
+        DB::table('sessions')->where('user_id', $u->getAuthIdentifier())->delete();
+        if ($u->two_factor_confirmed_at) {
+            return ['ok' => true, 'twoFactor' => true];
+        }
+        self::startSession($u);
+        return ['ok' => true];
+    }
+
     public static function registerAccount(Ctx $c, $d): array
     {
         $name = trim((string) ($d['fullName'] ?? ''));
@@ -234,6 +296,20 @@ class AuthHandlers
         }
         if (DB::table('profiles')->where('phone', $phone)->exists() || User::where('email', $email)->exists()) {
             return ['ok' => false, 'error' => self::GENERIC_SIGNUP];
+        }
+        $wa = \App\Support\WhatsApp::config();
+        if ($wa['enabled'] && $wa['otp_register']) {
+            $code = trim((string) ($d['otp'] ?? ''));
+            if ($code !== '') {
+                if (! \App\Support\WhatsAppOtp::consume($phone, 'register', $code)) {
+                    return ['ok' => false, 'otpRequired' => true, 'error' => 'That code is wrong or has expired.'];
+                }
+            } elseif (! \App\Support\WhatsAppOtp::allow($phone, 'register')) {
+                return ['ok' => false, 'otpRequired' => true, 'error' => 'Please wait a little before asking for another code.'];
+            } elseif (\App\Support\WhatsAppOtp::issue($phone, 'register')) {
+                return ['ok' => false, 'otpRequired' => true];
+            }
+            // No code could be delivered (not on WhatsApp, or WhatsApp and SMS both down): don't turn a new student away.
         }
         $id = (string) Str::uuid();
         DB::transaction(function () use ($id, $name, $email, $phone, $pw, $d) {

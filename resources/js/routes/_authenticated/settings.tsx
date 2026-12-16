@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +20,7 @@ import { AuthEmailStatus } from "@/components/site/AuthEmailStatus";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {MentorShell} from "@/components/mentor/MentorShell";
 import { dashboardPath } from "@/lib/access-rules";
+import { whatsappPublicQuery } from "@/lib/whatsapp.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => seoHead({ title: "Account settings", description: "Manage your profile, password and account verification.", path: "/settings", noindex: true }),
@@ -34,9 +35,11 @@ function Settings() {
   const change = useServerFn(changeMyPassword);
   const verification = useAuthEmail();
   const profile = useForm<z.input<typeof profileUpdateSchema>>({ resolver: zodResolver(profileUpdateSchema), defaultValues: { fullName: data.profile.full_name, phone: data.profile.phone ?? "" } });
+  const { data: wa } = useQuery(whatsappPublicQuery());
+  const phoneChanged = (profile.watch("phone") ?? "").trim() !== (data.profile.phone ?? "");
   const password = useForm<z.input<typeof changePasswordSchema>>({ resolver: zodResolver(changePasswordSchema) });
   const saveProfile = profile.handleSubmit(async (v) => {
-    try { const row = await save({ data: v }); qc.setQueryData(myAccessQuery().queryKey, { ...data, profile: row }); await qc.invalidateQueries({ queryKey: myAccessQuery().queryKey }); toast.success("Profile saved"); }
+    try { const row = await save({ data: v }); qc.setQueryData(myAccessQuery().queryKey, { ...data, profile: row }); await qc.invalidateQueries({ queryKey: myAccessQuery().queryKey }); profile.setValue("currentPassword", ""); toast.success("Profile saved"); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Could not save profile"); }
   });
   const savePassword = password.handleSubmit(async (v) => {
@@ -57,6 +60,7 @@ function Settings() {
             <div className="space-y-2"><Label htmlFor="account-email">Email address</Label><Input id="account-email" value={data.profile.email ?? ""} disabled /></div>
             <div className="space-y-2"><Label htmlFor="fullName">Full name</Label><Input id="fullName" maxLength={100} autoComplete="name" {...profile.register("fullName")} />{profile.formState.errors.fullName && <p className="text-xs text-destructive">{profile.formState.errors.fullName.message}</p>}</div>
             <div className="space-y-2"><Label htmlFor="phone">Mobile number</Label><Input id="phone" type="tel" maxLength={30} autoComplete="tel" {...profile.register("phone")} />{profile.formState.errors.phone && <p className="text-xs text-destructive">{profile.formState.errors.phone.message}</p>}</div>
+            {wa?.otpReset && phoneChanged && <div className="space-y-2"><Label htmlFor="profile-password">Current password (needed to change your mobile number)</Label><Input id="profile-password" type="password" maxLength={72} autoComplete="current-password" {...profile.register("currentPassword")} /></div>}
             <Button disabled={profile.formState.isSubmitting}>{profile.formState.isSubmitting ? "Saving…" : "Save profile"}</Button>
           </form>
         </section>

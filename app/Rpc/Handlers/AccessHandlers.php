@@ -47,6 +47,17 @@ class AccessHandlers
         if (DB::table('profiles')->where('phone', $phone)->where('id', '<>', $c->uid())->exists()) {
             throw new RpcException('This phone number is already used by another account.');
         }
+        // When a code on this number can reset the password, changing the number needs the password.
+        $wa = \App\Support\WhatsApp::config();
+        if ($wa['enabled'] && $wa['otp_reset']) {
+            $current = DB::table('profiles')->where('id', $c->uid())->value('phone');
+            if (\App\Rpc\Comms::normalizePhone($current) !== \App\Rpc\Comms::normalizePhone($phone)) {
+                $u = \App\Models\User::find($c->uid());
+                if (! $u || ! AuthHandlers::checkPassword($u, (string) ($d['currentPassword'] ?? ''))) {
+                    throw new RpcException('Enter your current password to change your mobile number.', 422);
+                }
+            }
+        }
         DB::table('profiles')->where('id', $c->uid())->update(['full_name' => $name, 'phone' => $phone, 'updated_at' => now()]);
         return DB::table('profiles')->where('id', $c->uid())->first(['id', 'full_name', 'email', 'phone', 'avatar_url', 'status']);
     }

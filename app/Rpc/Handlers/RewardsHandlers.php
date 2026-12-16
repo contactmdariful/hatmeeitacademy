@@ -123,6 +123,7 @@ class RewardsHandlers
                     'course_ids' => json_encode([]), 'bundle_ids' => json_encode([]), 'max_uses' => 1, 'per_user_limit' => 1, 'is_active' => 1, 'ends_at' => now()->addMonths(6)]);
                 DB::table('referral_rewards')->insert(['id' => (string) Str::uuid(), 'referrer_id' => $referrer, 'referred_id' => $o->user_id, 'order_id' => $o->id, 'coupon_code' => $code, 'amount' => $amount]);
             });
+            \App\Support\WhatsApp::event('referral_reward', $referrer, 'referral:'.$o->user_id.':whatsapp', ['code' => $code, 'amount' => (string) (int) $amount, 'url' => Comms::siteOrigin().'/courses']);
             $to = DB::table('profiles')->where('id', $referrer)->first(['full_name', 'email']);
             if ($to && $to->email) {
                 $first = explode(' ', trim((string) $to->full_name))[0] ?: 'there';

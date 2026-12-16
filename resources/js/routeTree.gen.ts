@@ -78,6 +78,7 @@ import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminSystemRouteImport } from './routes/_authenticated/admin.system'
 import { Route as AuthenticatedAdminUnfinishedOrdersRouteImport } from './routes/_authenticated/admin.unfinished-orders'
 import { Route as AuthenticatedAdminVideoHostingRouteImport } from './routes/_authenticated/admin.video-hosting'
+import { Route as AuthenticatedAdminWhatsappRouteImport } from './routes/_authenticated/admin.whatsapp'
 import { Route as AuthenticatedDashboardActivityRouteImport } from './routes/_authenticated/dashboard_.activity'
 import { Route as AuthenticatedDashboardAssignmentsRouteImport } from './routes/_authenticated/dashboard_.assignments'
 import { Route as AuthenticatedDashboardCertificatesRouteImport } from './routes/_authenticated/dashboard_.certificates'
@@ -498,6 +499,12 @@ const AuthenticatedAdminVideoHostingRoute =
     path: '/video-hosting',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminWhatsappRoute =
+  AuthenticatedAdminWhatsappRouteImport.update({
+    id: '/whatsapp',
+    path: '/whatsapp',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedDashboardActivityRoute =
   AuthenticatedDashboardActivityRouteImport.update({
     id: '/dashboard_/activity',
@@ -805,6 +812,7 @@ export interface FileRoutesByFullPath {
   '/admin/system': typeof AuthenticatedAdminSystemRoute
   '/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
   '/admin/video-hosting': typeof AuthenticatedAdminVideoHostingRoute
+  '/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/dashboard/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -913,6 +921,7 @@ export interface FileRoutesByTo {
   '/admin/system': typeof AuthenticatedAdminSystemRoute
   '/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
   '/admin/video-hosting': typeof AuthenticatedAdminVideoHostingRoute
+  '/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/dashboard/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -1025,6 +1034,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/system': typeof AuthenticatedAdminSystemRoute
   '/_authenticated/admin/unfinished-orders': typeof AuthenticatedAdminUnfinishedOrdersRoute
   '/_authenticated/admin/video-hosting': typeof AuthenticatedAdminVideoHostingRoute
+  '/_authenticated/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
   '/_authenticated/dashboard_/activity': typeof AuthenticatedDashboardActivityRoute
   '/_authenticated/dashboard_/assignments': typeof AuthenticatedDashboardAssignmentsRoute
   '/_authenticated/dashboard_/certificates': typeof AuthenticatedDashboardCertificatesRoute
@@ -1137,6 +1147,7 @@ export interface FileRouteTypes {
     | '/admin/system'
     | '/admin/unfinished-orders'
     | '/admin/video-hosting'
+    | '/admin/whatsapp'
     | '/dashboard/activity'
     | '/dashboard/assignments'
     | '/dashboard/certificates'
@@ -1245,6 +1256,7 @@ export interface FileRouteTypes {
     | '/admin/system'
     | '/admin/unfinished-orders'
     | '/admin/video-hosting'
+    | '/admin/whatsapp'
     | '/dashboard/activity'
     | '/dashboard/assignments'
     | '/dashboard/certificates'
@@ -1356,6 +1368,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/system'
     | '/_authenticated/admin/unfinished-orders'
     | '/_authenticated/admin/video-hosting'
+    | '/_authenticated/admin/whatsapp'
     | '/_authenticated/dashboard_/activity'
     | '/_authenticated/dashboard_/assignments'
     | '/_authenticated/dashboard_/certificates'
@@ -1914,6 +1927,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVideoHostingRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/whatsapp': {
+      id: '/_authenticated/admin/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/admin/whatsapp'
+      preLoaderRoute: typeof AuthenticatedAdminWhatsappRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/dashboard_/activity': {
       id: '/_authenticated/dashboard_/activity'
       path: '/dashboard/activity'
@@ -2236,6 +2256,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminSystemRoute: typeof AuthenticatedAdminSystemRoute
   AuthenticatedAdminUnfinishedOrdersRoute: typeof AuthenticatedAdminUnfinishedOrdersRoute
   AuthenticatedAdminVideoHostingRoute: typeof AuthenticatedAdminVideoHostingRoute
+  AuthenticatedAdminWhatsappRoute: typeof AuthenticatedAdminWhatsappRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminContentResourceRoute: typeof AuthenticatedAdminContentResourceRoute
   AuthenticatedAdminStudentsIdRoute: typeof AuthenticatedAdminStudentsIdRoute
@@ -2295,6 +2316,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminUnfinishedOrdersRoute:
     AuthenticatedAdminUnfinishedOrdersRoute,
   AuthenticatedAdminVideoHostingRoute: AuthenticatedAdminVideoHostingRoute,
+  AuthenticatedAdminWhatsappRoute: AuthenticatedAdminWhatsappRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminContentResourceRoute:
     AuthenticatedAdminContentResourceRoute,
