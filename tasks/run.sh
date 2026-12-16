@@ -14,7 +14,9 @@ else
   [ -s "$T" ] && [ -n "$(tail -c1 "$T")" ] && echo >> "$T"
   printf '%s\n' "$LINE" >> "$T"
   crontab "$T"; rm -f "$T"
-  if crontab -l | grep -vxF "$LINE" | diff -q - <(cat "$B/crontab-before-$TS.txt") >/dev/null; then
+  A=$(mktemp); crontab -l | grep -vxF "$LINE" > "$A"
+  same=no; cmp -s "$A" "$B/crontab-before-$TS.txt" && same=yes; rm -f "$A"
+  if [ "$same" = yes ]; then
     echo "cron added; every previous line unchanged"
   else
     crontab "$B/crontab-before-$TS.txt"; echo "unexpected difference, restored the old crontab"; exit 0
