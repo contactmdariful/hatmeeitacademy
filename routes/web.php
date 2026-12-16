@@ -13,6 +13,8 @@ Route::post('/_rpc', RpcController::class)->middleware('throttle:240,1');
 Route::get('/api/public/payments/bkash/callback', [PaymentCallbackController::class, 'bkash']);
 Route::match(['GET', 'POST'], '/api/public/payments/paystation/callback', [PaymentCallbackController::class, 'paystation']);
 
+// Android app for students. Replace the file in resources/app-download to publish a new version.
+Route::get('/download/app', fn () => response()->download(resource_path('app-download/hatmee-it-academy.apk'), 'Hatmee-iT-Academy.apk', ['Content-Type' => 'application/vnd.android.package-archive']));
 Route::get('/sitemap.xml', [PublicController::class, 'sitemap']);
 Route::get('/robots.txt', [PublicController::class, 'robots']);
 Route::get('/manifest.webmanifest', [PublicController::class, 'manifest']);

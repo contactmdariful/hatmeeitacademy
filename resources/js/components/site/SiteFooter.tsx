@@ -7,6 +7,7 @@ import { footerLine } from "@/lib/home-rules";
 import { supportConfig } from "@/lib/live-support-admin.functions";
 import { whatsappLink } from "@/lib/live-support-rules";
 import { NavLink } from "./SiteHeader";
+import { AppDownloadBadge } from "./AppDownloadBadge";
 
 const SOCIAL: Record<string, typeof Globe> = { facebook: Facebook, instagram: Instagram, youtube: Youtube, linkedin: Linkedin };
 
@@ -63,6 +64,8 @@ export function SiteFooter() {
               <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 whitespace-pre-line break-words">{s.address}</span></li>
             )}
           </ul>
+
+          <AppDownloadBadge className="mt-6" />
 
           {socials.length > 0 && (
             <div className="mt-6 flex gap-2.5">

@@ -11,6 +11,7 @@ import { lq } from "@/lib/lms.functions";
 import { pq } from "@/lib/public.functions";
 import { studentFeedQuery } from "@/lib/student.functions";
 import { useSignOut } from "@/hooks/use-sign-out";
+import { AppDownloadPopup } from "./AppDownloadPopup";
 
 const nav = [
  {to:"/dashboard",title:"Dashboard",icon:LayoutDashboard},{to:"/dashboard/courses",title:"My Courses",icon:BookOpen},{to:"/dashboard/learning-path",title:"Learning Path",icon:PathIcon},{to:"/dashboard/live-classes",title:"Live Classes",icon:Video},{to:"/dashboard/assignments",title:"Assignments",icon:ClipboardList},{to:"/dashboard/certificates",title:"Certificates",icon:Award},{to:"/orders",title:"My Orders",icon:Receipt},{to:"/support",title:"Support",icon:LifeBuoy},{to:"/dashboard/wishlist",title:"Wishlist",icon:Heart},{to:"/dashboard/rewards",title:"Rewards",icon:Award},{to:"/dashboard/messages",title:"Messages",icon:Mail},{to:"/settings",title:"Profile Settings",icon:Settings},
@@ -26,6 +27,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
  const help=<div className="st-card mx-5 mt-6 p-4"><div className="flex gap-3"><span className="st-tile h-11 w-11 shrink-0"><Headphones className="h-5 w-5" /></span><div className="min-w-0"><p className="text-sm font-semibold">Need Help?</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Get support from our team.</p></div></div><Button asChild className="mt-4 h-11 w-full rounded-xl bg-gradient-cta text-sm font-semibold"><Link to="/support" onClick={()=>setMobile(false)}>Contact Support</Link></Button></div>;
  const logo=site?.logo_url?<img src={site.logo_url} alt={site.site_name} className="h-12 w-auto max-w-[170px] object-contain" />:<span className="text-lg font-bold text-primary">Hatmee</span>;
  return <div className="student-shell flex min-h-screen w-full">
+  {path==="/dashboard"&&<AppDownloadPopup />}
   <aside className="st-side sticky top-0 hidden h-dvh w-[236px] shrink-0 flex-col lg:flex">
    <Link to="/dashboard" className="flex h-[78px] items-center px-8" aria-label="Student dashboard">{logo}</Link>
    <div className="min-h-0 flex-1 overflow-y-auto pb-6 pt-6">{menu}{help}</div>
