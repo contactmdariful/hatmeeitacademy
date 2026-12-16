@@ -1,12 +1,10 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-cron line restored; every other line unchanged
-hatmee scheduler lines now: 1
-earlier crontab snapshots with the line / without:
-0 / 4
-/ 200
-/login 200
-/admin 200
-new menu css on live: yes
-new menu css on disk: yes
+19:50:57Z campaign=running note=- wa=connected no_whatsapp=2 queued=169 sent=48 cron=1
+19:51:59Z campaign=running note=- wa=connected no_whatsapp=2 queued=168 sent=49 cron=1
+19:53:01Z campaign=running note=- wa=connected no_whatsapp=2 queued=167 sent=50 cron=1
+19:54:04Z campaign=running note=- wa=connected no_whatsapp=2 queued=166 sent=51 cron=1
+--- headers of /admin
+HTTP/2 200 
+cache-control: no-cache, private
