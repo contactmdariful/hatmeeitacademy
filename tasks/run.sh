@@ -1,17 +1,14 @@
 #!/usr/bin/env bash
-# read-only: which app does the existing scheduler cron line belong to?
-line=$(crontab -l 2>/dev/null | grep -v '^#' | grep schedule:run)
-echo "schedule: $(printf '%s' "$line" | awk '{print $1,$2,$3,$4,$5}')"
-printf '%s\n' "$line" | grep -oE '(/|~)[A-Za-z0-9._/-]+' | sed -E "s#$HOME#~#g" | sed 's/^/path in line: /'
-dir=$(printf '%s' "$line" | grep -oE 'cd +[^ ;&]+' | awk '{print $2}')
-art=$(printf '%s' "$line" | grep -oE '[^ ]*artisan' | head -1)
-t="${dir:-$(dirname "$art")}"; t="${t/#\~/$HOME}"
-[ -d "$t" ] && { [ "$(cd "$t" && pwd -P)" = "$(cd "$HOME/hatmee_app" && pwd -P)" ] && echo "cron target IS hatmee_app" || echo "cron target is NOT hatmee_app"; }
-APP="$HOME/hatmee_app"
-echo "newest session/cache activity and outbox:"
-cd "$APP" && /opt/cpanel/ea-php84/root/usr/bin/php -r '
+# read-only: what would run if the scheduler were switched on? counts only
+cd "$HOME/hatmee_app" && /opt/cpanel/ea-php84/root/usr/bin/php -r '
 require "vendor/autoload.php"; $a=require "bootstrap/app.php"; $a->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-echo "queued outbox older than 10 min: ".DB::table("message_outbox")->where("status","queued")->where("next_attempt_at","<",now()->subMinutes(10))->count()."\n";
-echo "last outbox sent_at: ".(DB::table("message_outbox")->max("sent_at") ?: "never")."\n";
+use App\Rpc\Handlers\CommerceHandlers as C;
+echo "courses that would auto-publish now: ".DB::table("courses")->where("status","scheduled")->where("scheduled_at","<=",now())->count()."\n";
+echo "messages waiting in outbox: ".DB::table("message_outbox")->whereIn("status",["queued","sending","retry"])->count()."\n";
+foreach (DB::table("message_outbox")->select("status",DB::raw("count(*) n"))->groupBy("status")->get() as $r) echo "  outbox {$r->status}: {$r->n}\n";
+$s=C::abandonedSettings();
+echo "unfinished-order reminders: ".($s["enabled"]?"ON":"off").", unpaid orders in last 3 days: ".DB::table("orders")->where("status","pending")->whereNull("reminder_sent_at")->where("created_at",">=",now()->subDays(3))->count()."\n";
+$c=json_decode((string)DB::table("app_settings")->where("section","like","%study%")->value("config"),true);
+echo "study reminders: ".(!empty($c["enabled"])?"ON":"off")."\n";
+echo "paystation pending payments to re-check: ".DB::table("payment_attempts")->where("gateway","paystation")->where("status","pending")->where("created_at",">=",now()->subHours(48))->count()."\n";
 '
-ls -la --time-style=full-iso "$APP"/storage/framework/schedule-* 2>/dev/null | awk '{print "schedule mutex file:", $6, $7}' | tail -3
