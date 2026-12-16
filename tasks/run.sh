@@ -42,8 +42,16 @@ else {
   setTimeout(() => process.exit(0), 22 * 60000);
 }
 JS
-"$NODE" "$D/probe.js" once 2>&1 | grep -E "^whatsapp from server" || echo "one-shot check failed"
-setsid nohup "$NODE" "$D/probe.js" > /dev/null 2>&1 < /dev/null &
-sleep 5
-echo "background probe first line: $(head -1 "$D/beat.log" 2>/dev/null || echo none)"
+echo "limits: vmem=$(ulimit -v) procs=$(ulimit -u)"
+ok=""
+for flags in "" "--jitless" "--max-old-space-size=256" "--jitless --max-old-space-size=256"; do
+  out="$(timeout 30 "$NODE" $flags "$D/probe.js" once 2>&1)"; rc=$?
+  echo "try [${flags:-default}] rc=$rc: $(printf '%s' "$out" | sed "s|$HOME|~|g" | grep -iE "whatsapp from|error|memory|fatal|killed" | head -4)"
+  if printf '%s' "$out" | grep -q "websocket ok"; then ok=1; FL="$flags"; break; fi
+done
+if [ -n "$ok" ]; then
+  setsid nohup "$NODE" $FL "$D/probe.js" > /dev/null 2>&1 < /dev/null &
+  sleep 5
+  echo "background probe first line: $(head -1 "$D/beat.log" 2>/dev/null || echo none)"
+fi
 echo "== task end"
