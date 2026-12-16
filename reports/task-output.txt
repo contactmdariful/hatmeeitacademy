@@ -1,21 +1,17 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-after / 200
-after /courses 200
-after /login 200
-after /register 200
-after /admin-login 200
-after /forgot-password 200
-after /blog 200
-after /contact 200
-after /sitemap.xml 200
-after /robots.txt 200
-after /favicon.ico 404
-after /admin/whatsapp 200
-homepage js/css files: 2, broken: 0
-whatsapp bundle: present
-scheduled whatsapp jobs: 2
-cron schedule:run lines for hatmee_app: 0
-errors logged since deploy: 0
-other sites on the account: 3 answering 200, 1 other
+crontab lines total: 1, with schedule:run: 1, mentioning hatmee: 0
+favicon set in settings: yes, ext png
+logo set: yes
+<link rel="icon" href="/media/uploads/1792753879080-b77014.png">
+<link rel="apple-touch-icon" href="/media/uploads/1792753879080-b77014.png">
+HTTP/2 404 
+date: Wed, 16 Dec 2026 14:14:07 GMT
+server: LiteSpeed
+alt-svc: h3=":443"; ma=2592000, h3-29=":443"; ma=2592000
+
+other site 1: 200 (without cert check: 200)
+other site 2: 200 (without cert check: 200)
+other site 3: 000 (without cert check: 404)
+other site 4: 200 (without cert check: 200)
