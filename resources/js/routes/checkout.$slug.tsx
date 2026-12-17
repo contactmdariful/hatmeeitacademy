@@ -321,13 +321,13 @@ function CheckoutView({ c }: { c: Item }) {
                       <span className="text-sm font-semibold">Total</span>
                       <span className="text-2xl font-extrabold text-primary lg:text-3xl">{free ? "Free" : formatBdt(total)}</span>
                     </div>
-                    <Button type="submit" size="lg" className="mt-4 h-auto min-h-14 w-full max-lg:hidden gap-2 whitespace-normal rounded-full px-3 py-3 text-[15px] font-semibold leading-snug shadow-glow" disabled={disabled}>{payLabel}</Button>
+                    <Button type="submit" size="lg" className="mt-4 h-auto min-h-14 w-full gap-2 max-lg:min-h-12 whitespace-normal rounded-full px-3 py-3 text-[15px] font-semibold leading-snug shadow-glow" disabled={disabled}>{payLabel}</Button>
                     <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground lg:mt-5 lg:space-y-2.5">
-                      {c.guarantee && paying && <li className="flex items-center gap-2.5"><BadgeCheck className="h-[18px] w-[18px] shrink-0 text-primary" /><span className="font-semibold text-foreground">{c.guarantee}</span></li>}
-                      <li className="flex items-center gap-2.5"><Lock className="h-[18px] w-[18px] shrink-0 text-primary" />{free ? "No payment required" : "Secure payment · Access after confirmation"}</li>
-                      <li className="flex items-center gap-2.5"><Headset className="h-[18px] w-[18px] shrink-0 text-primary" /><span>Need help? <Link to="/contact" className="underline">Contact us</Link></span></li>
+                      {c.guarantee && paying && <li className="flex items-center gap-2.5 max-lg:justify-center max-lg:gap-2"><BadgeCheck className="h-[18px] w-[18px] shrink-0 text-primary max-lg:h-[22px] max-lg:w-[22px]" /><span className="font-semibold text-foreground max-lg:text-[15px]">{c.guarantee}</span></li>}
+                      <li className="flex items-center gap-2.5 max-lg:hidden"><Lock className="h-[18px] w-[18px] shrink-0 text-primary" />{free ? "No payment required" : "Secure payment · Access after confirmation"}</li>
+                      <li className="flex items-center gap-2.5 max-lg:hidden"><Headset className="h-[18px] w-[18px] shrink-0 text-primary" /><span>Need help? <Link to="/contact" className="underline">Contact us</Link></span></li>
                     </ul>
-                    <p className="mt-3 text-center text-[11px] text-muted-foreground lg:mt-4">By continuing you agree to our <Link to="/$slug" params={{ slug: "terms" }} className="underline">Terms</Link> and <Link to="/$slug" params={{ slug: "refund-policy" }} className="underline">Refund Policy</Link>.</p>
+                    <p className="mt-3 text-center text-[11px] text-muted-foreground max-lg:hidden lg:mt-4">By continuing you agree to our <Link to="/$slug" params={{ slug: "terms" }} className="underline">Terms</Link> and <Link to="/$slug" params={{ slug: "refund-policy" }} className="underline">Refund Policy</Link>.</p>
                   </div>
                 </div>
               </div>
