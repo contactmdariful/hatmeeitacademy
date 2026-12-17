@@ -1,6 +1,8 @@
-# deploy 2026-12-17T06:03:48Z result=success
+# deploy 2026-12-17T17:35:26Z result=success
 
-   INFO  Nothing to migrate.  
+   INFO  Running migrations.  
+
+  2026_12_17_000200_hide_learning_paths_nav_link ................. 1.68ms DONE
 
 
    INFO  Configuration cached successfully.  
