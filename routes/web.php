@@ -28,5 +28,8 @@ Route::get('/_backup/{name}', BackupController::class)->where('name', '[\w.-]+')
 
 Route::get('/media/uploads/{name}', [MediaController::class, 'show'])->where('name', '[\w.-]+');
 
+// The Learning Paths page was removed; the Courses page replaces it.
+Route::permanentRedirect('/categories', '/courses');
+
 // Everything else is the single-page React app (client-side TanStack Router).
 Route::get('/{any?}', SpaController::class)->where('any', '^(?!_rpc|_backup/|api/|build/|storage/|media/|sitemap\.xml|robots\.txt|manifest\.webmanifest).*$');

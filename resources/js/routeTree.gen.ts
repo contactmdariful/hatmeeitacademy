@@ -37,7 +37,6 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as BundlesIndexRouteImport } from './routes/bundles.index'
 import { Route as BundlesSlugRouteImport } from './routes/bundles.$slug'
-import { Route as CategoriesIndexRouteImport } from './routes/categories.index'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as CertificatesCodeRouteImport } from './routes/certificates.$code'
 import { Route as CheckoutSlugRouteImport } from './routes/checkout.$slug'
@@ -265,11 +264,6 @@ const BundlesIndexRoute = BundlesIndexRouteImport.update({
 const BundlesSlugRoute = BundlesSlugRouteImport.update({
   id: '/bundles/$slug',
   path: '/bundles/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CategoriesIndexRoute = CategoriesIndexRouteImport.update({
-  id: '/categories/',
-  path: '/categories/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesSlugRoute = CategoriesSlugRouteImport.update({
@@ -826,7 +820,6 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/bundles/': typeof BundlesIndexRoute
-  '/categories/': typeof CategoriesIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/membership/': typeof MembershipIndexRoute
   '/mentors/': typeof MentorsIndexRoute
@@ -943,7 +936,6 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/blog': typeof BlogIndexRoute
   '/bundles': typeof BundlesIndexRoute
-  '/categories': typeof CategoriesIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/membership': typeof MembershipIndexRoute
   '/mentors': typeof MentorsIndexRoute
@@ -1064,7 +1056,6 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/bundles/': typeof BundlesIndexRoute
-  '/categories/': typeof CategoriesIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/membership/': typeof MembershipIndexRoute
   '/mentors/': typeof MentorsIndexRoute
@@ -1185,7 +1176,6 @@ export interface FileRouteTypes {
     | '/app/'
     | '/blog/'
     | '/bundles/'
-    | '/categories/'
     | '/courses/'
     | '/membership/'
     | '/mentors/'
@@ -1302,7 +1292,6 @@ export interface FileRouteTypes {
     | '/app'
     | '/blog'
     | '/bundles'
-    | '/categories'
     | '/courses'
     | '/membership'
     | '/mentors'
@@ -1422,7 +1411,6 @@ export interface FileRouteTypes {
     | '/app/'
     | '/blog/'
     | '/bundles/'
-    | '/categories/'
     | '/courses/'
     | '/membership/'
     | '/mentors/'
@@ -1539,7 +1527,6 @@ export interface RootRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   BundlesIndexRoute: typeof BundlesIndexRoute
-  CategoriesIndexRoute: typeof CategoriesIndexRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
   MembershipIndexRoute: typeof MembershipIndexRoute
   MentorsIndexRoute: typeof MentorsIndexRoute
@@ -1742,13 +1729,6 @@ declare module '@tanstack/react-router' {
       path: '/bundles/$slug'
       fullPath: '/bundles/$slug'
       preLoaderRoute: typeof BundlesSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/categories/': {
-      id: '/categories/'
-      path: '/categories'
-      fullPath: '/categories/'
-      preLoaderRoute: typeof CategoriesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories/$slug': {
@@ -2616,7 +2596,6 @@ const rootRouteChildren: RootRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   BundlesIndexRoute: BundlesIndexRoute,
-  CategoriesIndexRoute: CategoriesIndexRoute,
   CoursesIndexRoute: CoursesIndexRoute,
   MembershipIndexRoute: MembershipIndexRoute,
   MentorsIndexRoute: MentorsIndexRoute,

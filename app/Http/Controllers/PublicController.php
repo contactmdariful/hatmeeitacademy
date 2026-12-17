@@ -27,7 +27,7 @@ class PublicController extends Controller
     {
         $seo = AdminHandlers::getPublicAppSettings()['seo'];
         $origin = self::origin($seo['canonical_origin']);
-        $urls = [['/', null], ['/courses', null], ['/categories', null], ['/mentors', null], ['/blog', null], ['/faq', null], ['/contact', null], ['/membership', null]];
+        $urls = [['/', null], ['/courses', null], ['/mentors', null], ['/blog', null], ['/faq', null], ['/contact', null], ['/membership', null]];
         $add = function (string $table, string $prefix, array $where = []) use (&$urls) {
             $q = DB::table($table);
             foreach ($where as $k => $v) {

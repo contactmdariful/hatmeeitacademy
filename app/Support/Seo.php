@@ -21,7 +21,6 @@ class Seo
 
     private const STATIC_PAGES = [
         '/courses' => ['All courses', 'Browse practical business-growth courses from Hatmee IT Academy — e-commerce, marketing, design and more.'],
-        '/categories' => ['Learning Paths', 'Browse learning categories: Website & E-commerce, Digital Marketing, Design, Business Technology and more.'],
         '/mentors' => ['Our mentors', 'Meet the experienced mentors who teach at Hatmee IT Academy.'],
         '/blog' => ['Blog', 'Guides, tips and news from Hatmee IT Academy.'],
         '/bundles' => ['Course bundles', 'Save more by learning several Hatmee IT Academy courses together.'],

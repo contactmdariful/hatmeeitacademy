@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { CourseCard, discountPct, EmptyState } from "@/components/site/cards";
 import { RouteError, RouteNotFound } from "@/components/site/RouteStates";
@@ -40,43 +40,25 @@ const eff = (c: { price: number; sale_price: number | null }) => Number(c.sale_p
 function CoursesPage() {
   const { data } = useSuspenseQuery(pq.courses());
   const { data: cats } = useSuspenseQuery(pq.categories());
-  const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [price, setPrice] = useState<"" | "free" | "paid">("");
   const [sort, setSort] = useState<keyof typeof SORTS>("new");
 
   const list = useMemo(() => {
-    const t = q.trim().toLowerCase();
     let r = data.courses.filter((c: any) =>
-      (!t || `${c.title} ${c.subtitle}`.toLowerCase().includes(t)) &&
       (!cat || c.category?.slug === cat) &&
       (!price || (price === "free" ? Number(c.price) === 0 : Number(c.price) > 0)));
     if (sort === "low") r = [...r].sort((a, b) => eff(a) - eff(b));
     if (sort === "high") r = [...r].sort((a, b) => eff(b) - eff(a));
     if (sort === "offer") r = [...r].sort((a: any, b: any) => discountPct(b.price, b.sale_price) - discountPct(a.price, a.sale_price) || Number(!!b.offer_label) - Number(!!a.offer_label));
     return r;
-  }, [data.courses, q, cat, price, sort]);
+  }, [data.courses, cat, price, sort]);
 
   const chip = (on: boolean) => `shrink-0 rounded-full border px-4 py-1.5 text-sm transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary"}`;
 
   return (
     <PublicLayout>
-      <section className="dark relative overflow-hidden bg-stage text-foreground">
-        <div className="pointer-events-none absolute inset-0 bg-glow opacity-80" />
-        <div className="relative mx-auto max-w-6xl px-4 py-14 md:py-20">
-          <p className="text-sm font-semibold uppercase tracking-widest text-primary">Courses</p>
-          <h1 className="mt-3 max-w-3xl text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
-            আপনার Business Growth-এর জন্য <span className="text-primary">সঠিক Course</span> বেছে নিন
-          </h1>
-          <p className="mt-4 max-w-2xl text-muted-foreground">Practical recorded ও live courses — অভিজ্ঞ mentor-দের সাথে, step by step।</p>
-          <label className="glass mt-8 flex max-w-xl items-center gap-3 rounded-full px-5 py-3">
-            <Search className="h-5 w-5 shrink-0 text-primary" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses…" aria-label="Search courses"
-              className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
-          </label>
-          <p className="mt-4 text-sm text-muted-foreground">{data.courses.length} courses available</p>
-        </div>
-      </section>
+      <h1 className="sr-only">All courses</h1>
 
       <div className="scroll-surface sticky top-[88px] z-20 border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between">
@@ -100,7 +82,7 @@ function CoursesPage() {
         {list.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{list.map((c) => <CourseCard key={c.id} c={c} />)}</div>
         ) : (
-          <EmptyState text={data.courses.length ? "No course matches your search. Try another word or category." : "New courses are coming soon."} />
+          <EmptyState text={data.courses.length ? "No course matches this filter. Try another category." : "New courses are coming soon."} />
         )}
       </div>
     </PublicLayout>
