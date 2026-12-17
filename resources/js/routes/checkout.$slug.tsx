@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, CreditCard, Loader2, Lock, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+import { BadgeCheck, Check, CheckCircle2, Headset, KeyRound, Loader2, Lock, Mail, Phone, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { RouteError, RouteNotFound } from "@/components/site/RouteStates";
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/checkout/$slug")({
 type Gateway = "bkash" | "paystation";
 
 /** What the checkout sells: a course, or a bundle shaped like one. */
-type Item = { id: string; slug: string; title: string; cover_url: string | null; price: number | string; sale_price: number | string | null; offer_label?: string | null; line: string; kind: "course" | "bundle"; ownsAll?: boolean };
+type Item = { id: string; slug: string; title: string; cover_url: string | null; price: number | string; sale_price: number | string | null; offer_label?: string | null; line: string; kind: "course" | "bundle"; ownsAll?: boolean; guarantee?: string };
 
 function CheckoutPage() {
   const { slug } = Route.useParams();
@@ -72,7 +72,9 @@ function CheckoutPage() {
 function CourseCheckout({ slug }: { slug: string }) {
   const { data: c } = useSuspenseQuery(pq.course(slug));
   if (!c) return null;
-  return <CheckoutView c={{ ...c, kind: "course", line: `${c.delivery} · ${c.duration_text || "Self-paced"} · ${c.access_days ? `${c.access_days} days access` : "Lifetime access"}` }} />;
+  const design = (c as { page_sections?: { sections?: { type: string; enabled: boolean; title: string }[] } | null }).page_sections;
+  const guarantee = design?.sections?.find((x) => x.enabled && x.type === "guarantee")?.title;
+  return <CheckoutView c={{ ...c, kind: "course", guarantee, line: `${c.delivery} · ${c.duration_text || "Self-paced"} · ${c.access_days ? `${c.access_days} days access` : "Lifetime access"}` }} />;
 }
 
 function BundleCheckout({ slug }: { slug: string }) {
@@ -188,113 +190,154 @@ function CheckoutView({ c }: { c: Item }) {
   }
 
   const err = (k: string) => errs[k] && <p className="text-xs text-destructive">{errs[k]}</p>;
+  const field = (id: string, label: string, I: LucideIcon, key: keyof typeof f, props: React.ComponentProps<typeof Input>) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="relative">
+        <I aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-primary/80" strokeWidth={1.7} />
+        <Input {...props} className="h-12 rounded-xl pl-11 text-base md:text-sm" id={id} value={f[key]} onChange={set(key)} />
+      </div>
+      {err(key)}
+    </div>
+  );
+  const paying = !free && total > 0;
+  const disabled = !!busy || (noGateway && total > 0) || enrolled;
+  const payLabel = busy ? <><Loader2 className="h-4 w-4 animate-spin" />{busy}</> : !paying ? "Complete free enrollment" : <><Lock className="h-4 w-4" />Pay {formatBdt(total)} & complete enrollment</>;
+  const card = "rounded-3xl border border-border bg-card";
+  const stepNo = "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-cta text-sm font-bold text-primary-foreground shadow-glow";
+  const steps = ["Your details", ...(paying ? ["Payment"] : []), "Start learning"];
 
   return (
     <PublicLayout>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 pb-3 pt-4 sm:pb-5 sm:pt-6 lg:pb-6 lg:pt-8">
-        <h1 className="text-xl font-bold sm:text-3xl">Complete your enrollment</h1>
-        <span className="hidden shrink-0 items-center gap-2 text-xs text-muted-foreground lg:flex"><ShieldCheck className="h-4 w-4 text-primary" />Secure checkout</span>
-      </div>
+      <div className="relative">
+        <div aria-hidden className="dark pointer-events-none absolute inset-x-0 top-0 h-72 bg-stage [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"><div className="absolute inset-0 bg-glow opacity-70" /></div>
+        <div className="relative mx-auto max-w-6xl px-4 pb-28 pt-6 lg:pb-14 lg:pt-10">
+          <header className="text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary"><ShieldCheck className="h-4 w-4" />Secure checkout</span>
+            <h1 className="mt-3 text-2xl font-bold sm:text-4xl">Complete your enrollment</h1>
+            <ol className="mx-auto mt-5 flex max-w-xl items-center justify-center gap-2 text-[11px] font-medium text-muted-foreground sm:gap-3 sm:text-xs">
+              {steps.map((t, i) => (
+                <li key={t} className="flex items-center gap-2 sm:gap-3">
+                  {i > 0 && <span aria-hidden className="h-px w-5 bg-primary/40 sm:w-12" />}
+                  <span className="flex items-center gap-1.5"><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] ${i < steps.length - 1 ? "border-primary bg-primary text-primary-foreground" : "border-primary/40 text-primary"}`}>{i + 1}</span>{t}</span>
+                </li>
+              ))}
+            </ol>
+          </header>
 
-      <form onSubmit={submit} noValidate className="checkout-form mx-4 mb-6 grid max-w-6xl overflow-hidden rounded-lg border border-border bg-card lg:mx-auto lg:mb-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:px-4">
-        <div className="min-w-0 lg:overflow-hidden lg:rounded-lg lg:border lg:border-border lg:bg-card">
-          {enrolled && (
-            <div className="border-b border-primary/40 bg-primary-soft p-4 text-sm lg:rounded-lg lg:border">
-              {c.kind === "course" ? <>You already have this course. <Link to="/learn/$slug" params={{ slug: c.slug }} className="font-semibold text-primary underline">Continue learning</Link></> : <>You already have every course in this bundle. <Link to="/dashboard" className="font-semibold text-primary underline">Go to my courses</Link></>}
-            </div>
-          )}
-
-          {/* Account */}
-          <section className="p-4 sm:p-5 lg:p-6">
-            <h2 className="flex items-center gap-2.5 text-base font-bold sm:text-lg"><UserRound className="hidden h-5 w-5 text-primary lg:block" />Your information</h2>
-            {!ready ? <p className="mt-3 text-sm text-muted-foreground">Loading…</p> : session ? (
-              <p className="mt-3 flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-primary" />Signed in as <span className="font-semibold">{session.user.email}</span></p>
-            ) : (
-              <>
-                <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-sm lg:mt-5">
-                  {(["new", "existing"] as const).map((m) => (
-                    <Button key={m} type="button" variant="ghost" aria-pressed={mode === m} onClick={() => setMode(m)} className={`h-9 min-w-0 px-2 text-xs sm:text-sm ${mode === m ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
-                      {m === "new" ? "New student" : "I have an account"}
-                    </Button>
-                  ))}
-                </div>
-                {mode === "new" ? (
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:mt-5 lg:gap-4">
-                    <div className="space-y-1.5 sm:col-span-2 lg:col-span-1"><Label htmlFor="fullName">Full name</Label><Input className="h-11 text-base md:text-sm" id="fullName" value={f.fullName} onChange={set("fullName")} autoComplete="name" />{err("fullName")}</div>
-                    <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input className="h-11 text-base md:text-sm" id="email" type="email" value={f.email} onChange={set("email")} autoComplete="email" />{err("email")}</div>
-                    <div className="space-y-1.5"><Label htmlFor="phone">Mobile number</Label><Input className="h-11 text-base md:text-sm" id="phone" type="tel" inputMode="tel" placeholder="01XXXXXXXXX" value={f.phone} onChange={set("phone")} autoComplete="tel" />{err("phone")}</div>
-                    <div className="space-y-1.5 sm:col-span-2 lg:col-span-1"><Label htmlFor="password">Create a password</Label><Input className="h-11 text-base md:text-sm" id="password" type="password" value={f.password} onChange={set("password")} autoComplete="new-password" placeholder="At least 8 characters" />{err("password")}
-</div>
-                  </div>
-                ) : (
-                  <div className="mt-3 grid gap-3 lg:mt-5 lg:grid-cols-2 lg:gap-4">
-                    <div className="space-y-1.5"><Label htmlFor="identifier">Email or mobile number</Label><Input className="h-11 text-base md:text-sm" id="identifier" value={f.identifier} onChange={set("identifier")} autoComplete="username" />{err("identifier")}</div>
-                    <div className="space-y-1.5"><Label htmlFor="pw2">Password</Label><Input className="h-11 text-base md:text-sm" id="pw2" type="password" value={f.password} onChange={set("password")} autoComplete="current-password" />{err("password")}
-                      <Link to="/forgot-password" className="text-xs text-primary">Forgot password?</Link></div>
-                  </div>
-                )}
-              </>
-            )}
-          </section>
-
-          {/* Payment method */}
-          {!free && total > 0 && (
-            <section className="border-t border-border p-4 sm:p-5 lg:p-6">
-              <h2 className="flex items-center gap-2.5 text-base font-bold sm:text-lg"><CreditCard className="hidden h-5 w-5 text-primary lg:block" />Payment method</h2>
-              {gw.isLoading && <p className="mt-3 text-sm text-muted-foreground">Loading payment options…</p>}
-              {noGateway && (
-                <div className="mt-3 rounded-lg border border-dashed border-primary/50 bg-primary-soft p-3 text-sm">
-                  Online payment is unavailable. <Link to="/contact" className="font-semibold text-primary underline">Contact us to enroll</Link>.
+          <form onSubmit={submit} noValidate className="mt-7 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-7">
+            <div className="min-w-0 space-y-5">
+              {enrolled && (
+                <div className="rounded-2xl border border-primary/40 bg-primary-soft p-4 text-sm">
+                  {c.kind === "course" ? <>You already have this course. <Link to="/learn/$slug" params={{ slug: c.slug }} className="font-semibold text-primary underline">Continue learning</Link></> : <>You already have every course in this bundle. <Link to="/dashboard" className="font-semibold text-primary underline">Go to my courses</Link></>}
                 </div>
               )}
-              <div className="mt-3 grid gap-2 lg:mt-4 lg:gap-3">
-                {methods.map((m) => (
-                  <label key={m.id} className={`grid grid-cols-[auto_auto_minmax(0,1fr)] cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors ${gateway === m.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border hover:border-primary/50"}`}>
-                    <input type="radio" name="gateway" value={m.id} checked={gateway === m.id} onChange={() => setGateway(m.id)} className="h-4 w-4 shrink-0 accent-primary" />
-                    <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-md bg-foreground p-1.5"><img src={m.logo} alt={m.title} className="h-full w-full object-contain" /></span>
-                    <span className="min-w-0"><span className="block text-sm font-semibold">{m.title}</span><span className="hidden text-xs text-muted-foreground sm:block">{m.text}</span></span>
-                  </label>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
 
-        {/* Summary */}
-        <aside className="min-w-0 border-t border-border lg:sticky lg:top-24 lg:self-start lg:border-t-0">
-          <div className="overflow-hidden lg:rounded-lg lg:border lg:border-border lg:bg-card lg:shadow-glow">
-            <div className="px-4 pt-4 sm:px-5 lg:p-5">
-              <h2 className="mb-3 flex items-center gap-2.5 text-base font-bold sm:text-lg lg:mb-5"><ShoppingBag className="hidden h-5 w-5 text-primary lg:block" />Order summary</h2>
-              <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:border-b lg:border-border lg:pb-5">
-              {c.cover_url && <img src={c.cover_url} alt="" width={80} height={48} className="h-12 w-20 shrink-0 rounded-md object-cover lg:h-16 lg:w-24" />}
-              <div className="min-w-0">
-                <p className="text-sm font-semibold leading-snug">{c.title}</p>
-                <p className="mt-1 text-xs capitalize text-muted-foreground">{c.line}</p>
-              </div>
+              {/* Account */}
+              <section className={`${card} p-5 sm:p-7`}>
+                <h2 className="flex items-center gap-3 text-lg font-bold"><span className={stepNo}>1</span>Your information</h2>
+                {!ready ? <p className="mt-4 text-sm text-muted-foreground">Loading…</p> : session ? (
+                  <p className="mt-4 flex items-center gap-2 rounded-xl bg-primary/10 p-3.5 text-sm"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary" /><span className="min-w-0 break-words">Signed in as <span className="font-semibold">{session.user.email}</span></span></p>
+                ) : (
+                  <>
+                    <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm">
+                      {(["new", "existing"] as const).map((m) => (
+                        <Button key={m} type="button" variant="ghost" aria-pressed={mode === m} onClick={() => setMode(m)} className={`h-10 min-w-0 rounded-full px-2 text-xs sm:text-sm ${mode === m ? "bg-gradient-cta text-primary-foreground shadow-sm hover:text-primary-foreground" : "text-muted-foreground"}`}>
+                          {m === "new" ? "New student" : "I have an account"}
+                        </Button>
+                      ))}
+                    </div>
+                    {mode === "new" ? (
+                      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                        {field("fullName", "Full name", UserRound, "fullName", { autoComplete: "name", placeholder: "Your name" })}
+                        {field("email", "Email", Mail, "email", { type: "email", autoComplete: "email", placeholder: "you@example.com" })}
+                        {field("phone", "Mobile number", Phone, "phone", { type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: "01XXXXXXXXX" })}
+                        {field("password", "Create a password", KeyRound, "password", { type: "password", autoComplete: "new-password", placeholder: "At least 8 characters" })}
+                      </div>
+                    ) : (
+                      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                        {field("identifier", "Email or mobile number", UserRound, "identifier", { autoComplete: "username" })}
+                        <div>
+                          {field("pw2", "Password", KeyRound, "password", { type: "password", autoComplete: "current-password" })}
+                          <Link to="/forgot-password" className="mt-1.5 inline-block text-xs text-primary">Forgot password?</Link>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+
+              {/* Payment method */}
+              {paying && (
+                <section className={`${card} p-5 sm:p-7`}>
+                  <h2 className="flex items-center gap-3 text-lg font-bold"><span className={stepNo}>2</span>Payment method</h2>
+                  {gw.isLoading && <p className="mt-4 text-sm text-muted-foreground">Loading payment options…</p>}
+                  {noGateway && (
+                    <div className="mt-4 rounded-xl border border-dashed border-primary/50 bg-primary-soft p-3 text-sm">
+                      Online payment is unavailable. <Link to="/contact" className="font-semibold text-primary underline">Contact us to enroll</Link>.
+                    </div>
+                  )}
+                  <div className="mt-5 grid gap-3">
+                    {methods.map((m) => (
+                      <label key={m.id} className={`grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border p-3.5 transition-all focus-within:ring-2 focus-within:ring-ring sm:gap-4 ${gateway === m.id ? "border-primary bg-primary/10 shadow-glow" : "border-border bg-background/40 hover:border-primary/50"}`}>
+                        <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-1.5"><img src={m.logo} alt="" className="h-full w-full object-contain" /></span>
+                        <span className="min-w-0"><span className="block text-sm font-semibold sm:text-[15px]">{m.title}</span><span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground sm:text-xs">{m.text}</span></span>
+                        <input type="radio" name="gateway" value={m.id} checked={gateway === m.id} onChange={() => setGateway(m.id)} className="sr-only" />
+                        <span aria-hidden className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors ${gateway === m.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{gateway === m.id && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
+                      </label>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
-              </div>
-            <dl className="space-y-2 p-4 text-sm sm:p-5">
-              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{c.kind === "bundle" ? "Bundle price" : "Course price"}</dt><dd>{free ? "Free" : formatBdt(c.price)}</dd></div>
-              {pct > 0 && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-primary"><dt>Discount{c.offer_label ? ` (${c.offer_label})` : ""}</dt><dd>-{formatBdt(Number(c.price) - listTotal)}</dd></div>}
-              {coupon && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-primary"><dt>Coupon {coupon.code} ({coupon.label}) <button type="button" className="ml-1 text-xs text-muted-foreground underline" onClick={() => { setCoupon(null); setCouponCode(""); }}>Remove</button></dt><dd>-{formatBdt(coupon.discount)}</dd></div>}
-              {!free && !coupon && (couponOpen ? (
-                <div className="flex gap-2 pt-1">
-                  <Input aria-label="Coupon code" placeholder="Coupon code" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyCoupon(); } }} className="h-10 font-mono uppercase" />
-                  <Button type="button" variant="outline" className="h-10" disabled={couponBusy || !couponCode.trim()} onClick={() => void applyCoupon()}>{couponBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}</Button>
+
+            {/* Summary */}
+            <aside className="min-w-0 lg:sticky lg:top-24">
+              <div className="rounded-[26px] bg-gradient-to-b from-primary/70 via-border to-border p-px shadow-glow">
+                <div className="overflow-hidden rounded-[25px] bg-card">
+                  {c.cover_url && (
+                    <div className="relative">
+                      <img src={c.cover_url} alt="" className="aspect-[16/9] w-full object-cover" />
+                      {pct > 0 && <span className="absolute right-3 top-3 rounded-full bg-gradient-cta px-3 py-1 text-xs font-bold text-primary-foreground shadow-glow">{pct}% OFF</span>}
+                    </div>
+                  )}
+                  <div className="p-5 sm:p-6">
+                    <h2 className="text-xs font-semibold text-primary">Order summary</h2>
+                    <p className="mt-1.5 text-lg font-bold leading-snug">{c.title}</p>
+                    <p className="mt-1.5 text-xs capitalize text-muted-foreground">{c.line}</p>
+                    <dl className="mt-5 space-y-2.5 border-t border-dashed border-border pt-5 text-sm">
+                      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{c.kind === "bundle" ? "Bundle price" : "Course price"}</dt><dd className={pct > 0 ? "text-muted-foreground line-through" : ""}>{free ? "Free" : formatBdt(c.price)}</dd></div>
+                      {pct > 0 && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-primary"><dt>Discount{c.offer_label ? ` (${c.offer_label})` : ""}</dt><dd>-{formatBdt(Number(c.price) - listTotal)}</dd></div>}
+                      {coupon && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-primary"><dt>Coupon {coupon.code} ({coupon.label}) <button type="button" className="ml-1 text-xs text-muted-foreground underline" onClick={() => { setCoupon(null); setCouponCode(""); }}>Remove</button></dt><dd>-{formatBdt(coupon.discount)}</dd></div>}
+                      {!free && !coupon && (couponOpen ? (
+                        <div className="flex gap-2 pt-1">
+                          <Input aria-label="Coupon code" placeholder="Coupon code" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyCoupon(); } }} className="h-10 font-mono uppercase" />
+                          <Button type="button" variant="outline" className="h-10" disabled={couponBusy || !couponCode.trim()} onClick={() => void applyCoupon()}>{couponBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}</Button>
+                        </div>
+                      ) : <button type="button" onClick={() => setCouponOpen(true)} className="text-xs font-medium text-primary underline">Have a coupon code?</button>)}
+                    </dl>
+                    <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3.5">
+                      <span className="text-sm font-semibold">Total</span>
+                      <span className="text-3xl font-extrabold text-primary">{free ? "Free" : formatBdt(total)}</span>
+                    </div>
+                    <Button type="submit" size="lg" className="mt-4 h-auto min-h-14 w-full gap-2 whitespace-normal rounded-full px-3 py-3 text-[15px] font-semibold leading-snug shadow-glow" disabled={disabled}>{payLabel}</Button>
+                    <ul className="mt-5 space-y-2.5 text-xs text-muted-foreground">
+                      {c.guarantee && paying && <li className="flex items-center gap-2.5"><BadgeCheck className="h-[18px] w-[18px] shrink-0 text-primary" /><span className="font-semibold text-foreground">{c.guarantee}</span></li>}
+                      <li className="flex items-center gap-2.5"><Lock className="h-[18px] w-[18px] shrink-0 text-primary" />{free ? "No payment required" : "Secure payment · Access after confirmation"}</li>
+                      <li className="flex items-center gap-2.5"><Headset className="h-[18px] w-[18px] shrink-0 text-primary" /><span>Need help? <Link to="/contact" className="underline">Contact us</Link></span></li>
+                    </ul>
+                    <p className="mt-4 text-center text-[11px] text-muted-foreground">By continuing you agree to our <Link to="/$slug" params={{ slug: "terms" }} className="underline">Terms</Link> and <Link to="/$slug" params={{ slug: "refund-policy" }} className="underline">Refund Policy</Link>.</p>
+                  </div>
                 </div>
-              ) : <button type="button" onClick={() => setCouponOpen(true)} className="text-xs font-medium text-primary underline">Have a coupon code?</button>)}
-              <div className="flex justify-between border-t border-border pt-3 text-base font-bold lg:pt-4 lg:text-xl"><dt>Total</dt><dd className="text-primary">{free ? "Free" : formatBdt(total)}</dd></div>
-            </dl>
-            <div className="space-y-3 px-4 pb-4 sm:px-5 sm:pb-5">
-              <Button type="submit" size="lg" className="h-auto min-h-12 w-full whitespace-normal px-3 py-3 text-sm leading-snug" disabled={!!busy || (noGateway && total > 0) || enrolled}>
-                {busy ? <><Loader2 className="h-4 w-4 animate-spin" />{busy}</> : free || total <= 0 ? "Complete free enrollment" : "Pay & complete enrollment"}
-              </Button>
-              <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" />{free ? "No payment required" : "Secure payment · Access after confirmation"}</p>
-              <p className="text-center text-xs text-muted-foreground"><ShieldCheck className="mr-1 inline h-3.5 w-3.5 text-primary" />By continuing you agree to our <Link to="/$slug" params={{ slug: "terms" }} className="underline">Terms</Link> and <Link to="/$slug" params={{ slug: "refund-policy" }} className="underline">Refund Policy</Link>.</p>
+              </div>
+            </aside>
+
+            <div data-mobile-enroll-bar className="scroll-surface fixed inset-x-0 bottom-0 z-30 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+              <Button type="submit" className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-full px-3 py-2.5 text-sm font-semibold shadow-glow" disabled={disabled}>{payLabel}</Button>
             </div>
-          </div>
-        </aside>
-      </form>
+          </form>
+        </div>
+      </div>
     </PublicLayout>
   );
 }
