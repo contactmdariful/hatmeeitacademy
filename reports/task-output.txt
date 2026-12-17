@@ -1,7 +1,14 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-old row saved | updated: 1 | sections: 10
+server time: 2026-12-17 11:52:47 +06
+seen at [2026-12-17 05:39:06]
+log matches: 1 | stack lines pointing to my one-time script: 1
+wrong name in app code: 2 files
+one-time script still on server: 0
 / 200
+/courses 200
 /courses/all-in-one-practical-business-growth-course 200
+/checkout/all-in-one-practical-business-growth-course 200
+/login 200
 /admin 200
