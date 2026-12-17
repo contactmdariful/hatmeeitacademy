@@ -32,16 +32,7 @@ export function SiteFooter() {
       <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-cta" aria-hidden />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-glow opacity-40" aria-hidden />
 
-      {/* giant logo watermark behind everything */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden>
-        {s?.logo_url ? (
-          <img src={s.logo_url} alt="" className="h-64 w-auto max-w-[92%] translate-y-6 object-contain opacity-[0.05] sm:h-80 lg:h-[26rem]" loading="lazy" />
-        ) : (
-          <span className="font-display text-[16vw] font-black leading-none tracking-tight text-foreground opacity-[0.035] sm:text-[11vw]">{name}</span>
-        )}
-      </div>
-
-      <div className="relative mx-auto grid max-w-7xl gap-x-8 gap-y-12 px-4 pb-14 pt-16 sm:px-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.35fr_0.9fr_0.95fr_0.95fr_1.25fr]">
+      <div className="relative mx-auto grid max-w-7xl gap-x-8 gap-y-12 px-4 pb-8 pt-14 sm:px-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.35fr_0.9fr_0.95fr_0.95fr_1.25fr]">
         <div className="md:col-span-2 lg:col-span-3 xl:col-span-1">
           {s?.logo_url ? (
             <img src={s.logo_url} alt={name} className="h-11 w-auto" loading="lazy" />
@@ -110,8 +101,8 @@ export function SiteFooter() {
         </div>
         )}
 
-        <div className="md:col-span-2 lg:col-span-3 xl:col-span-5">
-          <img src={paymentMethods} alt="We accept Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney and MCash" width={3531} height={867} loading="lazy" className="mx-auto h-auto w-full max-w-[900px]" />
+        <div className="md:col-span-2 lg:col-span-3 xl:col-span-5 xl:-mt-6">
+          <img src={paymentMethods} alt="We accept Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney and MCash" width={3531} height={867} loading="lazy" className="mx-auto h-auto w-full max-w-[640px]" />
         </div>
       </div>
 
