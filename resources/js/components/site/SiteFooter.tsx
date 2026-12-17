@@ -8,20 +8,7 @@ import { supportConfig } from "@/lib/live-support-admin.functions";
 import { whatsappLink } from "@/lib/live-support-rules";
 import { NavLink } from "./SiteHeader";
 import { AppDownloadBadge } from "./AppDownloadBadge";
-import bkashLogo from "@/assets/bkash-logo.webp";
-import paystationLogo from "@/assets/paystation-logo.webp";
-import visaLogo from "@/assets/pay-visa.svg";
-import mastercardLogo from "@/assets/pay-mastercard.svg";
-
-// Only methods the checkout really offers: bKash, plus Nagad, Rocket and cards through PayStation.
-const ACCEPTED: { name: string; logo?: string; color?: string }[] = [
-  { name: "bKash", logo: bkashLogo },
-  { name: "Nagad", color: "#E2231A" },
-  { name: "Rocket", color: "#8C3494" },
-  { name: "Visa", logo: visaLogo },
-  { name: "Mastercard", logo: mastercardLogo },
-  { name: "PayStation", logo: paystationLogo },
-];
+import paymentMethods from "@/assets/payment-methods.webp";
 
 const SOCIAL: Record<string, typeof Globe> = { facebook: Facebook, instagram: Instagram, youtube: Youtube, linkedin: Linkedin };
 
@@ -127,21 +114,10 @@ export function SiteFooter() {
         )}
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 pb-6 sm:px-6">
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 py-3 sm:flex-row sm:gap-5 sm:px-6">
-          <div className="text-center sm:border-r sm:border-black/10 sm:pr-5 sm:text-left">
-            <p className="text-sm font-bold leading-tight text-neutral-900">We Accept</p>
-            <p className="text-xs leading-tight text-neutral-500">Secure payment methods</p>
-          </div>
-          <ul className="flex flex-1 flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-around">
-            {ACCEPTED.map((m) => (
-              <li key={m.name} className="flex h-8 items-center">
-                {m.logo
-                  ? <img src={m.logo} alt={m.name} loading="lazy" className="h-7 w-auto max-w-[80px] object-contain sm:h-8" />
-                  : <span className="text-base font-extrabold italic tracking-tight sm:text-lg" style={{ color: m.color }}>{m.name}</span>}
-              </li>
-            ))}
-          </ul>
+      <div className="relative mx-auto flex max-w-7xl justify-end px-4 pb-8 sm:px-6">
+        <div className="w-full rounded-2xl border border-border bg-white/95 p-3 sm:p-4 md:max-w-[620px]">
+          <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.14em] text-neutral-600 md:text-right">We Accept</p>
+          <img src={paymentMethods} alt="Accepted payment methods: Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney, MCash" width={1600} height={283} loading="lazy" className="h-auto w-full" />
         </div>
       </div>
 
