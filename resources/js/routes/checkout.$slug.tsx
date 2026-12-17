@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BadgeCheck, Check, CheckCircle2, Headset, KeyRound, Loader2, Lock, Mail, Phone, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Check, CheckCircle2, CreditCard, Headset, KeyRound, Loader2, Lock, Mail, Phone, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { RouteError, RouteNotFound } from "@/components/site/RouteStates";
@@ -203,9 +203,8 @@ function CheckoutView({ c }: { c: Item }) {
   const paying = !free && total > 0;
   const disabled = !!busy || (noGateway && total > 0) || enrolled;
   const payLabel = busy ? <><Loader2 className="h-4 w-4 animate-spin" />{busy}</> : !paying ? "Complete free enrollment" : <><Lock className="h-4 w-4" />Pay {formatBdt(total)} & complete enrollment</>;
-  const card = "rounded-3xl border border-border bg-card";
-  const stepNo = "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-cta text-sm font-bold text-primary-foreground shadow-glow";
-  const steps = ["Your details", ...(paying ? ["Payment"] : []), "Start learning"];
+  const head = "flex items-center gap-3 text-lg font-bold";
+  const headIcon = "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-primary";
 
   return (
     <PublicLayout>
@@ -215,27 +214,19 @@ function CheckoutView({ c }: { c: Item }) {
           <header className="text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary"><ShieldCheck className="h-4 w-4" />Secure checkout</span>
             <h1 className="mt-3 text-2xl font-bold sm:text-4xl">Complete your enrollment</h1>
-            <ol className="mx-auto mt-5 flex max-w-xl items-center justify-center gap-2 text-[11px] font-medium text-muted-foreground sm:gap-3 sm:text-xs">
-              {steps.map((t, i) => (
-                <li key={t} className="flex items-center gap-2 sm:gap-3">
-                  {i > 0 && <span aria-hidden className="h-px w-5 bg-primary/40 sm:w-12" />}
-                  <span className="flex items-center gap-1.5"><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] ${i < steps.length - 1 ? "border-primary bg-primary text-primary-foreground" : "border-primary/40 text-primary"}`}>{i + 1}</span>{t}</span>
-                </li>
-              ))}
-            </ol>
           </header>
 
-          <form onSubmit={submit} noValidate className="mt-7 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-7">
-            <div className="min-w-0 space-y-5">
+          <form onSubmit={submit} noValidate className="checkout-form mt-7 grid overflow-hidden rounded-3xl border border-border bg-card lg:mt-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-7 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
+            <div className="min-w-0 lg:rounded-3xl lg:border lg:border-border lg:bg-card">
               {enrolled && (
-                <div className="rounded-2xl border border-primary/40 bg-primary-soft p-4 text-sm">
+                <div className="m-5 mb-0 rounded-2xl border border-primary/40 bg-primary-soft p-4 text-sm sm:m-7 sm:mb-0">
                   {c.kind === "course" ? <>You already have this course. <Link to="/learn/$slug" params={{ slug: c.slug }} className="font-semibold text-primary underline">Continue learning</Link></> : <>You already have every course in this bundle. <Link to="/dashboard" className="font-semibold text-primary underline">Go to my courses</Link></>}
                 </div>
               )}
 
               {/* Account */}
-              <section className={`${card} p-5 sm:p-7`}>
-                <h2 className="flex items-center gap-3 text-lg font-bold"><span className={stepNo}>1</span>Your information</h2>
+              <section className="p-5 sm:p-7">
+                <h2 className={head}><span className={headIcon}><UserRound className="h-5 w-5" /></span>Your information</h2>
                 {!ready ? <p className="mt-4 text-sm text-muted-foreground">Loading…</p> : session ? (
                   <p className="mt-4 flex items-center gap-2 rounded-xl bg-primary/10 p-3.5 text-sm"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary" /><span className="min-w-0 break-words">Signed in as <span className="font-semibold">{session.user.email}</span></span></p>
                 ) : (
@@ -269,8 +260,8 @@ function CheckoutView({ c }: { c: Item }) {
 
               {/* Payment method */}
               {paying && (
-                <section className={`${card} p-5 sm:p-7`}>
-                  <h2 className="flex items-center gap-3 text-lg font-bold"><span className={stepNo}>2</span>Payment method</h2>
+                <section className="border-t border-border p-5 sm:p-7">
+                  <h2 className={head}><span className={headIcon}><CreditCard className="h-5 w-5" /></span>Payment method</h2>
                   {gw.isLoading && <p className="mt-4 text-sm text-muted-foreground">Loading payment options…</p>}
                   {noGateway && (
                     <div className="mt-4 rounded-xl border border-dashed border-primary/50 bg-primary-soft p-3 text-sm">
@@ -292,9 +283,9 @@ function CheckoutView({ c }: { c: Item }) {
             </div>
 
             {/* Summary */}
-            <aside className="min-w-0 lg:sticky lg:top-24">
-              <div className="rounded-[26px] bg-gradient-to-b from-primary/70 via-border to-border p-px shadow-glow">
-                <div className="overflow-hidden rounded-[25px] bg-card">
+            <aside className="min-w-0 border-t border-border lg:sticky lg:top-24 lg:border-t-0">
+              <div className="lg:rounded-[26px] lg:bg-gradient-to-b lg:from-primary/70 lg:via-border lg:to-border lg:p-px lg:shadow-glow">
+                <div className="overflow-hidden lg:rounded-[25px] lg:bg-card">
                   {c.cover_url && (
                     <div className="relative">
                       <img src={c.cover_url} alt="" className="aspect-[16/9] w-full object-cover" />
