@@ -124,9 +124,9 @@ function CheckoutView({ c }: { c: Item }) {
   const total = coupon ? coupon.final : listTotal;
   const pct = discountPct(Number(c.price), c.sale_price == null ? null : Number(c.sale_price));
   const methods = [
-    gw.data?.bkash ? { id: "bkash" as const, title: "bKash", text: "Pay instantly with your bKash account", logo: bkashLogo } : null,
-    gw.data?.paystation ? { id: "paystation" as const, title: "Card, Nagad, Rocket & more", text: "Visa, Mastercard, Nagad, Rocket via PayStation", logo: paystationLogo } : null,
-  ].filter(Boolean) as { id: Gateway; title: string; text: string; logo: string }[];
+    gw.data?.bkash ? { id: "bkash" as const, title: "bKash", short: "bKash", hint: "Instant payment", text: "Pay instantly with your bKash account", logo: bkashLogo } : null,
+    gw.data?.paystation ? { id: "paystation" as const, title: "Card, Nagad, Rocket & more", short: "Nagad & Card", hint: "Rocket, Visa, Master", text: "Visa, Mastercard, Nagad, Rocket via PayStation", logo: paystationLogo } : null,
+  ].filter(Boolean) as { id: Gateway; title: string; short: string; hint: string; text: string; logo: string }[];
   const noGateway = !free && gw.isSuccess && methods.length === 0;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
@@ -213,10 +213,10 @@ function CheckoutView({ c }: { c: Item }) {
         <div className="relative mx-auto max-w-6xl px-3 pb-24 pt-3 sm:px-4 sm:pt-6 lg:pb-14 lg:pt-10">
           <header className="text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3.5 max-sm:hidden py-1.5 text-xs font-semibold text-primary"><ShieldCheck className="h-4 w-4" />Secure checkout</span>
-            <h1 className="text-xl font-bold sm:mt-3 sm:text-4xl">Complete your enrollment</h1>
+            <h1 className="text-xl font-bold max-sm:sr-only sm:mt-3 sm:text-4xl">Complete your enrollment</h1>
           </header>
 
-          <form onSubmit={submit} noValidate className="checkout-form mt-4 grid sm:mt-7 overflow-hidden rounded-3xl border border-border bg-card lg:mt-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-7 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
+          <form onSubmit={submit} noValidate className="checkout-form grid sm:mt-7 overflow-hidden rounded-3xl border border-border bg-card lg:mt-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-7 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
             {/* Selected item, mobile */}
             <div data-selected-item className="flex items-center gap-3 border-b border-primary/25 bg-primary/10 p-3 lg:hidden">
               {c.cover_url && <img src={c.cover_url} alt="" className="h-14 w-20 shrink-0 rounded-xl object-cover ring-1 ring-primary/40" />}
@@ -280,11 +280,11 @@ function CheckoutView({ c }: { c: Item }) {
                   )}
                   <div className={`mt-3 grid gap-2.5 sm:mt-5 sm:gap-3 ${methods.length > 1 ? "max-sm:grid-cols-2" : ""}`}>
                     {methods.map((m) => (
-                      <label key={m.id} className={`relative grid cursor-pointer items-center rounded-2xl border transition-all max-sm:content-start max-sm:justify-items-center max-sm:gap-1.5 max-sm:p-2.5 max-sm:text-center sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-3.5 focus-within:ring-2 focus-within:ring-ring sm:gap-4 ${gateway === m.id ? "border-primary bg-primary/10 shadow-glow" : "border-border bg-background/40 hover:border-primary/50"}`}>
-                        <span className="flex h-10 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 sm:h-12"><img src={m.logo} alt="" className="h-full w-full object-contain" /></span>
-                        <span className="min-w-0"><span className="block text-xs font-semibold leading-snug sm:text-[15px]">{m.title}</span><span className="mt-0.5 block max-sm:hidden text-[11px] leading-snug text-muted-foreground sm:text-xs">{m.text}</span></span>
+                      <label key={m.id} className={`relative grid cursor-pointer items-center rounded-2xl border transition-all max-sm:content-start max-sm:gap-2 max-sm:p-2 max-sm:pb-2.5 max-sm:text-center sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-3.5 focus-within:ring-2 focus-within:ring-ring sm:gap-4 ${gateway === m.id ? "border-primary bg-primary/10 shadow-glow max-sm:bg-gradient-to-b max-sm:from-primary/25 max-sm:to-primary/5 max-sm:ring-1 max-sm:ring-primary" : "border-border bg-background/40 hover:border-primary/50"}`}>
+                        <span className="flex h-14 w-full shrink-0 items-center justify-center rounded-xl bg-white p-2 sm:h-12 sm:w-16 sm:p-1.5"><img src={m.logo} alt="" className="h-full w-full object-contain" /></span>
+                        <span className="min-w-0"><span className="block text-[13px] font-bold leading-tight sm:hidden">{m.short}</span><span className="mt-0.5 block text-[10px] leading-tight text-muted-foreground sm:hidden">{m.hint}</span><span className="block text-[15px] font-semibold leading-snug max-sm:hidden">{m.title}</span><span className="mt-0.5 block max-sm:hidden text-[11px] leading-snug text-muted-foreground sm:text-xs">{m.text}</span></span>
                         <input type="radio" name="gateway" value={m.id} checked={gateway === m.id} onChange={() => setGateway(m.id)} className="sr-only" />
-                        <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-colors max-sm:absolute max-sm:right-1.5 max-sm:top-1.5 sm:h-6 sm:w-6 ${gateway === m.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{gateway === m.id && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
+                        <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-colors max-sm:absolute max-sm:-right-1.5 max-sm:-top-1.5 max-sm:h-6 max-sm:w-6 sm:h-6 sm:w-6 ${gateway === m.id ? "border-primary bg-primary text-primary-foreground max-sm:border-card max-sm:shadow-glow" : "border-border max-sm:hidden"}`}>{gateway === m.id && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
                       </label>
                     ))}
                   </div>
