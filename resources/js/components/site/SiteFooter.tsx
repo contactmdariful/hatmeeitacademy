@@ -7,7 +7,6 @@ import { footerLine } from "@/lib/home-rules";
 import { supportConfig } from "@/lib/live-support-admin.functions";
 import { whatsappLink } from "@/lib/live-support-rules";
 import { NavLink } from "./SiteHeader";
-import { AppDownloadBadge } from "./AppDownloadBadge";
 import paymentMethods from "@/assets/payment-methods.webp";
 
 const SOCIAL: Record<string, typeof Globe> = { facebook: Facebook, instagram: Instagram, youtube: Youtube, linkedin: Linkedin };
@@ -43,15 +42,13 @@ export function SiteFooter() {
       </div>
 
       <div className="relative mx-auto grid max-w-7xl gap-x-8 gap-y-12 px-4 pb-14 pt-16 sm:px-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.35fr_0.9fr_0.95fr_0.95fr_1.25fr]">
-        <div className="md:col-span-2 lg:col-span-3 xl:col-span-1">
+        <div className="md:col-span-2 lg:col-span-3 xl:col-span-1 xl:row-span-2">
           {s?.logo_url ? (
             <img src={s.logo_url} alt={name} className="h-11 w-auto" loading="lazy" />
           ) : (
             <p className="font-display text-xl font-bold">{name}</p>
           )}
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">{f?.body || s?.tagline}</p>
-
-          <AppDownloadBadge className="mt-6" />
 
           {socials.length > 0 && (
             <div className="mt-6 flex gap-2.5">
@@ -112,12 +109,9 @@ export function SiteFooter() {
           </ul>
         </div>
         )}
-      </div>
 
-      <div className="relative mx-auto flex max-w-7xl justify-end px-4 pb-8 sm:px-6">
-        <div className="w-full rounded-2xl border border-border bg-white/95 p-3 sm:p-4 md:max-w-[620px]">
-          <p className="mb-2 text-center text-xs font-bold uppercase tracking-[0.14em] text-neutral-600 md:text-right">We Accept</p>
-          <img src={paymentMethods} alt="Accepted payment methods: Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney, MCash" width={1600} height={283} loading="lazy" className="h-auto w-full" />
+        <div className="md:col-span-2 lg:col-span-3 xl:col-span-4 xl:col-start-2 xl:self-end">
+          <img src={paymentMethods} alt="We accept Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney and MCash" width={1600} height={283} loading="lazy" className="h-auto w-full max-w-[680px]" />
         </div>
       </div>
 
