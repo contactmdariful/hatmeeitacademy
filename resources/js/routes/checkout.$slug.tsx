@@ -125,8 +125,13 @@ function CheckoutView({ c }: { c: Item }) {
   const pct = discountPct(Number(c.price), c.sale_price == null ? null : Number(c.sale_price));
   const methods = [
     gw.data?.bkash ? { id: "bkash" as const, title: "bKash", short: "bKash", hint: "Instant payment", text: "Pay instantly with your bKash account", logo: bkashLogo } : null,
-    gw.data?.paystation ? { id: "paystation" as const, title: "Card, Nagad, Rocket & more", short: "Nagad & Card", hint: "Rocket, Visa, Master", text: "Visa, Mastercard, Nagad, Rocket via PayStation", logo: paystationLogo } : null,
+    gw.data?.paystation ? { id: "paystation" as const, title: "Card, Nagad, Rocket & more", short: "Nagad & Card", hint: "Rocket, Visa", text: "Visa, Mastercard, Nagad, Rocket via PayStation", logo: paystationLogo } : null,
   ].filter(Boolean) as { id: Gateway; title: string; short: string; hint: string; text: string; logo: string }[];
+  // bKash is pre-selected (or the only available method); the student can still switch.
+  const defaultGateway = methods[0]?.id;
+  useEffect(() => {
+    if (defaultGateway) setGateway((g) => g || defaultGateway);
+  }, [defaultGateway]);
   const noGateway = !free && gw.isSuccess && methods.length === 0;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
@@ -280,9 +285,9 @@ function CheckoutView({ c }: { c: Item }) {
                   )}
                   <div className={`mt-3 grid gap-2.5 sm:mt-5 sm:gap-3 ${methods.length > 1 ? "max-sm:grid-cols-2" : ""}`}>
                     {methods.map((m) => (
-                      <label key={m.id} className={`relative grid cursor-pointer items-center rounded-2xl max-sm:rounded-lg border transition-all max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-2 max-sm:p-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-3.5 focus-within:ring-2 focus-within:ring-ring sm:gap-4 ${gateway === m.id ? "border-primary bg-primary/10 shadow-glow max-sm:bg-gradient-to-b max-sm:from-primary/25 max-sm:to-primary/5 max-sm:ring-1 max-sm:ring-primary" : "border-border bg-background/40 hover:border-primary/50"}`}>
-                        <span className="flex h-9 w-12 shrink-0 items-center justify-center rounded-md bg-white p-1 sm:h-12 sm:w-16 sm:rounded-xl sm:p-1.5"><img src={m.logo} alt="" className="h-full w-full object-contain" /></span>
-                        <span className="min-w-0"><span className="block text-xs font-bold leading-tight sm:hidden">{m.short}</span><span className="mt-0.5 block text-[9px] leading-tight text-muted-foreground sm:hidden">{m.hint}</span><span className="block text-[15px] font-semibold leading-snug max-sm:hidden">{m.title}</span><span className="mt-0.5 block max-sm:hidden text-[11px] leading-snug text-muted-foreground sm:text-xs">{m.text}</span></span>
+                      <label key={m.id} className={`relative grid cursor-pointer items-center rounded-2xl max-sm:rounded-lg border transition-all max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-1.5 max-sm:px-1.5 max-sm:py-1.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring sm:gap-4 ${gateway === m.id ? "border-primary bg-primary/10 shadow-glow max-sm:bg-gradient-to-b max-sm:from-primary/25 max-sm:to-primary/5 max-sm:shadow-none" : "border-border bg-background/40 hover:border-primary/50"}`}>
+                        <span className="flex h-7 w-10 shrink-0 items-center justify-center rounded-md bg-white p-0.5 sm:h-12 sm:w-16 sm:rounded-xl sm:p-1.5"><img src={m.logo} alt="" className="h-full w-full object-contain" /></span>
+                        <span className="min-w-0"><span className="block whitespace-nowrap text-[11px] font-bold leading-tight sm:hidden">{m.short}</span><span className="block whitespace-nowrap text-[9px] leading-tight text-muted-foreground sm:hidden">{m.hint}</span><span className="block text-[15px] font-semibold leading-snug max-sm:hidden">{m.title}</span><span className="mt-0.5 block max-sm:hidden text-[11px] leading-snug text-muted-foreground sm:text-xs">{m.text}</span></span>
                         <input type="radio" name="gateway" value={m.id} checked={gateway === m.id} onChange={() => setGateway(m.id)} className="sr-only" />
                         <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-colors max-sm:absolute max-sm:-right-1.5 max-sm:-top-1.5 max-sm:h-6 max-sm:w-6 sm:h-6 sm:w-6 ${gateway === m.id ? "border-primary bg-primary text-primary-foreground max-sm:border-card max-sm:shadow-glow" : "border-border max-sm:hidden"}`}>{gateway === m.id && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
                       </label>
