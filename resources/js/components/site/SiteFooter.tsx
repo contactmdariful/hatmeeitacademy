@@ -7,7 +7,7 @@ import { footerLine } from "@/lib/home-rules";
 import { supportConfig } from "@/lib/live-support-admin.functions";
 import { whatsappLink } from "@/lib/live-support-rules";
 import { NavLink } from "./SiteHeader";
-import paymentMethods from "@/assets/payment-methods.webp";
+import paymentMethods from "@/assets/payment-methods.png";
 
 const SOCIAL: Record<string, typeof Globe> = { facebook: Facebook, instagram: Instagram, youtube: Youtube, linkedin: Linkedin };
 
@@ -42,7 +42,7 @@ export function SiteFooter() {
       </div>
 
       <div className="relative mx-auto grid max-w-7xl gap-x-8 gap-y-12 px-4 pb-14 pt-16 sm:px-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.35fr_0.9fr_0.95fr_0.95fr_1.25fr]">
-        <div className="md:col-span-2 lg:col-span-3 xl:col-span-1 xl:row-span-2">
+        <div className="md:col-span-2 lg:col-span-3 xl:col-span-1">
           {s?.logo_url ? (
             <img src={s.logo_url} alt={name} className="h-11 w-auto" loading="lazy" />
           ) : (
@@ -110,8 +110,8 @@ export function SiteFooter() {
         </div>
         )}
 
-        <div className="md:col-span-2 lg:col-span-3 xl:col-span-4 xl:col-start-2 xl:self-end">
-          <img src={paymentMethods} alt="We accept Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney and MCash" width={1600} height={283} loading="lazy" className="h-auto w-full max-w-[680px]" />
+        <div className="md:col-span-2 lg:col-span-3 xl:col-span-5">
+          <img src={paymentMethods} alt="We accept Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney and MCash" width={3531} height={867} loading="lazy" className="mx-auto h-auto w-full max-w-[900px]" />
         </div>
       </div>
 
