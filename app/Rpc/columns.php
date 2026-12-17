@@ -60,6 +60,7 @@ return [
 "updated_at" => "ts"
 ],
 "courses" => [
+"page_sections" => "json",
 "price" => "num",
 "sale_price" => "num",
 "access_days" => "int",

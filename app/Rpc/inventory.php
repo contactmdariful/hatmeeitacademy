@@ -3,6 +3,7 @@
 // Generated from the old project's createServerFn list. 'auth' = required requireSupabaseAuth.
 return [
  "all" => [
+  "lib/course-page.functions:save",
   "lib/access.functions:getMyAccess",
   "lib/access.functions:getRoleMatrix",
   "lib/access.functions:linkMentorAccount",
@@ -165,6 +166,7 @@ return [
   "lib/tracking.functions:relayTrackingEvent"
  ],
  "auth" => [
+  "lib/course-page.functions:save",
   "lib/access.functions:getMyAccess",
   "lib/access.functions:getRoleMatrix",
   "lib/access.functions:linkMentorAccount",

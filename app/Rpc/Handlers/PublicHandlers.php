@@ -122,11 +122,13 @@ class PublicHandlers
     public static function getCourse(Ctx $c, $d)
     {
         $course = DB::table('courses')->where('slug', (string) ($d['slug'] ?? ''))->where('status', 'published')
-            ->first(array_merge(self::courseCols(), ['tags', 'description', 'seo_title', 'seo_description', 'preview_video_url', 'outcomes', 'requirements', 'audience']));
+            ->first(array_merge(self::courseCols(), ['tags', 'description', 'seo_title', 'seo_description', 'preview_video_url', 'outcomes', 'requirements', 'audience', 'page_sections']));
         if (! $course) {
             return null;
         }
         $o = self::cards([$course], false)[0];
+        $design = is_string($course->page_sections) ? json_decode($course->page_sections, true) : null;
+        $o['page_sections'] = ! empty($design['enabled']) ? $design : null;
         $rows = DB::table('lessons as l')->join('courses as c', function ($j) {
             $j->on('c.id', '=', 'l.course_id')->where('c.status', '=', 'published');
         })->leftJoin('course_sections as s', 's.id', '=', 'l.section_id')

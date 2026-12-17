@@ -39,6 +39,7 @@ class Registry
         return $map ??= array_merge(
             AuthHandlers::routes(),
             \App\Rpc\Handlers\WhatsAppHandlers::routes(),
+            \App\Rpc\Handlers\CoursePageHandlers::routes(),
             AccessHandlers::routes(),
             PublicHandlers::routes(),
             SiteHandlers::routes(),

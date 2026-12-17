@@ -21,6 +21,8 @@ import { payq } from "@/lib/payments.functions";
 import { formatBdt } from "@/lib/format";
 import { redirectOrNotFound, seoHead } from "@/lib/seo";
 import { track } from "@/components/site/Tracking";
+import { CourseSalesPage } from "@/components/site/CourseSalesPage";
+import type { PageDesign } from "@/lib/course-page";
 
 export const Route = createFileRoute("/courses/$slug")({
   loader: async ({ context, params }) => {
@@ -57,6 +59,8 @@ function CoursePage() {
   const { slug } = Route.useParams();
   const { data: c } = useSuspenseQuery(pq.course(slug));
   const reviews = useQuery({ ...cq2.reviews(c?.id ?? ""), enabled: !!c });
+  const design = (c as { page_sections?: PageDesign | null } | null)?.page_sections;
+  if (c && design?.enabled) return <CourseSalesWithTracking c={c} design={design} />;
   if (!c) return null;
   const mentors = c.mentors as { name: string; slug: string; headline: string; photo_url: string | null }[];
   const outcomes = lines(c.outcomes), audience = lines(c.audience), reqs = lines(c.requirements);
@@ -239,4 +243,12 @@ function CoursePage() {
       </div>
     </PublicLayout>
   );
+}
+
+function CourseSalesWithTracking({ c, design }: { c: any; design: PageDesign }) {
+  useEffect(() => {
+    track("ViewContent", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.id]);
+  return <CourseSalesPage c={c} design={design} />;
 }

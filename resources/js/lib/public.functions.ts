@@ -41,7 +41,7 @@ export const getCourse = createServerFn({ method: "GET" })
     const db = createPublicServerClient();
     const { data: c, error: ce } = await db
       .from("courses")
-      .select(`${COURSE_CARD.replace(", course_mentors(mentor:mentors(name))", "")}, tags, description, seo_title, seo_description, preview_video_url, outcomes, requirements, audience, course_mentors(mentor:mentors(name, slug, headline, photo_url))`)
+      .select(`${COURSE_CARD.replace(", course_mentors(mentor:mentors(name))", "")}, tags, description, seo_title, seo_description, preview_video_url, outcomes, requirements, audience, page_sections, course_mentors(mentor:mentors(name, slug, headline, photo_url))`)
       .eq("slug", data.slug)
       .eq("status", "published")
       .maybeSingle();
