@@ -2,27 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Loader2, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
+import { loadYouTube } from "@/lib/youtube-api";
 import { fmtTime, saveWatch, sha256Hex, sq, unscramble } from "@/lib/study.functions";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-declare global {
-  interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void }
-}
-
-let ytLoading: Promise<any> | null = null;
-function loadYouTube(): Promise<any> {
-  if (window.YT?.Player) return Promise.resolve(window.YT);
-  ytLoading ??= new Promise((resolve, reject) => {
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { prev?.(); resolve(window.YT); };
-    const s = document.createElement("script");
-    s.src = "https://www.youtube.com/iframe_api";
-    s.async = true;
-    s.onerror = () => { ytLoading = null; reject(new Error("YouTube could not load")); };
-    document.head.appendChild(s);
-  });
-  return ytLoading;
-}
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
