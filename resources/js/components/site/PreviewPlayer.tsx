@@ -25,7 +25,8 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<State>("unstarted");
   const [shown, setShown] = useState(false); // video has been playing long enough that YouTube's title bar is gone
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const userMuted = useRef(false);
   const [t, setT] = useState(0);
   const [dur, setDur] = useState(0);
   const [scale, setScale] = useState(0);
@@ -53,12 +54,18 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
           host: "https://www.youtube-nocookie.com",
           videoId,
           width: "100%", height: "100%",
-          playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, playsinline: 1, fs: 0, cc_load_policy: 0, start, origin: window.location.origin, enablejsapi: 1 },
+          playerVars: { autoplay: 1, mute: 0, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, iv_load_policy: 3, playsinline: 1, fs: 0, cc_load_policy: 0, start, origin: window.location.origin, enablejsapi: 1 },
           events: {
             onReady: (e: any) => {
               if (cancelled) return;
               setReady(true); setDur(e.target.getDuration() || 0);
-              e.target.mute(); e.target.playVideo();
+              // Try with sound first. If the browser refuses, fall back to muted autoplay.
+              e.target.unMute?.(); e.target.playVideo();
+              window.setTimeout(() => {
+                const q = player.current;
+                if (cancelled || !q || q.getPlayerState?.() === 1) return;
+                q.mute(); setMuted(true); q.playVideo();
+              }, 1500);
             },
             onStateChange: (e: any) => {
               const s = e.data; // -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
@@ -124,6 +131,19 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
     return () => window.clearTimeout(x);
   }, [state]);
 
+  // If autoplay had to start muted, the first tap/key anywhere on the page turns the sound on.
+  useEffect(() => {
+    if (!muted || userMuted.current) return;
+    const on = () => {
+      const q = player.current;
+      if (!q || userMuted.current) return;
+      q.unMute?.(); q.setVolume?.(100); setMuted(false);
+    };
+    const evs = ["pointerdown", "touchend", "keydown"] as const;
+    evs.forEach((e) => window.addEventListener(e, on, { once: true, passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, on));
+  }, [muted]);
+
   const p = player.current;
   const playing = state === "playing" || state === "buffering";
   const toggle = useCallback(() => {
@@ -132,7 +152,7 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
     else if (playing) { userPaused.current = true; q.pauseVideo(); }
     else { userPaused.current = false; q.playVideo(); }
   }, [state, playing]);
-  const toggleMute = () => { if (!p) return; if (muted) { p.unMute(); p.setVolume?.(100); setMuted(false); } else { p.mute(); setMuted(true); } };
+  const toggleMute = () => { if (!p) return; if (muted) { p.unMute(); p.setVolume?.(100); setMuted(false); userMuted.current = false; } else { p.mute(); setMuted(true); userMuted.current = true; } };
   const seek = (x: number) => { p?.seekTo?.(x, true); setT(x); };
   const toggleFs = async () => {
     const el = wrap.current as any;
