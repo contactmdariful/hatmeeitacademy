@@ -1,8 +1,6 @@
-# deploy 2026-12-17T05:38:27Z result=success
+# deploy 2026-12-17T05:51:11Z result=success
 
-   INFO  Running migrations.  
-
-  2026_12_17_000100_add_page_sections_to_courses ................ 21.60ms DONE
+   INFO  Nothing to migrate.  
 
 
    INFO  Configuration cached successfully.  
