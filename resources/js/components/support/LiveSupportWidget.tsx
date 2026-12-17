@@ -88,7 +88,7 @@ export function LiveSupportWidget() {
       </>
     </section>}
     <TooltipProvider delayDuration={150}>
-      <div className="flex w-fit flex-col items-center gap-2.5">
+      <div className={`flex w-fit flex-col items-center gap-2.5 ${open ? "" : "max-lg:[body:has(.checkout-form)_&]:hidden"}`}>
         <Tooltip><TooltipTrigger asChild><span className="inline-flex rounded-full" tabIndex={!wa ? 0 : undefined}>
           <Button size="icon" variant="outline" aria-label="Open WhatsApp" disabled={!wa} className="size-12 rounded-full border-success/40 bg-card text-success shadow-lg transition-transform hover:scale-105 hover:bg-card hover:text-success motion-reduce:transform-none disabled:opacity-60" onClick={() => { if (wa) { window.open(wa, '_blank', 'noopener,noreferrer'); const id = crypto.randomUUID(); trackSupportContact('whatsapp_click', id, config.data?.ga4_delivery === 'gtm' ? 'gtm' : 'direct'); if (permission('advertising') || permission('analytics')) void reportWhatsApp({ data: { eventId: id } }).catch(() => {}); } }}>
             <svg viewBox="0 0 24 24" fill="currentColor" className="size-6" aria-hidden="true"><path d="M20.5 3.5A11.9 11.9 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.4-1.7c1.7.9 3.6 1.4 5.6 1.4h.1c6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.1-3.5-8.3ZM12 21.7c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4a9.8 9.8 0 1 1 8.4 4.7Zm5.4-7.3c-.3-.1-1.8-.9-2.1-1-.3-.1-.5-.1-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.4-.5-.7-.5h-.6c-.2 0-.6.1-.8.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.3 3.1c.2.2 2.1 3.3 5.1 4.6.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4Z" /></svg>

@@ -191,11 +191,11 @@ function CheckoutView({ c }: { c: Item }) {
 
   const err = (k: string) => errs[k] && <p className="text-xs text-destructive">{errs[k]}</p>;
   const field = (id: string, label: string, I: LucideIcon, key: keyof typeof f, props: React.ComponentProps<typeof Input>) => (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <div className="space-y-1 sm:space-y-1.5">
+      <Label htmlFor={id} className="max-sm:text-xs">{label}</Label>
       <div className="relative">
         <I aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-primary/80" strokeWidth={1.7} />
-        <Input {...props} className="h-12 rounded-xl pl-11 text-base md:text-sm" id={id} value={f[key]} onChange={set(key)} />
+        <Input {...props} className="h-11 rounded-xl pl-11 text-base sm:h-12 md:text-sm" id={id} value={f[key]} onChange={set(key)} />
       </div>
       {err(key)}
     </div>
@@ -203,20 +203,30 @@ function CheckoutView({ c }: { c: Item }) {
   const paying = !free && total > 0;
   const disabled = !!busy || (noGateway && total > 0) || enrolled;
   const payLabel = busy ? <><Loader2 className="h-4 w-4 animate-spin" />{busy}</> : !paying ? "Complete free enrollment" : <><Lock className="h-4 w-4" />Pay {formatBdt(total)} & complete enrollment</>;
-  const head = "flex items-center gap-3 text-lg font-bold";
-  const headIcon = "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-primary";
+  const head = "flex items-center gap-2.5 text-base font-bold sm:gap-3 sm:text-lg";
+  const headIcon = "grid h-8 w-8 shrink-0 sm:h-9 sm:w-9 place-items-center rounded-full bg-primary/15 text-primary";
 
   return (
     <PublicLayout>
       <div className="relative">
         <div aria-hidden className="dark pointer-events-none absolute inset-x-0 top-0 h-72 bg-stage [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"><div className="absolute inset-0 bg-glow opacity-70" /></div>
-        <div className="relative mx-auto max-w-6xl px-4 pb-28 pt-6 lg:pb-14 lg:pt-10">
+        <div className="relative mx-auto max-w-6xl px-3 pb-24 pt-3 sm:px-4 sm:pt-6 lg:pb-14 lg:pt-10">
           <header className="text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary"><ShieldCheck className="h-4 w-4" />Secure checkout</span>
-            <h1 className="mt-3 text-2xl font-bold sm:text-4xl">Complete your enrollment</h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3.5 max-sm:hidden py-1.5 text-xs font-semibold text-primary"><ShieldCheck className="h-4 w-4" />Secure checkout</span>
+            <h1 className="text-xl font-bold sm:mt-3 sm:text-4xl">Complete your enrollment</h1>
           </header>
 
-          <form onSubmit={submit} noValidate className="checkout-form mt-7 grid overflow-hidden rounded-3xl border border-border bg-card lg:mt-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-7 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
+          <form onSubmit={submit} noValidate className="checkout-form mt-4 grid sm:mt-7 overflow-hidden rounded-3xl border border-border bg-card lg:mt-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-7 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
+            {/* Selected item, mobile */}
+            <div data-selected-item className="flex items-center gap-3 border-b border-primary/25 bg-primary/10 p-3 lg:hidden">
+              {c.cover_url && <img src={c.cover_url} alt="" className="h-14 w-20 shrink-0 rounded-xl object-cover ring-1 ring-primary/40" />}
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-[13px] font-semibold leading-snug">{c.title}</p>
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="text-base font-extrabold text-primary">{free ? "Free" : formatBdt(total)}</span>{pct > 0 && <><s className="text-xs text-muted-foreground">{formatBdt(c.price)}</s><span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary">{pct}% OFF</span></>}</p>
+              </div>
+              <span aria-label="Selected" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
+            </div>
+
             <div className="min-w-0 lg:rounded-3xl lg:border lg:border-border lg:bg-card">
               {enrolled && (
                 <div className="m-5 mb-0 rounded-2xl border border-primary/40 bg-primary-soft p-4 text-sm sm:m-7 sm:mb-0">
@@ -225,28 +235,28 @@ function CheckoutView({ c }: { c: Item }) {
               )}
 
               {/* Account */}
-              <section className="p-5 sm:p-7">
+              <section className="p-4 sm:p-7">
                 <h2 className={head}><span className={headIcon}><UserRound className="h-5 w-5" /></span>Your information</h2>
                 {!ready ? <p className="mt-4 text-sm text-muted-foreground">Loading…</p> : session ? (
                   <p className="mt-4 flex items-center gap-2 rounded-xl bg-primary/10 p-3.5 text-sm"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary" /><span className="min-w-0 break-words">Signed in as <span className="font-semibold">{session.user.email}</span></span></p>
                 ) : (
                   <>
-                    <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm">
+                    <div className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm sm:mt-5">
                       {(["new", "existing"] as const).map((m) => (
-                        <Button key={m} type="button" variant="ghost" aria-pressed={mode === m} onClick={() => setMode(m)} className={`h-10 min-w-0 rounded-full px-2 text-xs sm:text-sm ${mode === m ? "bg-gradient-cta text-primary-foreground shadow-sm hover:text-primary-foreground" : "text-muted-foreground"}`}>
+                        <Button key={m} type="button" variant="ghost" aria-pressed={mode === m} onClick={() => setMode(m)} className={`h-9 min-w-0 rounded-full px-2 text-xs sm:h-10 sm:text-sm ${mode === m ? "bg-gradient-cta text-primary-foreground shadow-sm hover:text-primary-foreground" : "text-muted-foreground"}`}>
                           {m === "new" ? "New student" : "I have an account"}
                         </Button>
                       ))}
                     </div>
                     {mode === "new" ? (
-                      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                      <div className="mt-3 grid gap-2.5 sm:mt-5 sm:grid-cols-2 sm:gap-4">
                         {field("fullName", "Full name", UserRound, "fullName", { autoComplete: "name", placeholder: "Your name" })}
                         {field("email", "Email", Mail, "email", { type: "email", autoComplete: "email", placeholder: "you@example.com" })}
                         {field("phone", "Mobile number", Phone, "phone", { type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: "01XXXXXXXXX" })}
                         {field("password", "Create a password", KeyRound, "password", { type: "password", autoComplete: "new-password", placeholder: "At least 8 characters" })}
                       </div>
                     ) : (
-                      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                      <div className="mt-3 grid gap-2.5 sm:mt-5 sm:grid-cols-2 sm:gap-4">
                         {field("identifier", "Email or mobile number", UserRound, "identifier", { autoComplete: "username" })}
                         <div>
                           {field("pw2", "Password", KeyRound, "password", { type: "password", autoComplete: "current-password" })}
@@ -260,7 +270,7 @@ function CheckoutView({ c }: { c: Item }) {
 
               {/* Payment method */}
               {paying && (
-                <section className="border-t border-border p-5 sm:p-7">
+                <section className="border-t border-border p-4 sm:p-7">
                   <h2 className={head}><span className={headIcon}><CreditCard className="h-5 w-5" /></span>Payment method</h2>
                   {gw.isLoading && <p className="mt-4 text-sm text-muted-foreground">Loading payment options…</p>}
                   {noGateway && (
@@ -268,13 +278,13 @@ function CheckoutView({ c }: { c: Item }) {
                       Online payment is unavailable. <Link to="/contact" className="font-semibold text-primary underline">Contact us to enroll</Link>.
                     </div>
                   )}
-                  <div className="mt-5 grid gap-3">
+                  <div className={`mt-3 grid gap-2.5 sm:mt-5 sm:gap-3 ${methods.length > 1 ? "max-sm:grid-cols-2" : ""}`}>
                     {methods.map((m) => (
-                      <label key={m.id} className={`grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border p-3.5 transition-all focus-within:ring-2 focus-within:ring-ring sm:gap-4 ${gateway === m.id ? "border-primary bg-primary/10 shadow-glow" : "border-border bg-background/40 hover:border-primary/50"}`}>
-                        <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-1.5"><img src={m.logo} alt="" className="h-full w-full object-contain" /></span>
-                        <span className="min-w-0"><span className="block text-sm font-semibold sm:text-[15px]">{m.title}</span><span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground sm:text-xs">{m.text}</span></span>
+                      <label key={m.id} className={`relative grid cursor-pointer items-center rounded-2xl border transition-all max-sm:content-start max-sm:justify-items-center max-sm:gap-1.5 max-sm:p-2.5 max-sm:text-center sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-3.5 focus-within:ring-2 focus-within:ring-ring sm:gap-4 ${gateway === m.id ? "border-primary bg-primary/10 shadow-glow" : "border-border bg-background/40 hover:border-primary/50"}`}>
+                        <span className="flex h-10 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 sm:h-12"><img src={m.logo} alt="" className="h-full w-full object-contain" /></span>
+                        <span className="min-w-0"><span className="block text-xs font-semibold leading-snug sm:text-[15px]">{m.title}</span><span className="mt-0.5 block max-sm:hidden text-[11px] leading-snug text-muted-foreground sm:text-xs">{m.text}</span></span>
                         <input type="radio" name="gateway" value={m.id} checked={gateway === m.id} onChange={() => setGateway(m.id)} className="sr-only" />
-                        <span aria-hidden className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors ${gateway === m.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{gateway === m.id && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
+                        <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-colors max-sm:absolute max-sm:right-1.5 max-sm:top-1.5 sm:h-6 sm:w-6 ${gateway === m.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{gateway === m.id && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
                       </label>
                     ))}
                   </div>
@@ -287,16 +297,16 @@ function CheckoutView({ c }: { c: Item }) {
               <div className="lg:rounded-[26px] lg:bg-gradient-to-b lg:from-primary/70 lg:via-border lg:to-border lg:p-px lg:shadow-glow">
                 <div className="overflow-hidden lg:rounded-[25px] lg:bg-card">
                   {c.cover_url && (
-                    <div className="relative">
+                    <div className="relative max-lg:hidden">
                       <img src={c.cover_url} alt="" className="aspect-[16/9] w-full object-cover" />
                       {pct > 0 && <span className="absolute right-3 top-3 rounded-full bg-gradient-cta px-3 py-1 text-xs font-bold text-primary-foreground shadow-glow">{pct}% OFF</span>}
                     </div>
                   )}
-                  <div className="p-5 sm:p-6">
-                    <h2 className="text-xs font-semibold text-primary">Order summary</h2>
-                    <p className="mt-1.5 text-lg font-bold leading-snug">{c.title}</p>
-                    <p className="mt-1.5 text-xs capitalize text-muted-foreground">{c.line}</p>
-                    <dl className="mt-5 space-y-2.5 border-t border-dashed border-border pt-5 text-sm">
+                  <div className="p-4 lg:p-6">
+                    <h2 className="text-xs font-semibold text-primary max-lg:hidden">Order summary</h2>
+                    <p className="mt-1.5 text-lg font-bold leading-snug max-lg:hidden">{c.title}</p>
+                    <p className="mt-1.5 text-xs capitalize text-muted-foreground max-lg:hidden">{c.line}</p>
+                    <dl className="space-y-2 border-dashed border-border text-[13px] lg:mt-5 lg:space-y-2.5 lg:border-t lg:pt-5 lg:text-sm">
                       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{c.kind === "bundle" ? "Bundle price" : "Course price"}</dt><dd className={pct > 0 ? "text-muted-foreground line-through" : ""}>{free ? "Free" : formatBdt(c.price)}</dd></div>
                       {pct > 0 && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-primary"><dt>Discount{c.offer_label ? ` (${c.offer_label})` : ""}</dt><dd>-{formatBdt(Number(c.price) - listTotal)}</dd></div>}
                       {coupon && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-primary"><dt>Coupon {coupon.code} ({coupon.label}) <button type="button" className="ml-1 text-xs text-muted-foreground underline" onClick={() => { setCoupon(null); setCouponCode(""); }}>Remove</button></dt><dd>-{formatBdt(coupon.discount)}</dd></div>}
@@ -307,17 +317,17 @@ function CheckoutView({ c }: { c: Item }) {
                         </div>
                       ) : <button type="button" onClick={() => setCouponOpen(true)} className="text-xs font-medium text-primary underline">Have a coupon code?</button>)}
                     </dl>
-                    <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3.5">
+                    <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-2 lg:mt-5 lg:py-3.5">
                       <span className="text-sm font-semibold">Total</span>
-                      <span className="text-3xl font-extrabold text-primary">{free ? "Free" : formatBdt(total)}</span>
+                      <span className="text-2xl font-extrabold text-primary lg:text-3xl">{free ? "Free" : formatBdt(total)}</span>
                     </div>
-                    <Button type="submit" size="lg" className="mt-4 h-auto min-h-14 w-full gap-2 whitespace-normal rounded-full px-3 py-3 text-[15px] font-semibold leading-snug shadow-glow" disabled={disabled}>{payLabel}</Button>
-                    <ul className="mt-5 space-y-2.5 text-xs text-muted-foreground">
+                    <Button type="submit" size="lg" className="mt-4 h-auto min-h-14 w-full max-lg:hidden gap-2 whitespace-normal rounded-full px-3 py-3 text-[15px] font-semibold leading-snug shadow-glow" disabled={disabled}>{payLabel}</Button>
+                    <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground lg:mt-5 lg:space-y-2.5">
                       {c.guarantee && paying && <li className="flex items-center gap-2.5"><BadgeCheck className="h-[18px] w-[18px] shrink-0 text-primary" /><span className="font-semibold text-foreground">{c.guarantee}</span></li>}
                       <li className="flex items-center gap-2.5"><Lock className="h-[18px] w-[18px] shrink-0 text-primary" />{free ? "No payment required" : "Secure payment · Access after confirmation"}</li>
                       <li className="flex items-center gap-2.5"><Headset className="h-[18px] w-[18px] shrink-0 text-primary" /><span>Need help? <Link to="/contact" className="underline">Contact us</Link></span></li>
                     </ul>
-                    <p className="mt-4 text-center text-[11px] text-muted-foreground">By continuing you agree to our <Link to="/$slug" params={{ slug: "terms" }} className="underline">Terms</Link> and <Link to="/$slug" params={{ slug: "refund-policy" }} className="underline">Refund Policy</Link>.</p>
+                    <p className="mt-3 text-center text-[11px] text-muted-foreground lg:mt-4">By continuing you agree to our <Link to="/$slug" params={{ slug: "terms" }} className="underline">Terms</Link> and <Link to="/$slug" params={{ slug: "refund-policy" }} className="underline">Refund Policy</Link>.</p>
                   </div>
                 </div>
               </div>
