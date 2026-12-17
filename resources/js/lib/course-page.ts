@@ -14,7 +14,7 @@ export const ICONS = {
 };
 
 export type PageItem = { icon: string; title: string; text: string };
-export type SectionType = "cards" | "steps" | "checklist" | "modules" | "curriculum" | "mentor" | "text" | "faq" | "offer";
+export type SectionType = "pains" | "outcomes" | "method" | "guarantee" | "cards" | "steps" | "checklist" | "modules" | "curriculum" | "mentor" | "text" | "faq" | "offer";
 export type PageSection = { id: string; type: SectionType; enabled: boolean; title: string; subtitle: string; text: string; image: string; items: PageItem[] };
 export type PageDesign = {
   enabled: boolean;
@@ -24,7 +24,11 @@ export type PageDesign = {
 
 type Fields = { subtitle?: string; text?: string; image?: string; item?: { title: string; text?: string; icon?: boolean } };
 export const SECTION_TYPES: Record<SectionType, { label: string; fields: Fields }> = {
-  cards: { label: "Icon card (সমস্যা, যা শিখবেন, support)", fields: { subtitle: "ছোট লেখা", text: "নিচের লেখা", item: { title: "Card-এর নাম", text: "বিস্তারিত", icon: true } } },
+  pains: { label: "সমস্যার তালিকা", fields: { subtitle: "ছোট লেখা", text: "নিচের সমাধানের লাইন", item: { title: "সমস্যা", text: "বিস্তারিত", icon: true } } },
+  outcomes: { label: "Course শেষে যা পাবেন", fields: { subtitle: "ছোট লেখা", text: "নিচের লেখা", item: { title: "কী পাবে", text: "এক লাইনে বিস্তারিত", icon: true } } },
+  method: { label: "যেভাবে শেখানো হয় (৩টা ধাপ)", fields: { subtitle: "ছোট লেখা", item: { title: "ধাপের নাম", text: "বিস্তারিত", icon: true } } },
+  guarantee: { label: "Money back guarantee", fields: { subtitle: "Title-এর নিচের লাইন", item: { title: "শর্ত" } } },
+  cards: { label: "Icon card (support ইত্যাদি)", fields: { subtitle: "ছোট লেখা", text: "নিচের লেখা", item: { title: "Card-এর নাম", text: "বিস্তারিত", icon: true } } },
   steps: { label: "ধাপে ধাপে (১, ২, ৩…)", fields: { subtitle: "ছোট লেখা", text: "নিচের লেখা", item: { title: "ধাপ", text: "বিস্তারিত (না দিলেও হবে)" } } },
   checklist: { label: "Tick list (কাদের জন্য, কী লাগবে)", fields: { subtitle: "ছোট লেখা", text: "নিচের লেখা", item: { title: "লাইন" } } },
   modules: { label: "Module list (নিজে লেখা)", fields: { subtitle: "ছোট লেখা", item: { title: "Module-এর নাম", text: "বিস্তারিত" } } },
@@ -32,7 +36,7 @@ export const SECTION_TYPES: Record<SectionType, { label: string; fields: Fields 
   mentor: { label: "Mentor", fields: { subtitle: "Mentor-এর নাম", text: "পরিচয় ও অভিজ্ঞতা", image: "Mentor-এর ছবি" } },
   text: { label: "লেখা + ছবি (refund ইত্যাদি)", fields: { text: "লেখা", image: "ছবি (না দিলেও হবে)" } },
   faq: { label: "প্রশ্ন-উত্তর (FAQ)", fields: { item: { title: "প্রশ্ন", text: "উত্তর" } } },
-  offer: { label: "Offer box (price + Enroll)", fields: { subtitle: "ছোট লেখা", item: { title: "কী কী থাকছে" } } },
+  offer: { label: "Offer box (price + Enroll)", fields: { subtitle: "ছোট লেখা", text: "Button-এর নিচের ছোট লাইন", item: { title: "কী কী থাকছে" } } },
 };
 
 export const newId = () => Math.random().toString(36).slice(2, 10);

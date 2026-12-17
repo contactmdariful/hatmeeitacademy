@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 /** The admin-editable sections of a course details page. */
 class CoursePageHandlers
 {
-    public const TYPES = ['cards', 'steps', 'checklist', 'modules', 'curriculum', 'mentor', 'text', 'faq', 'offer'];
+    public const TYPES = ['cards', 'pains', 'outcomes', 'method', 'guarantee', 'steps', 'checklist', 'modules', 'curriculum', 'mentor', 'text', 'faq', 'offer'];
 
     public static function routes(): array
     {
