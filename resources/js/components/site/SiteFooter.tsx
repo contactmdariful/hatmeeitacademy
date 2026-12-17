@@ -101,8 +101,10 @@ export function SiteFooter() {
         </div>
         )}
 
-        <div className="md:col-span-2 lg:col-span-3 xl:col-span-5 xl:-mt-6">
-          <img src={paymentMethods} alt="We accept Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney and MCash" width={3531} height={867} loading="lazy" className="mx-auto h-auto w-full max-w-[640px]" />
+        <div className="flex items-center gap-6 md:col-span-2 lg:col-span-3 xl:col-span-5 xl:-mt-6">
+          <span className="hidden h-px flex-1 bg-gradient-to-r from-transparent to-white/25 md:block" aria-hidden />
+          <img src={paymentMethods} alt="We accept Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay, OK Wallet, tap, Islamic Wallet, Cellfin, MTB, citytouch, Dmoney and MCash" width={3531} height={867} loading="lazy" className="h-auto w-full max-w-[520px] md:w-[520px]" />
+          <span className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-white/25 md:block" aria-hidden />
         </div>
       </div>
 
