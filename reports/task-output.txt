@@ -1,4 +1,5 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-updated=1 test_code_set=0 pixel=1671692947754289
+db backup ok: 224K
+code backup ok: 13M
