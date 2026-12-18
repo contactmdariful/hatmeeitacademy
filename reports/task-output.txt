@@ -1,5 +1,7 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-db backup ok: 232K
-code backup ok: 13M
+Composer detected issues in your platform:
+
+Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.36.
+
