@@ -13,7 +13,7 @@ type State = "unstarted" | "playing" | "paused" | "buffering";
  * Hatmee's clean preview player for the public course page. It starts by itself as soon as the page
  * opens (with sound if the browser allows it, otherwise muted — the first tap turns sound on) and loops.
  * No controls bar. YouTube's own title bar, logo and suggestions are never shown: the poster covers the
- * video for the first seconds (when YouTube shows its title) and whenever it is paused, and a click
+ * video until frames play and whenever it is paused, a dark fade hides the title strip, and a click
  * shield keeps the iframe untouchable. Tap the video to pause / play.
  */
 export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: string; start?: number; title: string; cover: string | null }) {
@@ -29,7 +29,8 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
   const [scale, setScale] = useState(0);
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<State>("unstarted");
-  const [shown, setShown] = useState(false); // real video visible (title bar gone)
+  const [shown, setShown] = useState(false); // real frames are playing
+  const [mask, setMask] = useState(false); // dark fade over the strip where YouTube draws its title
   const [muted, setMuted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [blocked, setBlocked] = useState(false); // the browser refused to autoplay
@@ -102,11 +103,14 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
     return () => window.clearTimeout(x);
   }, [ready, state]);
 
-  // YouTube shows its title bar for the first seconds of playback: keep the poster over it, then reveal the video.
+  // The picture shows the moment real frames play. YouTube draws its title bar over the top of the video for the
+  // first seconds of every start/resume, so a dark fade sits over just that strip, then melts away.
   useEffect(() => {
     if (state === "playing") {
-      const x = window.setTimeout(() => setShown(true), 4200);
-      return () => window.clearTimeout(x);
+      const a = window.setTimeout(() => setShown(true), 250);
+      setMask(true);
+      const b = window.setTimeout(() => setMask(false), 5000);
+      return () => { window.clearTimeout(a); window.clearTimeout(b); };
     }
     if (state === "paused") setShown(false);
   }, [state]);
@@ -150,10 +154,12 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
       <div ref={stage} className="relative h-full w-full overflow-hidden">
         <div data-testid="preview-stage" className="pointer-events-none absolute left-0 top-0 origin-top-left [&>iframe]:h-full [&>iframe]:w-full" style={{ width: RENDER_W, height: RENDER_H, transform: `scale(${scale})` }}><div ref={host} /></div>
 
-        {/* Poster: stands in for the video while YouTube shows its title, and whenever the video is paused. */}
+        {/* Poster: stands in for the video until real frames play, and whenever it is paused. */}
         <div data-testid="preview-poster" className={`pointer-events-none absolute inset-0 z-[5] bg-black transition-opacity duration-500 ${poster ? "opacity-100" : "opacity-0"}`}>
           {cover && <img src={cover} alt="" className="h-full w-full object-cover" />}
         </div>
+
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 z-[6] h-[22%] bg-gradient-to-b from-black from-55% to-transparent transition-opacity duration-700 ${mask && shown ? "opacity-100" : "opacity-0"}`} />
 
         {/* Click shield: nothing on YouTube's own iframe can be reached. */}
         <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={toggle} className="absolute inset-0 z-10 cursor-pointer bg-transparent" />
