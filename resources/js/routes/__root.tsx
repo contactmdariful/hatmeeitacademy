@@ -223,6 +223,6 @@ function ServerHeadCleanup() {
 function NavProgress() {
   const loading = useRouterState({ select: (s) => s.status === "pending" || s.isLoading });
   return (
-    <div aria-hidden className={`pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5 origin-left bg-primary transition-all duration-300 ${loading ? "scale-x-75 opacity-100" : "scale-x-100 opacity-0"}`} />
+    <div aria-hidden className={`pointer-events-none fixed inset-x-0 top-0 z-[100] h-1 origin-left bg-primary transition-all duration-300 ${loading ? "scale-x-75 opacity-100" : "scale-x-100 opacity-0"}`} />
   );
 }

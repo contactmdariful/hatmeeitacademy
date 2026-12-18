@@ -7,7 +7,7 @@ import { footerLine } from "@/lib/home-rules";
 import { supportConfig } from "@/lib/live-support-admin.functions";
 import { whatsappLink } from "@/lib/live-support-rules";
 import { NavLink } from "./SiteHeader";
-import paymentMethods from "@/assets/payment-methods.png";
+import paymentMethods from "@/assets/payment-methods.webp";
 
 const SOCIAL: Record<string, typeof Globe> = { facebook: Facebook, instagram: Instagram, youtube: Youtube, linkedin: Linkedin };
 
