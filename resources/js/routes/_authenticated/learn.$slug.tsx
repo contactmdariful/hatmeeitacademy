@@ -1,13 +1,12 @@
-import { ExamsPanel } from "@/components/learn/ExamsPanel";
+import { LessonSidebar } from "@/components/learn/LessonSidebar";
 import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Circle, Download, Lock } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Download, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Markdown } from "@/components/site/Markdown";
 import { lq, setLessonComplete } from "@/lib/lms.functions";
 import { progressPercent, toEmbed } from "@/lib/lms-rules";
@@ -16,7 +15,7 @@ import { LessonVideo } from "@/components/learn/LessonVideo";
 import { HatmeePlayer } from "@/components/learn/HatmeePlayer";
 import { LessonNotes } from "@/components/learn/LessonNotes";
 import { sq } from "@/lib/study.functions";
-import { AssignmentPanel, CertificateBanner, CourseFeed, QuizPanel } from "@/components/learn/Activities";
+import { AssignmentPanel, CertificateBanner, QuizPanel } from "@/components/learn/Activities";
 import { seoHead } from "@/lib/seo";
 import { isApp } from "@/lib/app-mode";
 
@@ -87,8 +86,8 @@ function Player() {
   const done = current ? data.completed.includes(current.id) : false;
 
   return (
-    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
-      <main className="flex-1">
+    <div className="flex min-h-screen flex-col bg-background lg:h-screen lg:flex-row lg:overflow-hidden">
+      <main id="learn-main" className="min-w-0 flex-1 lg:overflow-y-auto">
         <div className="flex items-center gap-3 border-b border-border px-4 py-3">
           <Link to={isApp ? "/app" : "/dashboard"} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />{isApp ? "Home" : "Dashboard"}</Link>
           <span className="truncate font-semibold">{data.course.title}</span>
@@ -132,7 +131,7 @@ function Player() {
                 </div>
                 <div className="pt-4">
                   {tab === "about" && (current.body ? <Markdown>{current.body}</Markdown> : <p className="text-sm text-muted-foreground">No written notes for this lesson.</p>)}
-                  {tab === "notes" && <LessonNotes key={current.id} lessonId={current.id} getTime={(current as any).has_video ? () => timeRef.current() : undefined} seek={(s) => { seekRef.current(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
+                  {tab === "notes" && <LessonNotes key={current.id} lessonId={current.id} getTime={(current as any).has_video ? () => timeRef.current() : undefined} seek={(s) => { seekRef.current(s); window.scrollTo({ top: 0, behavior: "smooth" }); document.getElementById("learn-main")?.scrollTo({ top: 0, behavior: "smooth" }); }} />}
                   {tab === "qa" && <CourseDiscussion key={current.id} courseId={data.course.id} canPost={data.canLearn} lessonId={current.id} lessonTitle={current.title} embedded />}
                 </div>
               </div>
@@ -146,29 +145,7 @@ function Player() {
           </div>
         )}
       </main>
-      <aside className="border-t border-border bg-card lg:w-80 lg:border-l lg:border-t-0">
-        <div className="p-4">
-          <p className="text-sm font-semibold">Your progress: {pct}%</p>
-          <Progress value={pct} className="mt-2" />
-        </div>
-        <CourseFeed courseId={data.course.id} />
-        {data.canLearn && <ExamsPanel courseId={data.course.id} />}
-        <nav className="pb-6">
-          {data.outline.map((s) => (
-            <div key={s.id ?? "none"}>
-              <p className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{s.title}</p>
-              {s.lessons.map((l: any) => (
-                <Link key={l.id} to="/learn/$slug" params={{ slug }} search={{ lesson: l.id }}
-                  className={`flex items-center gap-2 px-4 py-2 text-sm hover:bg-muted ${current?.id === l.id ? "bg-primary-soft font-medium text-primary" : ""}`}>
-                  {data.completed.includes(l.id) ? <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> : <Circle className="h-4 w-4 shrink-0 text-muted-foreground" />}
-                  <span className="flex-1">{l.title}{!data.completed.includes(l.id) && (watch.data?.[l.id]?.pct ?? 0) > 0 && <span className="mt-1 block h-1 overflow-hidden rounded-full bg-muted"><span className="block h-full bg-primary/70" style={{ width: `${watch.data![l.id]!.pct}%` }} /></span>}</span>
-                  {((!data.canLearn && !l.is_preview) || l.locked) && <Lock className="h-3 w-3" />}
-                </Link>
-              ))}
-            </div>
-          ))}
-        </nav>
-      </aside>
+      <LessonSidebar data={data} current={current} slug={slug} pct={pct} watch={watch.data} />
     </div>
   );
 }
