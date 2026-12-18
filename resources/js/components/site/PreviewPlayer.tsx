@@ -19,7 +19,6 @@ type State = "unstarted" | "playing" | "paused" | "buffering";
 export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: string; start?: number; title: string; cover: string | null }) {
   const stage = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
-  const wrap = useRef<HTMLDivElement>(null);
   const player = useRef<any>(null);
   const userPaused = useRef(false);
   const userMuted = useRef(false);
@@ -115,19 +114,6 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
     if (state === "paused") setShown(false);
   }, [state]);
 
-  // Save data: pause while scrolled out of view, carry on when it is back (unless the visitor paused it).
-  useEffect(() => {
-    const el = wrap.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => {
-      const p = player.current;
-      if (!p || !e || userPaused.current) return;
-      if (e.isIntersecting) p.playVideo?.(); else p.pauseVideo?.();
-    }, { threshold: 0.25 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   // If autoplay had to start muted, the first tap/key anywhere on the page turns the sound on.
   useEffect(() => {
     if (!muted || userMuted.current) return;
@@ -150,7 +136,7 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
   const poster = !shown || failed;
 
   return (
-    <div ref={wrap} onContextMenu={(e) => e.preventDefault()} aria-label={`Video: ${title}`} className="relative aspect-video select-none overflow-hidden bg-black">
+    <div onContextMenu={(e) => e.preventDefault()} aria-label={`Video: ${title}`} className="relative aspect-video select-none overflow-hidden bg-black">
       <div ref={stage} className="relative h-full w-full overflow-hidden">
         <div data-testid="preview-stage" className="pointer-events-none absolute left-0 top-0 origin-top-left [&>iframe]:h-full [&>iframe]:w-full" style={{ width: RENDER_W, height: RENDER_H, transform: `scale(${scale})` }}><div ref={host} /></div>
 
