@@ -1,7 +1,12 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-Composer detected issues in your platform:
-
-Your Composer dependencies require a PHP version ">= 8.3.0". You are running 8.2.36.
-
+enabled=1 meta_pixel=1671692947754289 tiktok_set=0 ga4_set=0 test_code_set=1
+capi_token_set=1 len=205 starts_EAA=1
+meta PageView failed n=3 last=2026-10-25 08:26:35.466439
+meta Purchase sent n=1 last=2026-10-31 18:04:45.222499
+meta ViewContent failed n=1 last=2026-10-25 08:25:58.949788
+FAIL meta PageView 400 {"error":{"message":"Invalid parameter","type":"OAuthException","code":100,"error_subcode":2804050,"is_transient":false,"error_user_title":"You haven't added sufficient customer information parame
+FAIL meta ViewContent 400 {"error":{"message":"Invalid parameter","type":"OAuthException","code":100,"error_subcode":2804050,"is_transient":false,"error_user_title":"You haven't added sufficient customer information parame
+FAIL meta PageView 400 {"error":{"message":"Invalid parameter","type":"OAuthException","code":100,"error_subcode":2804050,"is_transient":false,"error_user_title":"You haven't added sufficient customer information parame
+graph_status=400 body={"error":{"message":"(#100) Missing Permission","type":"OAuthException","code":100,"fbtrace_id":"AyvMZsAHu9aWuZoxen1JiLv"}}
