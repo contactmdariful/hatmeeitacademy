@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { track } from "@/components/site/Tracking";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useForm } from "react-hook-form";
@@ -44,6 +45,7 @@ function ContactPage() {
   const onSubmit = form.handleSubmit(async (v) => {
     try {
       const row = await send({ data: v });
+      track("Contact", { content_name: "contact_form" });
       setReference(row.id.slice(0, 8).toUpperCase());
       form.reset();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not send your message. Please try again."); }

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { trackCustom } from "@/components/site/Tracking";
 import { ArrowRight, BarChart3, BookOpen, CalendarClock, Clock, MonitorPlay, Sparkles, UserRound } from "lucide-react";
 import { formatBdt, formatPublicationDate } from "@/lib/format";
 
@@ -47,7 +48,7 @@ export function CourseCard({ c }: { c: CourseCardData }) {
   const free = Number(c.price) === 0;
   const mentors = (c.course_mentors ?? []).map((m) => m.mentor?.name).filter(Boolean).join(", ");
   return (
-    <Link to="/courses/$slug" params={{ slug: c.slug }}
+    <Link to="/courses/$slug" params={{ slug: c.slug }} onClick={() => trackCustom("SelectCourse", { content_id: c.id, content_name: c.title })}
       className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card surface-glass shadow-surface transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-glow">
       <div className="relative aspect-[16/9] overflow-hidden bg-muted">
         {c.cover_url ? (

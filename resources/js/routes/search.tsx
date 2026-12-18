@@ -1,7 +1,8 @@
 import { sp, type SearchRaw } from "@/lib/search-params";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { track } from "@/components/site/Tracking";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { CourseCard, EmptyState, PostCard } from "@/components/site/cards";
@@ -26,6 +27,7 @@ function SearchPage() {
   const navigate = useNavigate();
   const [term, setTerm] = useState(q);
   const { data } = useSuspenseQuery(pq.search(q));
+  useEffect(() => { if (q.length >= 2) track("Search", { content_name: q.slice(0, 100) }); }, [q]);
   const none = q.length >= 2 && !data.courses.length && !data.posts.length;
   return (
     <PublicLayout>

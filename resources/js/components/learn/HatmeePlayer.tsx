@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Loader2, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import { loadYouTube } from "@/lib/youtube-api";
+import { trackCustom } from "@/components/site/Tracking";
 import { fmtTime, saveWatch, sha256Hex, sq, unscramble } from "@/lib/study.functions";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -114,6 +115,7 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
     return () => ro.disconnect();
   }, []);
   const hideTimer = useRef<number | undefined>(undefined);
+  const marks = useRef(new Set<number>());
 
   // Build the player.
   useEffect(() => {
@@ -132,6 +134,7 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
             onReady: (e: any) => { if (cancelled) return; setReady(true); setDur(e.target.getDuration() || 0); e.target.setPlaybackRate(rate); },
             onStateChange: (e: any) => {
               const s = e.data; // -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
+              if (s === 1 && !last.current.started) trackCustom("LessonStart", { content_id: lessonId, content_name: title, source: "lesson" });
               if (s === 1) last.current.started = true;
               if (last.current.started && e.target.getCurrentTime) last.current = { pos: Math.floor(e.target.getCurrentTime() || 0), dur: Math.floor(e.target.getDuration() || 0), started: true };
               setState(s === 1 ? "playing" : s === 2 ? "paused" : s === 3 ? "buffering" : s === 0 ? "ended" : "unstarted");
@@ -156,7 +159,7 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
     const delta = Math.floor(watched.current.acc);
     if (!final && delta < 1) return;
     watched.current.acc -= delta;
-    void saveWatch({ lessonId, position: pos, duration: d, watchedDelta: Math.min(60, delta) }).then((r) => { if (r.completed) onAutoComplete?.(r.completed); }).catch(() => undefined);
+    void saveWatch({ lessonId, position: pos, duration: d, watchedDelta: Math.min(60, delta) }).then((r) => { if (r.completed) { trackCustom("LessonComplete", { content_id: lessonId, content_name: title, source: "lesson" }); onAutoComplete?.(r.completed); } }).catch(() => undefined);
   }, [lessonId, onAutoComplete]);
 
   // Clock: time, buffer, honest "watched" seconds (skips don't count), periodic save.
@@ -171,6 +174,8 @@ function YouTubeCustom({ lessonId, title, ref_, start, resumed, userId, watermar
       setQuality(p.getPlaybackQuality?.() || "");
       setT(now);
       setBuf((p.getVideoLoadedFraction?.() || 0) * (p.getDuration?.() || 0));
+      const dd = p.getDuration?.() || 0;
+      if (dd > 0 && state === "playing") for (const m of [25, 50, 75, 90]) if ((now / dd) * 100 >= m && !marks.current.has(m)) { marks.current.add(m); trackCustom("VideoProgress", { content_id: lessonId, content_name: title, source: "lesson", percent: m }); }
       const step = now - watched.current.last;
       if (state === "playing" && step > 0 && step <= 3) watched.current.acc += step;
       watched.current.last = now;

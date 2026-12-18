@@ -24,6 +24,7 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
   const userPaused = useRef(false);
   const userMuted = useRef(false);
   const tracked = useRef(false);
+  const milestones = useRef(new Set<number>());
   const [{ w: RENDER_W, h: RENDER_H }] = useState(dims);
   const [scale, setScale] = useState(0);
   const [ready, setReady] = useState(false);
@@ -81,6 +82,18 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
     return () => { cancelled = true; try { player.current?.destroy?.(); } catch { /* gone */ } player.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [videoId]);
+
+  // Watch milestones (25/50/75 %) while the video plays, once per page view.
+  useEffect(() => {
+    if (state !== "playing") return;
+    const iv = window.setInterval(() => {
+      const q = player.current; const d = q?.getDuration?.() || 0;
+      if (!d) return;
+      const pct = ((q.getCurrentTime?.() || 0) / d) * 100;
+      for (const m of [25, 50, 75]) if (pct >= m && !milestones.current.has(m)) { milestones.current.add(m); trackCustom("VideoProgress", { content_name: title, source: "course_preview", percent: m }); }
+    }, 1000);
+    return () => window.clearInterval(iv);
+  }, [state, title]);
 
   // Some browsers refuse to autoplay: show a clear play button instead of a dead picture.
   useEffect(() => {

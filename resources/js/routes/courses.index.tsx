@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { trackCustom } from "@/components/site/Tracking";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SlidersHorizontal } from "lucide-react";
@@ -43,6 +44,8 @@ function CoursesPage() {
   const [cat, setCat] = useState("");
   const [price, setPrice] = useState<"" | "free" | "paid">("");
   const [sort, setSort] = useState<keyof typeof SORTS>("new");
+
+  useEffect(() => { trackCustom("ViewCourseList", { item_count: data.courses.length }); }, [data.courses.length]);
 
   const list = useMemo(() => {
     let r = data.courses.filter((c: any) =>

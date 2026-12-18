@@ -1,7 +1,7 @@
 // Pure tracking rules shared by the browser loader and the server senders.
 
 /** Events the learning platform reports. Purchase is fired only after a verified payment. */
-export type TrackEvent = "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckout" | "Lead" | "Purchase" | "CompleteRegistration";
+export type TrackEvent = "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckout" | "Lead" | "Purchase" | "CompleteRegistration" | "Search" | "AddPaymentInfo" | "Contact";
 
 /** GA4 event names for each platform event. */
 export const GA4_EVENT: Record<TrackEvent, string> = {
@@ -12,6 +12,9 @@ export const GA4_EVENT: Record<TrackEvent, string> = {
   Lead: "generate_lead",
   Purchase: "purchase",
   CompleteRegistration: "sign_up",
+  Search: "search",
+  AddPaymentInfo: "add_payment_info",
+  Contact: "contact",
 };
 
 /** TikTok standard event names (VideoPlay has no standard event and is custom everywhere). */
@@ -23,6 +26,9 @@ export const TIKTOK_EVENT: Record<TrackEvent, string> = {
   Lead: "SubmitForm",
   Purchase: "CompletePayment",
   CompleteRegistration: "CompleteRegistration",
+  Search: "Search",
+  AddPaymentInfo: "AddPaymentInfo",
+  Contact: "Contact",
 };
 
 /**
@@ -35,7 +41,7 @@ export function staffTrackingBlocked(accessType: string | null | undefined): boo
 }
 
 /** Browser funnel events the server also relays to Meta CAPI (same event id → Meta deduplicates). Purchase is excluded: it is sent only from verified payments. */
-export const RELAYED_EVENTS = ["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Lead", "CompleteRegistration"] as const;
+export const RELAYED_EVENTS = ["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "Lead", "CompleteRegistration", "Search", "AddPaymentInfo", "Contact"] as const;
 export type RelayedEvent = (typeof RELAYED_EVENTS)[number];
 export function isRelayedEvent(name: string): name is RelayedEvent {
   return (RELAYED_EVENTS as readonly string[]).includes(name);

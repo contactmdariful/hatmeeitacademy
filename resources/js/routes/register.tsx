@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { registerAccount } from "@/lib/auth.functions";
 import { signUpSchema, type SignUpInput } from "@/lib/validation";
+import { track } from "@/components/site/Tracking";
 import { AuthLayout } from "@/components/site/AuthLayout";
 
 const searchSchema = (s: SearchRaw) => ({ redirect: sp.str(s.redirect) });
@@ -57,6 +58,7 @@ function RegisterPage() {
       }
       const { error } = await supabase.auth.signInWithPassword({ email: res.email, password: values.password });
       if (error) return void toast.error("Account created. Please sign in.");
+      track("CompleteRegistration", { content_name: "register" });
       toast.success("Your account is ready!");
       navigate({ to: safeRedirect(redirect), replace: true });
     } catch {

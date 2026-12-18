@@ -12,11 +12,23 @@ export const Route = createFileRoute("/_authenticated/admin/tracking/events")({
 });
 
 const MAP = [
-  ["Page view", "PageView", "page_view", "Pageview", "Browser"],
-  ["Course viewed", "ViewContent", "view_item", "ViewContent", "Browser"],
-  ["Checkout started", "InitiateCheckout", "begin_checkout", "InitiateCheckout", "Browser"],
-  ["Sign-up", "CompleteRegistration", "sign_up", "CompleteRegistration", "Browser"],
+  ["Page view", "PageView", "page_view", "Pageview", "Browser + server"],
+  ["Course viewed", "ViewContent", "view_item", "ViewContent", "Browser + server"],
+  ["Search", "Search", "search", "Search", "Browser + server"],
+  ["Enroll clicked", "AddToCart", "add_to_cart", "AddToCart", "Browser + server"],
+  ["Checkout started", "InitiateCheckout", "begin_checkout", "InitiateCheckout", "Browser + server"],
+  ["Payment method chosen / pay clicked", "AddPaymentInfo", "add_payment_info", "AddPaymentInfo", "Browser + server"],
+  ["Pay now intent", "Lead", "generate_lead", "SubmitForm", "Browser + server"],
+  ["Sign-up", "CompleteRegistration", "sign_up", "CompleteRegistration", "Browser + server"],
+  ["Contact form sent", "Contact", "contact", "Contact", "Browser + server"],
   ["Verified purchase", "Purchase", "purchase", "CompletePayment", "Browser + server"],
+];
+const CUSTOM = [
+  ["Login", "login"], ["Course list viewed", "viewcourselist"], ["Course card clicked", "selectcourse"],
+  ["Preview / lesson video played", "videoplay"], ["Video 25/50/75/90 % watched", "videoprogress"],
+  ["First class started", "lessonstart"], ["Class completed (90 % watched)", "lessoncomplete"],
+  ["Scrolled 25/50/75/90 % of a course page", "scrolldepth"], ["Stayed 30 seconds on a course page", "engaged30s"],
+  ["Payment failed or cancelled", "paymentfailed"], ["WhatsApp click / live chat started", "whatsapp_click / chat_started"],
 ];
 
 function EventsPage() {
@@ -26,6 +38,10 @@ function EventsPage() {
     <Section title="Event mapping" description="Purchase fires only after the payment gateway confirms the payment on the server. Browser and server copies share one event ID (order-based), so platforms count each purchase once; the server never sends the same order twice.">
       <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-left text-xs uppercase text-muted-foreground"><tr><th className="p-2">Action</th><th className="p-2">Meta</th><th className="p-2">Google</th><th className="p-2">TikTok</th><th className="p-2">Sent from</th></tr></thead>
         <tbody>{MAP.map((r) => <tr key={r[0]} className="border-t border-border">{r.map((c, i) => <td key={i} className={`p-2 ${i ? "font-mono text-xs" : "font-medium"}`}>{c}</td>)}</tr>)}</tbody></table></div>
+    </Section>
+    <Section title="More events (all platforms)" description="Custom events go to GA4 (lower-case name), Meta (trackCustom) and TikTok with the same name. Use them for audiences and funnels.">
+      <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-left text-xs uppercase text-muted-foreground"><tr><th className="p-2">Action</th><th className="p-2">Event name</th></tr></thead>
+        <tbody>{CUSTOM.map((r) => <tr key={r[0]} className="border-t border-border"><td className="p-2 font-medium">{r[0]}</td><td className="p-2 font-mono text-xs">{r[1]}</td></tr>)}</tbody></table></div>
     </Section>
     <Section title="Server tokens"><div className="flex flex-wrap gap-1.5">{Object.entries(data.tokens).map(([k, on]) => <Badge key={k} variant="outline" className={on ? "text-success" : "text-muted-foreground"}>{k}: {on ? "set" : "missing"}</Badge>)}</div></Section>
     <Section title="Server delivery log">

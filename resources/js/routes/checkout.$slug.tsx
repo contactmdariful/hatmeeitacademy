@@ -185,6 +185,7 @@ function CheckoutView({ c }: { c: Item }) {
         return;
       }
       // Pay-now intent → Lead. Purchase fires only after the gateway verifies the payment.
+      track("AddPaymentInfo", { content_ids: [c.id], content_name: c.title, value: total, currency: "BDT", payment_method: gateway || "bkash" });
       track("Lead", { content_name: c.title, value: total, currency: "BDT" });
       window.location.href = r.url;
     } catch (err) {

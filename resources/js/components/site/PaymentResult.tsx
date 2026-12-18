@@ -6,7 +6,7 @@ import { CheckCircle2, Clock, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { payq, recheckOrder } from "@/lib/payments.functions";
 import { formatBdt } from "@/lib/format";
-import { track } from "@/components/site/Tracking";
+import { track, trackCustom } from "@/components/site/Tracking";
 import { purchaseEventId } from "@/lib/comms-rules";
 import { usePaymentConfirmation } from "@/hooks/use-payment-confirmation";
 import { pq } from "@/lib/public.functions";
@@ -55,6 +55,14 @@ export function PaymentResult({ order, course, expected }: { order?: string | un
 
   if (order && q.isLoading) return <Shell><Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" /><p className="mt-4 text-center text-muted-foreground">Checking your payment…</p></Shell>;
   if (!order && course && (freeCourse.isLoading || freeAccess.isLoading)) return <Shell><Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" /><p className="mt-4 text-center text-muted-foreground">Checking your enrollment…</p></Shell>;
+
+  useEffect(() => {
+    if (!o?.id || !["failed", "cancelled"].includes(o.status)) return;
+    const k = `fail-${o.id}`;
+    if (firedPurchases.has(k)) return;
+    firedPurchases.add(k);
+    trackCustom("PaymentFailed", { content_name: o.item_title, value: Number(o.amount), currency: o.currency ?? "BDT", status: o.status });
+  }, [o?.id, o?.status]);
 
   if (paid) return (
     <Shell>

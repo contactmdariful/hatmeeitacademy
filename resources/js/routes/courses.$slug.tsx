@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { usePageEngagement } from "@/hooks/use-page-engagement";
 import { useEffect } from "react";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import {
@@ -75,6 +76,7 @@ function CoursePage() {
     track("ViewContent", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c.id]);
+  usePageEngagement(c.title, c.id);
   const addToCart = () => track("AddToCart", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
 
   const facts = [
@@ -250,5 +252,6 @@ function CourseSalesWithTracking({ c, design }: { c: any; design: PageDesign }) 
     track("ViewContent", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c.id]);
+  usePageEngagement(c.title, c.id);
   return <CourseSalesPage c={c} design={design} />;
 }

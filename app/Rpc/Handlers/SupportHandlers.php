@@ -411,7 +411,7 @@ class SupportHandlers
         $eventId = (string) ($d['eventId'] ?? '');
         $url = (string) ($d['url'] ?? '');
         $p = is_array($d['params'] ?? null) ? $d['params'] : [];
-        if (! in_array($name, ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Lead', 'CompleteRegistration'], true) || ! preg_match('/^[A-Za-z0-9_-]{8,80}$/', $eventId)
+        if (! in_array($name, ['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Lead', 'CompleteRegistration', 'Search', 'AddPaymentInfo', 'Contact'], true) || ! preg_match('/^[A-Za-z0-9_-]{8,80}$/', $eventId)
             || ! filter_var($url, FILTER_VALIDATE_URL) || strlen($url) > 500) {
             throw new RpcException('Invalid event', 422);
         }

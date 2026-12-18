@@ -59,10 +59,18 @@ function boot(c: { ga4_id: string | null; gtm_id: string | null; meta_pixel_id: 
     loadScript("https://connect.facebook.net/en_US/fbevents.js"); win.fbq("init", c.meta_pixel_id, {}, { agent: "lovable" });
   }
   if (c.tiktok_pixel_id && permission("advertising") && !installed.has("tiktok_pixel_id")) { installed.add("tiktok_pixel_id");
-    const q: any[] = []; const t: any = { _q: q };
-    for (const m of ["page", "track", "identify"]) t[m] = (...a: any[]) => q.push([m, ...a]);
-    win.ttq = t;
-    loadScript(`https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=${encodeURIComponent(c.tiktok_pixel_id)}&lib=ttq`);
+    // TikTok's official loader: methods queue until events.js arrives, then replay in order.
+    const t: any = (win.ttq = win.ttq || []); win.TiktokAnalyticsObject = "ttq";
+    t.methods = ["page", "track", "identify", "instances", "debug", "on", "off", "once", "ready", "alias", "group", "enableCookie", "disableCookie", "holdConsent", "revokeConsent", "grantConsent"];
+    t.setAndDefer = (o: any, m: string) => { o[m] = (...a: any[]) => o.push([m, ...a]); };
+    for (const m of t.methods) t.setAndDefer(t, m);
+    t.instance = (id: string) => { const e = t._i[id] || []; for (const m of t.methods) t.setAndDefer(e, m); return e; };
+    t.load = (id: string) => {
+      const src = "https://analytics.tiktok.com/i18n/pixel/events.js";
+      t._i = t._i || {}; t._i[id] = []; t._i[id]._u = src; t._t = t._t || {}; t._t[id] = +new Date(); t._o = t._o || {}; t._o[id] = {};
+      loadScript(`${src}?sdkid=${encodeURIComponent(id)}&lib=ttq`);
+    };
+    t.load(c.tiktok_pixel_id);
   }
 }
 
@@ -104,7 +112,7 @@ export function trackCustom(name: string, params: Record<string, unknown> = {}) 
   const win = w();
   if (permission("analytics")) win.gtag?.("event", name.toLowerCase(), params);
   if (permission("analytics") && permission("advertising")) win.dataLayer?.push({ event: name.toLowerCase(), ...params });
-  if (permission("advertising")) win.fbq?.("trackCustom", name, params);
+  if (permission("advertising")) { win.fbq?.("trackCustom", name, params); win.ttq?.track(name, params); }
 }
 
 export function trackSupportContact(action: 'whatsapp_click' | 'chat_started', eventId: string, delivery: 'direct' | 'gtm') {

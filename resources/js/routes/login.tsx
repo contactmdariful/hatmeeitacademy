@@ -17,6 +17,7 @@ import { AuthLayout } from "@/components/site/AuthLayout";
 import { destinationAllowed, type AccessType } from "@/lib/access-rules";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
+import { trackCustom } from "@/components/site/Tracking";
 
 const searchSchema = (s: SearchRaw) => ({ redirect: sp.str(s.redirect), method: sp.oneOf(s.method, ["mobile", "email"] as const) });
 
@@ -118,6 +119,7 @@ function SignInForm({ mode, onDone }: { mode: "mobile" | "email"; onDone: (type:
       qc.setQueryData(queryKeys.myAccess, res.access);
       const { error } = await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token });
       if (error) { qc.removeQueries({ queryKey: queryKeys.myAccess }); return void toast.error("Could not start your session. Please try again."); }
+      trackCustom("Login", { method: "password" });
       toast.success("Welcome back!");
       onDone(res.accessType, res.destination);
     } catch {
