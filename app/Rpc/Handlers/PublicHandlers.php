@@ -154,6 +154,21 @@ class PublicHandlers
         $o['outline'] = $out;
         $o['mentors'] = DB::table('course_mentors as cm')->join('mentors as m', 'm.id', '=', 'cm.mentor_id')->where('cm.course_id', $course->id)
             ->get(['m.name', 'm.slug', 'm.headline', 'm.photo_url'])->all();
+        // Live and hybrid courses sell on "when does it start": show the next batch that is open.
+        $o['batch'] = null;
+        if (in_array($course->delivery, ['live', 'hybrid'], true)) {
+            $b = DB::table('batches')->where('course_id', $course->id)->whereIn('status', ['upcoming', 'running'])
+                ->orderByRaw('starts_on is null, starts_on')
+                ->first(['name', 'starts_on', 'schedule_text', 'status']);
+            if ($b) {
+                $o['batch'] = [
+                    'name' => (string) $b->name,
+                    'starts_on' => $b->starts_on === null ? null : (string) $b->starts_on,
+                    'schedule_text' => (string) $b->schedule_text,
+                    'status' => (string) $b->status,
+                ];
+            }
+        }
         return $o;
     }
 

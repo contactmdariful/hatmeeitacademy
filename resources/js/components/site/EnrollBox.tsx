@@ -34,7 +34,7 @@ export function EnrollBox({ course }: { course: { id: string; slug: string; pric
     return <Button className="w-full" size="lg" disabled>Access removed — contact support</Button>;
   void ready; void m; void PayButtons;
   return (
-    <Button asChild className="w-full" size="lg">
+    <Button asChild className="cta-pulse w-full" size="lg">
       <Link to="/checkout/$slug" params={{ slug: course.slug }} onClick={() => track("AddToCart", { content_ids: [course.id], content_type: "product", value: Number(course.sale_price ?? course.price), currency: "BDT" })}>{free ? "Enroll for free" : "Enroll now"}</Link>
     </Button>
   );

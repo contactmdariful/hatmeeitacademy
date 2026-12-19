@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, Gift, ShieldCheck, Timer, User } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Gift, ShieldCheck, Timer, User, Zap } from "lucide-react";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { CoursePreview } from "@/components/site/CoursePreview";
 import { CourseOutline } from "@/components/site/CourseOutline";
@@ -38,12 +38,28 @@ function Countdown({ until }: { until?: string | null }) {
   );
 }
 
+/** Section headings centre on phones — the friendlier reading rhythm there — and go left from `lg` up. */
 function Heading({ s }: { s: PageSection }) {
   if (s.type === "offer" || s.type === "guarantee") return null;
   return (
-    <div className="mb-5">
+    <div className="mb-5 text-center lg:text-left">
       {s.title && <h2 className="text-2xl font-bold leading-snug sm:text-[28px]">{s.title}</h2>}
-      {s.subtitle && s.type !== "mentor" && <p className="mt-2 whitespace-pre-line text-muted-foreground">{s.subtitle}</p>}
+      {s.title && <span aria-hidden className="mx-auto mt-3 block h-[3px] w-14 rounded-full bg-gradient-cta lg:mx-0" />}
+      {s.subtitle && s.type !== "mentor" && <p className="mx-auto mt-3 max-w-md whitespace-pre-line text-muted-foreground lg:mx-0 lg:max-w-none">{s.subtitle}</p>}
+    </div>
+  );
+}
+
+/** The next open batch of a live course: the "when does it start" answer buyers look for first. */
+function BatchCard({ b }: { b: { name: string; starts_on: string | null; schedule_text: string; status: string } }) {
+  const start = b.starts_on ? new Date(`${b.starts_on}T00:00:00`) : null;
+  const date = start && !Number.isNaN(start.getTime()) ? start.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : null;
+  return (
+    <div className="card-surface rounded-3xl border border-primary/40 p-5 text-center">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-bold text-primary"><CalendarDays className="h-3.5 w-3.5" />ব্যাচ নং {b.name}</span>
+      {date && <p className="mt-3 text-2xl font-bold leading-tight">{b.status === "running" ? "ক্লাস চলছে" : "ক্লাস শুরু"}<span className="mt-1 block text-primary">{date}</span></p>}
+      <span aria-hidden className="mx-auto mt-3 block h-[3px] w-12 rounded-full bg-gradient-cta" />
+      {b.schedule_text && <p className="mt-4 border-t border-border pt-4 text-left text-sm leading-relaxed text-muted-foreground">{b.schedule_text}</p>}
     </div>
   );
 }
@@ -52,7 +68,7 @@ function Faq({ items, numbered }: { items: PageItem[]; numbered?: boolean }) {
   return (
     <div className="space-y-2.5">
       {items.map((x, i) => (
-        <details key={i} className="group rounded-2xl border border-border bg-card open:border-primary/40" open={i === 0}>
+        <details key={i} className="card-surface group rounded-2xl border border-border open:border-primary/40" open={i === 0}>
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
             {numbered && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-cta text-sm text-primary-foreground">{bn(i + 1)}</span>}
             <span className="min-w-0 flex-1">{x.title}</span>
@@ -66,15 +82,15 @@ function Faq({ items, numbered }: { items: PageItem[]; numbered?: boolean }) {
 }
 
 function Body({ s, c, slug, buy }: { s: PageSection; c: any; slug: string; buy: ReactNode }) {
-  const note = s.text && <p className="mt-5 whitespace-pre-line rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm font-medium leading-relaxed">{s.text}</p>;
+  const note = s.text && <p className="mt-5 whitespace-pre-line rounded-2xl border border-primary/30 bg-primary/10 p-4 text-center text-sm font-medium leading-relaxed lg:text-left">{s.text}</p>;
   switch (s.type) {
     case "cards":
       return <>
         <ul className="grid gap-3 sm:grid-cols-2">
           {s.items.map((x, i) => { const I = icon(x.icon); return (
-            <li key={i} className="rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/50">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/15 text-primary"><I className="h-5 w-5" strokeWidth={1.7} /></span>
-              <p className="mt-3 font-semibold leading-snug">{x.title}</p>
+            <li key={i} className="card-surface rounded-2xl border border-border p-5 text-center transition-colors hover:border-primary/50 lg:text-left">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-primary/20 bg-primary/15 text-primary lg:mx-0"><I className="h-6 w-6" strokeWidth={1.7} /></span>
+              <p className="mt-3.5 font-semibold leading-snug">{x.title}</p>
               {x.text && <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{x.text}</p>}
             </li>); })}
         </ul>{note}
@@ -83,7 +99,7 @@ function Body({ s, c, slug, buy }: { s: PageSection; c: any; slug: string; buy: 
       return <>
         <ol className="relative space-y-3">
           {s.items.map((x, i) => (
-            <li key={i} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-3.5">
+            <li key={i} className="card-surface flex items-center gap-4 rounded-2xl border border-border p-3.5">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-cta text-lg font-bold text-primary-foreground shadow-glow">{bn(i + 1).replace(/^০/, "")}</span>
               <span className="min-w-0"><span className="block font-semibold">{x.title}</span>{x.text && <span className="mt-0.5 block text-sm text-muted-foreground">{x.text}</span>}</span>
             </li>
@@ -92,28 +108,28 @@ function Body({ s, c, slug, buy }: { s: PageSection; c: any; slug: string; buy: 
       </>;
     case "checklist":
       return <>
-        <ul className="space-y-3 rounded-2xl border border-border bg-card p-5">
-          {s.items.map((x, i) => <li key={i} className="flex gap-3 text-[15px] leading-relaxed"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Check className="h-4 w-4" /></span>{x.title}</li>)}
+        <ul className="space-y-2.5">
+          {s.items.map((x, i) => <li key={i} className="card-surface flex items-center gap-3 rounded-2xl border border-border p-4 text-[15px] font-medium leading-relaxed"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-success/25 bg-success/15 text-success"><Check className="h-4 w-4" strokeWidth={2.6} /></span>{x.title}</li>)}
         </ul>{note}
       </>;
     case "pains":
       return <>
-        <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
+        <ul className="space-y-2.5">
           {s.items.map((x, i) => { const I = icon(x.icon); return (
-            <li key={i} className="flex gap-4 p-4 sm:px-5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-destructive/10 text-destructive"><I className="h-5 w-5" strokeWidth={1.7} /></span>
+            <li key={i} className="card-surface flex gap-3.5 rounded-2xl border border-destructive/25 p-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-destructive/25 bg-destructive/10 text-destructive"><I className="h-5 w-5" strokeWidth={1.7} /></span>
               <span className="min-w-0"><span className="block font-semibold leading-snug">{x.title}</span>{x.text && <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{x.text}</span>}</span>
             </li>); })}
         </ul>
-        {s.text && <p className="mt-4 whitespace-pre-line rounded-2xl bg-gradient-cta p-5 font-semibold leading-relaxed text-primary-foreground shadow-glow">{s.text}</p>}
+        {s.text && <p className="mt-4 whitespace-pre-line rounded-2xl bg-gradient-cta p-5 text-center font-semibold leading-relaxed text-primary-foreground shadow-glow lg:text-left">{s.text}</p>}
       </>;
     case "outcomes":
       return <>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {s.items.map((x, i) => { const I = icon(x.icon); return (
-            <li key={i} className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-primary/10 to-card p-4 sm:p-5">
+            <li key={i} className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-primary/10 to-card p-4 text-center sm:p-5 lg:text-left">
               <I aria-hidden className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 text-primary/[0.07]" strokeWidth={1.2} />
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-cta text-primary-foreground shadow-glow"><I className="h-6 w-6" strokeWidth={1.7} /></span>
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-cta text-primary-foreground shadow-glow lg:mx-0"><I className="h-6 w-6" strokeWidth={1.7} /></span>
               <p className="mt-4 font-bold leading-snug">{x.title}</p>
               {x.text && <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{x.text}</p>}
             </li>); })}
@@ -154,19 +170,29 @@ function Body({ s, c, slug, buy }: { s: PageSection; c: any; slug: string; buy: 
       const m = c.mentors[0];
       const name = s.subtitle || m?.name, photo = s.image || m?.photo_url;
       return (
-        <div className="flex flex-col items-center gap-5 rounded-3xl border border-border bg-card p-6 text-center sm:flex-row sm:text-left">
-          {photo ? <img src={photo} alt={name ?? ""} loading="lazy" className="h-32 w-32 shrink-0 rounded-full object-cover ring-4 ring-primary/30" />
-            : <span className="grid h-32 w-32 shrink-0 place-items-center rounded-full bg-primary/15 text-primary ring-4 ring-primary/30"><User className="h-12 w-12" /></span>}
-          <div className="min-w-0">
-            {name && <p className="text-xl font-bold">{name}</p>}
-            {s.text && <p className="mt-2 whitespace-pre-line leading-relaxed text-muted-foreground">{s.text}</p>}
+        <div className="card-surface overflow-hidden rounded-3xl border border-primary/30">
+          <div className="flex flex-col items-stretch sm:flex-row">
+            {photo ? <img src={photo} alt={name ?? ""} loading="lazy" className="aspect-square w-full object-cover sm:w-56 sm:shrink-0" />
+              : <span className="grid aspect-square w-full place-items-center bg-primary/15 text-primary sm:w-56 sm:shrink-0"><User className="h-16 w-16" /></span>}
+            <div className="flex min-w-0 flex-col gap-3 p-6 text-center sm:text-left">
+              {name && <div>
+                <p className="text-xl font-bold sm:text-2xl">{name}</p>
+                {m?.headline && <p className="mt-1 text-sm font-semibold text-primary">{m.headline}</p>}
+              </div>}
+              {s.items.length > 0 && (
+                <ul className="flex flex-wrap justify-center gap-2 sm:justify-start">
+                  {s.items.map((x, i) => <li key={i} className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{x.title}</li>)}
+                </ul>
+              )}
+              {s.text && <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{s.text}</p>}
+            </div>
           </div>
         </div>
       );
     }
     case "text":
       return (
-        <div className="rounded-3xl border border-border bg-card p-6">
+        <div className="card-surface rounded-3xl border border-border p-6 text-center lg:text-left">
           {s.image && <img src={s.image} alt="" loading="lazy" className="mb-5 w-full rounded-2xl" />}
           {s.text && <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{s.text}</p>}
         </div>
@@ -205,7 +231,7 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
   const h = design.hero;
   const cta = free ? "Enroll free" : h.cta || "Enroll now";
   const addToCart = () => track("AddToCart", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
-  const button = (cls: string, label = cta) => <Button asChild size="lg" className={`h-12 rounded-full text-base font-semibold shadow-glow ${cls}`}><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{label}</Link></Button>;
+  const button = (cls: string, label = cta) => <Button asChild size="lg" className={`cta-pulse h-12 rounded-full text-base font-semibold shadow-glow ${cls}`}><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{label}</Link></Button>;
   const buy = button("w-full !h-14 text-lg");
 
   return (
@@ -213,13 +239,13 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
       <div className="relative">
         <div className="dark pointer-events-none absolute inset-x-0 top-0 h-[430px] bg-stage"><div className="absolute inset-0 bg-glow opacity-80" /></div>
         <div className="relative mx-auto grid max-w-6xl gap-x-10 gap-y-6 px-4 pt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:pt-12">
-          <header className="dark min-w-0 text-foreground lg:col-start-1">
-            <div className="flex flex-wrap gap-2">
+          <header className="dark min-w-0 text-center text-foreground lg:col-start-1 lg:text-left">
+            <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
               {c.offer_label && <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">{c.offer_label}</span>}
               {pct > 0 && <span className="rounded-full border border-primary/50 px-3 py-1 text-xs font-semibold text-primary">{pct}% OFF</span>}
             </div>
             <h1 className="mt-4 text-[28px] font-bold leading-tight sm:text-4xl lg:text-[42px]">{h.headline || c.title}</h1>
-            {(h.subheadline || c.subtitle) && <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-muted-foreground sm:text-lg">{h.subheadline || c.subtitle}</p>}
+            {(h.subheadline || c.subtitle) && <p className="mx-auto mt-4 max-w-xl whitespace-pre-line text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0 lg:max-w-none">{h.subheadline || c.subtitle}</p>}
             <div className="mt-6 overflow-hidden rounded-2xl border border-primary/30 shadow-glow"><CoursePreview title={c.title} cover={c.cover_url} video={c.preview_video_url} /></div>
             {h.stats.length > 0 && (
               <ul className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-card p-3 text-center sm:gap-3 sm:p-4">
@@ -230,7 +256,9 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
           </header>
 
           <aside id="enroll" className="scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <div className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-glow lg:sticky lg:top-24">
+            <div className="space-y-4 lg:sticky lg:top-24">
+            {c.batch && <BatchCard b={c.batch} />}
+            <div className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-glow">
               <div>
                 <div className="flex items-center justify-between gap-2"><span className="text-sm text-muted-foreground">Course fee</span>{pct > 0 && <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">{pct}% ছাড়</span>}</div>
                 <div className="mt-2"><Price price={c.price} sale={c.sale_price} size="lg" /></div>
@@ -238,6 +266,7 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
               </div>
               <Countdown until={c.offer_ends_at} />
               <EnrollBox course={c} />
+              {c.batch && <p className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-primary"><Zap className="h-3.5 w-3.5 shrink-0" />সিট ফিল আপ হওয়ার আগেই এনরোলমেন্ট কমপ্লিট করুন</p>}
               <WishlistButton courseId={c.id} />
               {h.includes.length > 0 && (
                 <div className="rounded-2xl bg-muted/50 p-4">
@@ -246,6 +275,7 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
                 </div>
               )}
               <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-primary" />bKash, Nagad সহ নিরাপদ payment</p>
+            </div>
             </div>
           </aside>
 

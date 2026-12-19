@@ -33,7 +33,7 @@ export const SECTION_TYPES: Record<SectionType, { label: string; fields: Fields 
   checklist: { label: "Tick list (কাদের জন্য, কী লাগবে)", fields: { subtitle: "ছোট লেখা", text: "নিচের লেখা", item: { title: "লাইন" } } },
   modules: { label: "Module list (নিজে লেখা)", fields: { subtitle: "ছোট লেখা", item: { title: "Module-এর নাম", text: "বিস্তারিত" } } },
   curriculum: { label: "Curriculum (course-এর আসল lesson থেকে)", fields: { subtitle: "ছোট লেখা" } },
-  mentor: { label: "Mentor", fields: { subtitle: "Mentor-এর নাম", text: "পরিচয় ও অভিজ্ঞতা", image: "Mentor-এর ছবি" } },
+  mentor: { label: "Mentor", fields: { subtitle: "Mentor-এর নাম", text: "পরিচয় ও অভিজ্ঞতা", image: "Mentor-এর ছবি", item: { title: "ছোট ট্যাগ (যেমন Meta Ads)" } } },
   text: { label: "লেখা + ছবি (refund ইত্যাদি)", fields: { text: "লেখা", image: "ছবি (না দিলেও হবে)" } },
   faq: { label: "প্রশ্ন-উত্তর (FAQ)", fields: { item: { title: "প্রশ্ন", text: "উত্তর" } } },
   offer: { label: "Offer box (price + Enroll)", fields: { subtitle: "ছোট লেখা", text: "Button-এর নিচের ছোট লাইন", item: { title: "কী কী থাকছে" } } },
