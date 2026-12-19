@@ -37,6 +37,10 @@ class RpcController extends Controller
             }
             return response()->json(['result' => $result], 200, [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
         } catch (RpcException $e) {
+            // An expired login looks like "no permission" to the handlers; tell the browser the truth so it can send the person back to sign in.
+            if ($e->status === 403 && ! $user) {
+                return $this->fail('Unauthorized', 401);
+            }
             return $this->fail($e->getMessage(), $e->status);
         } catch (ValidationException $e) {
             return $this->fail($e->validator->errors()->first() ?: 'Invalid input', 422);

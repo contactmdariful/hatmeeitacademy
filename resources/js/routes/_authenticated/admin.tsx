@@ -24,9 +24,9 @@ function AdminError({ error, reset }: ErrorComponentProps) {
   }, [unauthorized, router]);
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-6 text-center">
-      <p className="text-lg font-semibold">{unauthorized ? "Your session has expired" : "This page couldn't load"}</p>
-      <p className="text-sm text-muted-foreground">{unauthorized ? "Redirecting you to sign in again…" : (error as Error)?.message}</p>
-      {!unauthorized && <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground" onClick={() => { reset(); router.invalidate(); }}>Try again</button>}
+      <p className="text-lg font-semibold">{unauthorized ? "আপনার সেশন শেষ হয়ে গেছে" : "পেজটি লোড হয়নি"}</p>
+      <p className="text-sm text-muted-foreground">{unauthorized ? "আবার সাইন ইন পেজে নিয়ে যাচ্ছি…" : (error as Error)?.message}</p>
+      {!unauthorized && <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground" onClick={() => { reset(); router.invalidate(); }}>আবার চেষ্টা করুন</button>}
     </div>
   );
 }
