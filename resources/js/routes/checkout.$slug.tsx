@@ -299,16 +299,22 @@ function CheckoutView({ c }: { c: Item }) {
             <aside className="min-w-0 border-t border-border lg:sticky lg:top-24 lg:border-t-0">
               <div className="lg:rounded-[26px] lg:bg-gradient-to-b lg:from-primary/70 lg:via-border lg:to-border lg:p-px lg:shadow-glow">
                 <div className="overflow-hidden lg:rounded-[25px] lg:bg-card">
-                  {c.cover_url && (
-                    <div className="relative max-lg:hidden">
-                      <img src={c.cover_url} alt="" className="aspect-[16/9] w-full object-cover" />
-                      {pct > 0 && <span className="absolute right-3 top-3 rounded-full bg-gradient-cta px-3 py-1 text-xs font-bold text-primary-foreground shadow-glow">{pct}% OFF</span>}
-                    </div>
-                  )}
                   <div className="p-4 lg:p-6">
-                    <h2 className="text-xs font-semibold text-primary max-lg:hidden">Order summary</h2>
-                    <p className="mt-1.5 text-lg font-bold leading-snug max-lg:hidden">{c.title}</p>
-                    <p className="mt-1.5 text-xs capitalize text-muted-foreground max-lg:hidden">{c.line}</p>
+                    <div className="max-lg:hidden">
+                      <h2 className="text-xs font-semibold text-primary">Order summary</h2>
+                      <div className="mt-3 flex items-center gap-3.5 rounded-2xl border border-border bg-background/40 p-2.5">
+                        {c.cover_url && (
+                          <div className="relative w-28 shrink-0">
+                            <img src={c.cover_url} alt="" className="aspect-[16/10] w-full rounded-xl object-cover" />
+                            {pct > 0 && <span className="absolute -right-1.5 -top-1.5 rounded-full bg-gradient-cta px-2 py-0.5 text-[10px] font-bold text-primary-foreground shadow-glow">{pct}% OFF</span>}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold leading-snug">{c.title}</p>
+                          <p className="mt-1 text-[11px] capitalize leading-snug text-muted-foreground">{c.line}</p>
+                        </div>
+                      </div>
+                    </div>
                     <dl className="space-y-2 border-dashed border-border text-[13px] lg:mt-5 lg:space-y-2.5 lg:border-t lg:pt-5 lg:text-sm">
                       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{c.kind === "bundle" ? "Bundle price" : "Course price"}</dt><dd className={pct > 0 ? "text-muted-foreground line-through" : ""}>{free ? "Free" : formatBdt(c.price)}</dd></div>
                       {pct > 0 && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-primary"><dt>Discount{c.offer_label ? ` (${c.offer_label})` : ""}</dt><dd>-{formatBdt(Number(c.price) - listTotal)}</dd></div>}
@@ -326,7 +332,7 @@ function CheckoutView({ c }: { c: Item }) {
                     </div>
                     <Button type="submit" size="lg" className="mt-4 h-auto min-h-14 w-full gap-2 max-lg:min-h-12 whitespace-normal rounded-full px-3 py-3 text-[15px] font-semibold leading-snug shadow-glow" disabled={disabled}>{payLabel}</Button>
                     <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground lg:mt-5 lg:space-y-2.5">
-                      {c.guarantee && paying && <li className="flex items-center gap-2.5 max-lg:justify-center max-lg:gap-2"><BadgeCheck className="h-[18px] w-[18px] shrink-0 text-primary max-lg:h-[22px] max-lg:w-[22px]" /><span className="font-semibold text-foreground max-lg:text-[15px]">{c.guarantee}</span></li>}
+                      {c.guarantee && paying && <li className="flex items-center justify-center gap-2.5 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-center"><BadgeCheck className="h-6 w-6 shrink-0 text-primary" /><span className="text-base font-bold text-foreground lg:text-lg">{c.guarantee}</span></li>}
                       
                       
                     </ul>
