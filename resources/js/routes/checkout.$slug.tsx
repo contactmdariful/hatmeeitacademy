@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BadgeCheck, Check, CheckCircle2, CreditCard, Headset, KeyRound, Loader2, Lock, Mail, Phone, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Check, CheckCircle2, CreditCard, KeyRound, Loader2, Lock, Mail, Phone, UserRound, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { RouteError, RouteNotFound } from "@/components/site/RouteStates";
@@ -217,10 +217,7 @@ function CheckoutView({ c }: { c: Item }) {
       <div className="relative">
         <div aria-hidden className="dark pointer-events-none absolute inset-x-0 top-0 h-72 bg-stage [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"><div className="absolute inset-0 bg-glow opacity-70" /></div>
         <div className="relative mx-auto max-w-6xl px-3 pb-24 pt-3 sm:px-4 sm:pt-6 lg:pb-14 lg:pt-10">
-          <header className="text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3.5 max-sm:hidden py-1.5 text-xs font-semibold text-primary"><ShieldCheck className="h-4 w-4" />Secure checkout</span>
-            <h1 className="text-xl font-bold max-sm:sr-only sm:mt-3 sm:text-4xl">Complete your enrollment</h1>
-          </header>
+          <h1 className="sr-only">Complete your enrollment</h1>
 
           <form onSubmit={submit} noValidate className="checkout-form grid sm:mt-7 overflow-hidden rounded-3xl border border-border bg-card lg:mt-10 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-7 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
             {/* Selected item, mobile */}
@@ -330,10 +327,10 @@ function CheckoutView({ c }: { c: Item }) {
                     <Button type="submit" size="lg" className="mt-4 h-auto min-h-14 w-full gap-2 max-lg:min-h-12 whitespace-normal rounded-full px-3 py-3 text-[15px] font-semibold leading-snug shadow-glow" disabled={disabled}>{payLabel}</Button>
                     <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground lg:mt-5 lg:space-y-2.5">
                       {c.guarantee && paying && <li className="flex items-center gap-2.5 max-lg:justify-center max-lg:gap-2"><BadgeCheck className="h-[18px] w-[18px] shrink-0 text-primary max-lg:h-[22px] max-lg:w-[22px]" /><span className="font-semibold text-foreground max-lg:text-[15px]">{c.guarantee}</span></li>}
-                      <li className="flex items-center gap-2.5 max-lg:hidden"><Lock className="h-[18px] w-[18px] shrink-0 text-primary" />{free ? "No payment required" : "Secure payment · Access after confirmation"}</li>
-                      <li className="flex items-center gap-2.5 max-lg:hidden"><Headset className="h-[18px] w-[18px] shrink-0 text-primary" /><span>Need help? <Link to="/contact" className="underline">Contact us</Link></span></li>
+                      
+                      
                     </ul>
-                    <p className="mt-3 text-center text-[11px] text-muted-foreground max-lg:hidden lg:mt-4">By continuing you agree to our <Link to="/$slug" params={{ slug: "terms" }} className="underline">Terms</Link> and <Link to="/$slug" params={{ slug: "refund-policy" }} className="underline">Refund Policy</Link>.</p>
+                    
                   </div>
                 </div>
               </div>
