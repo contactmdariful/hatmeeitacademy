@@ -13,6 +13,7 @@ import { useSession } from '@/hooks/use-session';
 import { myAccessQuery } from '@/lib/access.functions';
 import { GA4_EVENT, TIKTOK_EVENT, isRelayedEvent, staffTrackingBlocked, type TrackEvent } from '@/lib/tracking-rules';
 import { relayTrackingEvent } from '@/lib/tracking.functions';
+import { learnIdentity, pixelUserData, relayUserData } from '@/lib/match-data';
 
 const KEY = "hatmee-consent";
 const w = () => window as any;
@@ -23,6 +24,16 @@ let trackingEnabled = false;
 let staffBlocked = false;
 /** True when a Meta Pixel is configured, so funnel events are mirrored server-side. */
 let metaServerRelay = false;
+/** Pixel id and visitor country, kept so the pixel can be re-initialised when we learn who the visitor is. */
+let metaPixelId: string | null = null;
+let visitorCountry: string | null = null;
+
+/** Teach the browser pixel (and later server events) who this visitor is; no-op until the pixel is loaded. */
+export async function identifyVisitor(i: { email?: string | null; phone?: string | null; name?: string | null; userId?: string | null }) {
+  if (typeof window === 'undefined' || !permission('advertising')) return;
+  const changed = await learnIdentity(i);
+  if (changed && metaPixelId && w().fbq) w().fbq('init', metaPixelId, pixelUserData(visitorCountry), { agent: 'lovable' });
+}
 /** False until tracking settings, visitor region and account type are resolved. */
 let decided = false;
 const pending: Array<() => void> = [];
@@ -56,7 +67,7 @@ function boot(c: { ga4_id: string | null; gtm_id: string | null; meta_pixel_id: 
   if (c.meta_pixel_id && permission("advertising") && !installed.has("meta_pixel_id")) { installed.add("meta_pixel_id");
     const f: any = (win.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); });
     if (!win._fbq) win._fbq = f; f.push = f; f.loaded = true; f.version = "2.0"; f.queue = [];
-    loadScript("https://connect.facebook.net/en_US/fbevents.js"); win.fbq("init", c.meta_pixel_id, {}, { agent: "lovable" });
+    loadScript("https://connect.facebook.net/en_US/fbevents.js"); metaPixelId = c.meta_pixel_id; win.fbq("init", c.meta_pixel_id, pixelUserData(visitorCountry), { agent: "lovable" });
   }
   if (c.tiktok_pixel_id && permission("advertising") && !installed.has("tiktok_pixel_id")) { installed.add("tiktok_pixel_id");
     // TikTok's official loader: methods queue until events.js arrives, then replay in order.
@@ -80,7 +91,7 @@ function relay(name: TrackEvent, params: Record<string, unknown>, eventId: strin
   const ids = Array.isArray(params["content_ids"]) ? (params["content_ids"] as unknown[]).map(String) : undefined;
   const value = typeof params["value"] === "number" && Number.isFinite(params["value"]) ? (params["value"] as number) : undefined;
   const ck = (k: string) => document.cookie.split("; ").find((c) => c.startsWith(`${k}=`))?.slice(k.length + 1)?.slice(0, 200);
-  void relayTrackingEvent({ data: { name, eventId, url: window.location.href.split("#")[0]!.slice(0, 500), fbp: ck("_fbp"), fbc: ck("_fbc"), params: {
+  void relayTrackingEvent({ data: { name, eventId, url: window.location.href.split("#")[0]!.slice(0, 500), fbp: ck("_fbp"), fbc: ck("_fbc"), ud: relayUserData(), params: {
     value, currency: typeof params["currency"] === "string" ? (params["currency"] as string) : undefined,
     content_ids: ids, content_name: typeof params["content_name"] === "string" ? (params["content_name"] as string).slice(0, 200) : undefined,
   } } }).catch(() => undefined);
@@ -154,6 +165,7 @@ export function TrackingManager() {
     trackingEnabled = !!c?.enabled;
     staffBlocked = blocked;
     metaServerRelay = !!c?.meta_pixel_id;
+    visitorCountry = region;
     const win = w();
     // Staff/admin context: silence any already-loaded pixel (stops automatic button events too).
     if (blocked) { win.fbq?.('consent', 'revoke'); win.gtag?.('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied' }); return; }
@@ -162,6 +174,10 @@ export function TrackingManager() {
     win.fbq?.('consent', c.enabled && permission('advertising') ? 'grant' : 'revoke');
     if (c.enabled) boot(c);
   }, [c, region, revision, blocked]);
+  useEffect(() => {
+    const u = session?.user;
+    if (u && !blocked) void identifyVisitor({ userId: u.id, email: u.email, phone: u.phone, name: (u.user_metadata as { full_name?: string } | undefined)?.full_name });
+  }, [session?.user?.id, blocked, c?.meta_pixel_id, region]);
   const accessKnown = ready && (!session || !accessQ.isPending);
   useEffect(() => {
     if (!c || !region || !accessKnown) return;

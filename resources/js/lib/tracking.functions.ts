@@ -10,6 +10,7 @@ export const relayTrackingEvent = createServerFn({ method: "POST" })
     url: z.string().url().max(500),
     fbp: z.string().max(200).optional(),
     fbc: z.string().max(200).optional(),
+    ud: z.object({ vid: z.string().uuid().optional(), em: z.string().regex(/^[a-f0-9]{64}$/).optional(), ph: z.string().regex(/^[a-f0-9]{64}$/).optional(), fn: z.string().regex(/^[a-f0-9]{64}$/).optional(), ln: z.string().regex(/^[a-f0-9]{64}$/).optional() }).optional(),
     params: z.object({
       value: z.number().nonnegative().max(10_000_000).optional(),
       currency: z.string().regex(/^[A-Z]{3}$/).optional(),

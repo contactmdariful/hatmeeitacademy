@@ -156,7 +156,7 @@ class PaymentsHandlers
             'item_title' => $item['title'], 'amount' => $item['amount'], 'gateway' => $gateway,
             'coupon_id' => $coupon?->id, 'coupon_code' => $coupon?->code, 'original_amount' => $coupon ? $original : null, 'discount_amount' => $discount]);
         $req = request();
-        $tracking = ['ua' => (string) $req->userAgent(), 'ip' => (string) ($req->header('cf-connecting-ip') ?: $req->ip()), 'fbp' => $req->cookies->get('_fbp'), 'fbc' => $req->cookies->get('_fbc')];
+        $tracking = ['ua' => (string) $req->userAgent(), 'ip' => (string) ($req->header('cf-connecting-ip') ?: $req->ip()), 'fbp' => $req->cookies->get('_fbp'), 'fbc' => $req->cookies->get('_fbc'), 'vid' => $req->cookies->get('hatmee_vid'), 'country' => $req->header('cf-ipcountry')];
         $attemptId = (string) Str::uuid();
         DB::table('payment_attempts')->insert(['id' => $attemptId, 'order_id' => $orderId, 'gateway' => $gateway, 'invoice_number' => $orderNumber.'-1', 'amount' => $item['amount'], 'raw' => json_encode(['tracking' => $tracking])]);
         try {

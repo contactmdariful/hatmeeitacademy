@@ -16,6 +16,43 @@ class Tracking
         return hash('sha256', strtolower(trim($v)));
     }
 
+    /**
+     * Customer-information block for Meta Conversions API. Everything personal is SHA-256 hashed; the more of these
+     * a real visitor gives us (and the same ones the browser pixel sends), the higher Meta's Event Match Quality.
+     *
+     * @param array{vid?:?string,em?:?string,ph?:?string,fn?:?string,ln?:?string} $hint  hashes/ids the browser already knows
+     */
+    public static function metaUserData(?string $userId, array $hint, ?string $region, ?string $ip, ?string $ua, ?string $fbp, ?string $fbc, ?string $url = null): array
+    {
+        $hex = fn ($v) => is_string($v) && preg_match('/^[a-f0-9]{64}$/', $v) ? $v : null;
+        $vid = isset($hint['vid']) && is_string($hint['vid']) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $hint['vid']) ? strtolower($hint['vid']) : null;
+        $em = $hex($hint['em'] ?? null);
+        $ph = $hex($hint['ph'] ?? null);
+        $fn = $hex($hint['fn'] ?? null);
+        $ln = $hex($hint['ln'] ?? null);
+        if ($userId) {
+            $p = DB::table('profiles')->where('id', $userId)->first(['full_name', 'email', 'phone']);
+            if ($p) {
+                $em = $p->email ? self::sha($p->email) : $em;
+                $phone = Comms::normalizePhone($p->phone);
+                $ph = $phone ? self::sha($phone) : $ph;
+                $parts = array_values(array_filter(array_map(fn ($x) => preg_replace('/[^\p{L}\p{M}]/u', '', mb_strtolower($x)), preg_split('/\s+/u', trim((string) $p->full_name)) ?: [])));
+                $fn = isset($parts[0]) ? self::sha($parts[0]) : $fn;
+                $ln = count($parts) > 1 ? self::sha($parts[count($parts) - 1]) : $ln;
+            }
+        }
+        if (! $fbc && $url && preg_match('/[?&]fbclid=([A-Za-z0-9_-]{10,300})/', $url, $m)) {
+            $fbc = 'fb.1.'.(time() * 1000).'.'.$m[1];
+        }
+        $xid = array_values(array_unique(array_filter([$vid ? self::sha($vid) : null, $userId ? self::sha($userId) : null])));
+        return array_filter([
+            'em' => $em ? [$em] : null, 'ph' => $ph ? [$ph] : null, 'fn' => $fn ? [$fn] : null, 'ln' => $ln ? [$ln] : null,
+            'external_id' => $xid ?: null,
+            'country' => $region && $region !== 'XX' && preg_match('/^[A-Za-z]{2}$/', $region) ? [self::sha($region)] : null,
+            'client_ip_address' => $ip ?: null, 'client_user_agent' => $ua ?: null, 'fbp' => $fbp ?: null, 'fbc' => $fbc ?: null,
+        ], fn ($v) => $v !== null && $v !== '' && $v !== []);
+    }
+
     public static function staffBlocked(?string $type): bool
     {
         return in_array($type, ['super_admin', 'staff'], true);
@@ -76,7 +113,7 @@ class Tracking
                     'partner_agent' => 'lovable', 'test_event_code' => $s->meta_test_event_code ?: null,
                     'data' => [[
                         'event_name' => 'Purchase', 'event_time' => $ts, 'event_id' => $eventId, 'action_source' => 'website', 'event_source_url' => $receipt,
-                        'user_data' => $strip(['em' => $em ? [$em] : null, 'ph' => $ph ? [$ph] : null, 'external_id' => [$xid], 'client_user_agent' => $vt['ua'] ?? null, 'client_ip_address' => $vt['ip'] ?? null, 'fbp' => $vt['fbp'] ?? null, 'fbc' => $vt['fbc'] ?? null]),
+                        'user_data' => self::metaUserData($o->user_id, ['vid' => $vt['vid'] ?? null], $vt['country'] ?? null, $vt['ip'] ?? null, $vt['ua'] ?? null, $vt['fbp'] ?? null, $vt['fbc'] ?? null),
                         'custom_data' => ['currency' => $o->currency, 'value' => $value, 'content_ids' => [$contentId], 'content_name' => $o->item_title, 'order_id' => $o->order_number],
                     ]],
                 ])));

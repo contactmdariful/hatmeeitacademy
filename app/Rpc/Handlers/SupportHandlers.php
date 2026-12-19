@@ -460,10 +460,13 @@ class SupportHandlers
             $custom = array_filter(['value' => $p['value'] ?? null, 'currency' => $p['currency'] ?? null, 'content_ids' => $p['content_ids'] ?? null, 'content_name' => $p['content_name'] ?? null,
                 'content_type' => ! empty($p['content_ids']) ? 'product' : null], fn ($x) => $x !== null);
         }
+        $hint = is_array($d['ud'] ?? null) ? $d['ud'] : [];
+        $hint['vid'] = $r->cookie('hatmee_vid') ?: ($hint['vid'] ?? null);
+        $userData = Tracking::metaUserData($c->userId, $hint, $region, $ip, $r->userAgent(), $fbp, $fbc, $url);
         try {
             $res = Http::timeout(8)->post('https://graph.facebook.com/v26.0/'.$s->meta_pixel_id.'/events?access_token='.urlencode($token), array_filter(['partner_agent' => 'hatmee-laravel', 'test_event_code' => $s->meta_test_event_code ?: null,
                 'data' => [array_filter(['event_name' => $name, 'event_time' => time(), 'event_id' => $eventId, 'action_source' => 'website', 'event_source_url' => $url,
-                    'user_data' => array_filter(['client_user_agent' => $r->userAgent(), 'client_ip_address' => $ip, 'fbp' => $fbp ?: null, 'fbc' => $fbc ?: null]), 'custom_data' => $custom])]]));
+                    'user_data' => $userData, 'custom_data' => $custom])]]));
             if (! $res->ok()) {
                 DB::table('tracking_events')->insertOrIgnore(['event_id' => $eventId, 'event_name' => $name, 'destination' => 'meta', 'status' => 'failed', 'detail' => mb_substr($res->status().' '.$res->body(), 0, 500)]);
                 return $fail('meta_error');

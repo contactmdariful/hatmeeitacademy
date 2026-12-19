@@ -24,7 +24,7 @@ import bkashLogo from "@/assets/bkash-logo.webp";
 import paystationLogo from "@/assets/paystation-logo.webp";
 import { signUpSchema } from "@/lib/validation";
 import { redirectOrNotFound } from "@/lib/seo";
-import { track } from "@/components/site/Tracking";
+import { track, identifyVisitor } from "@/components/site/Tracking";
 
 export const Route = createFileRoute("/checkout/$slug")({
   validateSearch: (s: SearchRaw): { bundle?: boolean } => ({ bundle: s.bundle === true || s.bundle === "true" || s.bundle === "1" || s.bundle === 1 ? true : undefined }),
@@ -110,6 +110,12 @@ function CheckoutView({ c }: { c: Item }) {
 
   const [mode, setMode] = useState<"new" | "existing">("new");
   const [f, setF] = useState({ fullName: "", email: "", phone: "", password: "", identifier: "" });
+  // Tell the ad pixel who is checking out as soon as the details look valid (hashed in the browser), so later events match better.
+  useEffect(() => {
+    if (mode !== "new") return;
+    const t = setTimeout(() => { void identifyVisitor({ email: f.email, phone: f.phone, name: f.fullName }); }, 700);
+    return () => clearTimeout(t);
+  }, [mode, f.email, f.phone, f.fullName]);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [gateway, setGateway] = useState<Gateway | "">("");
   const [busy, setBusy] = useState<string | null>(null);
