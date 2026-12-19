@@ -152,7 +152,7 @@ function CheckoutView({ c }: { c: Item }) {
       }
       setBusy("Creating your account…");
       const r = await register({ data: parsed.data });
-      if (!r.ok) { toast.error(r.error); if (/email/i.test(r.error)) setMode("existing"); return false; }
+      if (!r.ok) { toast.error(r.error || "Could not create your account. Please try again."); if (/email/i.test(r.error)) setMode("existing"); return false; }
       track("CompleteRegistration", { content_name: "checkout_signup" });
       const s = await signIn({ data: { identifier: parsed.data.email, password: parsed.data.password } });
       if (!s.ok) { toast.error(s.error); return false; }

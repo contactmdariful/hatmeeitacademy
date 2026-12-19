@@ -244,14 +244,12 @@ class WhatsAppTest extends TestCase
         $this->rpc($id, ['fullName' => 'Rahim', 'phone' => '01744444444', 'currentPassword' => 'old-password'], $this->student)->assertOk();
     }
 
-    public function test_registration_asks_for_a_code_when_switched_on(): void
+    public function test_registration_never_asks_for_a_code(): void
     {
         $this->enable(['otp_register' => true]);
         DB::table('roles')->insertOrIgnore(['id' => (string) Str::uuid(), 'key' => 'student', 'name' => 'student']);
         $form = ['fullName' => 'Karim', 'email' => 'k@example.test', 'phone' => '01755555555', 'password' => 'a-good-password'];
-        $this->rpc('lib/auth.functions:registerAccount', $form)->assertOk()->assertJsonPath('result.otpRequired', true);
-        $this->assertFalse(DB::table('users')->where('email', 'k@example.test')->exists());
-        $this->rpc('lib/auth.functions:registerAccount', $form + ['otp' => $this->lastCode()])->assertOk()->assertJsonPath('result.ok', true);
+        $this->rpc('lib/auth.functions:registerAccount', $form)->assertOk()->assertJsonPath('result.ok', true)->assertJsonMissingPath('result.otpRequired');
         $this->assertTrue(DB::table('users')->where('email', 'k@example.test')->exists());
     }
 

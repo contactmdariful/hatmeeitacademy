@@ -297,20 +297,7 @@ class AuthHandlers
         if (DB::table('profiles')->where('phone', $phone)->exists() || User::where('email', $email)->exists()) {
             return ['ok' => false, 'error' => self::GENERIC_SIGNUP];
         }
-        $wa = \App\Support\WhatsApp::config();
-        if ($wa['enabled'] && $wa['otp_register']) {
-            $code = trim((string) ($d['otp'] ?? ''));
-            if ($code !== '') {
-                if (! \App\Support\WhatsAppOtp::consume($phone, 'register', $code)) {
-                    return ['ok' => false, 'otpRequired' => true, 'error' => 'That code is wrong or has expired.'];
-                }
-            } elseif (! \App\Support\WhatsAppOtp::allow($phone, 'register')) {
-                return ['ok' => false, 'otpRequired' => true, 'error' => 'Please wait a little before asking for another code.'];
-            } elseif (\App\Support\WhatsAppOtp::issue($phone, 'register')) {
-                return ['ok' => false, 'otpRequired' => true];
-            }
-            // No code could be delivered (not on WhatsApp, or WhatsApp and SMS both down): don't turn a new student away.
-        }
+        // No code is ever asked at sign-up or checkout: the payment itself confirms the student.
         $id = (string) Str::uuid();
         DB::transaction(function () use ($id, $name, $email, $phone, $pw, $d) {
             DB::table('users')->insert([

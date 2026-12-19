@@ -41,19 +41,12 @@ function RegisterPage() {
   const navigate = useNavigate();
   const register = useServerFn(registerAccount);
   const form = useForm<SignUpInput>({ resolver: zodResolver(signUpSchema) });
-  const [otpFor, setOtpFor] = useState<string | null>(null);
-  const [otp, setOtp] = useState("");
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       let ref = ""; try { ref = localStorage.getItem("hatmee_ref") ?? ""; } catch { /* storage blocked */ }
-      const code = otpFor === values.phone ? otp.trim() : "";
-      const res = (await register({ data: { ...values, ref, otp: code } as typeof values })) as { ok: boolean; email: string; error?: string; otpRequired?: boolean };
+      const res = (await register({ data: { ...values, ref } as typeof values })) as { ok: boolean; email: string; error?: string; otpRequired?: boolean };
       if (!res.ok) {
-        if (res.otpRequired) {
-          setOtpFor(values.phone);
-          if (!res.error) return void toast.success("We sent a 6-digit code to your mobile number.");
-        }
         return void toast.error(res.error);
       }
       const { error } = await supabase.auth.signInWithPassword({ email: res.email, password: values.password });
@@ -85,11 +78,6 @@ function RegisterPage() {
             {field("email", "Email", { type: "email", autoComplete: "email" })}
             {field("phone", "Mobile number", { type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: "01XXXXXXXXX" })}
             {field("password", "Password", { type: "password", autoComplete: "new-password", placeholder: "At least 8 characters" })}
-            {otpFor && <div className="space-y-2">
-              <Label htmlFor="otp">6-digit code from WhatsApp</Label>
-              <Input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} />
-              <p className="text-xs text-muted-foreground">Sent to {otpFor}. No code? Leave this empty and press the button again after a minute.</p>
-            </div>}
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? "Creating account…" : "Create account"}
             </Button>

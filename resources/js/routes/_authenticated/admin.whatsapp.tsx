@@ -63,7 +63,6 @@ function WhatsAppPage() {
       </CardContent></Card>
       <Card><CardHeader><CardTitle className="text-base">Verification codes (OTP)</CardTitle></CardHeader><CardContent className="space-y-5">
         {toggle("otp_reset", "Password reset by WhatsApp code", "Students can reset a forgotten password with a 6-digit code sent to their mobile number. Staff accounts are excluded.")}
-        {toggle("otp_register", "Verify mobile number at registration", "New students enter a 6-digit code before their account is created. If a code cannot be delivered, registration continues without it.")}
       </CardContent></Card>
       <Card><CardHeader><CardTitle className="text-base">Safety</CardTitle></CardHeader><CardContent className="space-y-4">
         <div className="space-y-2"><Label htmlFor="wa-limit">Most messages per day (automatic and bulk)</Label><Input id="wa-limit" type="number" min={1} max={2000} value={cfg.daily_limit} onChange={(e) => setCfg({ ...cfg, daily_limit: Number(e.target.value) })} /></div>

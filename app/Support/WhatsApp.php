@@ -40,7 +40,7 @@ class WhatsApp
         return [
             'enabled' => (bool) ($saved['enabled'] ?? false),
             'otp_reset' => (bool) ($saved['otp_reset'] ?? false),
-            'otp_register' => (bool) ($saved['otp_register'] ?? false),
+            'otp_register' => false,
             'daily_limit' => (int) ($saved['daily_limit'] ?? 300),
             'events' => $events,
         ];
