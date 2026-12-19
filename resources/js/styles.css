@@ -397,3 +397,13 @@ html.app-mode :is(input, textarea) { -webkit-user-select: text; user-select: tex
 .adm-link.adm-mini { justify-content: center; padding: 8px; }
 .adm-link.adm-group[data-active="true"] { background: color-mix(in oklab, var(--primary) 14%, transparent); color: var(--primary); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent); }
 .adm-link[aria-current="page"], .adm-link.adm-mini[data-active="true"] { background-image: linear-gradient(100deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--deep-brown))); color: var(--foreground); font-weight: 600; box-shadow: 0 10px 28px -12px var(--primary), inset 0 1px 0 color-mix(in oklab, var(--foreground) 20%, transparent); }
+
+/* Customer-care floating button */
+.hm-care-ring { border: 2px solid color-mix(in oklab, var(--primary) 70%, transparent); animation: hm-care-ring 2.4s ease-out infinite; pointer-events: none; }
+.hm-care-ring-2 { animation-delay: 1.2s; }
+.hm-care-icon { transform-origin: 50% 80%; animation: hm-care-wiggle 3.6s ease-in-out infinite; }
+.hm-care-menu { animation: hm-care-pop .18s ease-out; transform-origin: bottom left; }
+@keyframes hm-care-ring { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes hm-care-wiggle { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-12deg); } 80% { transform: rotate(10deg); } 85% { transform: rotate(-8deg); } 90% { transform: rotate(6deg); } }
+@keyframes hm-care-pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-care-ring, .hm-care-icon, .hm-care-menu { animation: none; } .hm-care-ring { display: none; } }

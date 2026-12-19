@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 /** Public (no-login) catalogue, content and contact endpoints — port of lib/public.functions.ts. */
 class PublicHandlers
 {
-    private const CARD = ['id', 'title', 'slug', 'subtitle', 'cover_url', 'price', 'sale_price', 'level', 'delivery', 'duration_text', 'access_days', 'is_featured', 'offer_label', 'offer_ends_at'];
+    private const CARD = ['id', 'title', 'slug', 'subtitle', 'cover_url', 'price', 'sale_price', 'level', 'delivery', 'duration_text', 'access_days', 'is_featured', 'offer_label', 'offer_ends_at', 'enrollment_closed', 'enrollment_closed_note'];
     private const POST_CARD = ['id', 'title', 'slug', 'excerpt', 'cover_url', 'author_name', 'published_at'];
     private const HOME_COLS = ['key', 'label', 'sort_order', 'is_enabled', 'eyebrow', 'heading', 'subheading', 'body', 'footnote', 'image_url', 'cta_label', 'cta_url', 'cta2_label', 'cta2_url', 'items'];
     private const HOME_LIMITS = ['courses' => 6, 'categories' => 12, 'posts' => 3, 'faqs' => 6, 'testimonials' => 24];
@@ -157,9 +157,7 @@ class PublicHandlers
         // Live and hybrid courses sell on "when does it start": show the next batch that is open.
         $o['batch'] = null;
         if (in_array($course->delivery, ['live', 'hybrid'], true)) {
-            $b = DB::table('batches')->where('course_id', $course->id)->whereIn('status', ['upcoming', 'running'])
-                ->orderByRaw('starts_on is null, starts_on')
-                ->first(['name', 'starts_on', 'schedule_text', 'status']);
+            $b = \App\Support\Grants::openBatch($course->id);
             if ($b) {
                 $o['batch'] = [
                     'name' => (string) $b->name,

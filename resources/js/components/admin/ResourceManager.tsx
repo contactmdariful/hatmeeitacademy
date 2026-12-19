@@ -238,7 +238,8 @@ export function ResourceForm({ resource, def, row, onDone, onSaved, fullPage = f
         if (f.type === "about-content" && form.watch("slug") !== "about") return false;
         if (!course) return true;
         if (f.key === "scheduled_at" && form.watch("status") !== "scheduled") return false;
-        const format = ["delivery","level","price","sale_price","access_days","duration_text","offer_label","offer_ends_at"];
+        const format = ["delivery","level","price","sale_price","access_days","duration_text","offer_label","offer_ends_at","enrollment_closed","enrollment_closed_note"];
+        if (f.key === "enrollment_closed_note" && !form.watch("enrollment_closed")) return false;
         if (step === "format") return format.includes(f.key) && (f.key !== "access_days" || !!form.watch("access_days"));
         if (step === "mentors") return f.key === "mentor_ids";
         if (step === "review") return ["status","scheduled_at","is_featured"].includes(f.key);

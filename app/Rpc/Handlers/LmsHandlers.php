@@ -58,12 +58,14 @@ class LmsHandlers
         if (! Rules::isFree($course->price, $course->sale_price)) {
             throw new RpcException('This course requires payment. Online payment opens soon.');
         }
+        \App\Support\Grants::assertEnrollmentOpen($cid);
         $existing = DB::table('enrollments')->where('user_id', $c->uid())->where('course_id', $cid)->first(['id', 'status']);
         if ($existing?->status === 'revoked') {
             throw new RpcException('Your access to this course was removed. Please contact support.');
         }
         $exp = Rules::accessExpiry($course->access_days);
         DB::table('enrollments')->updateOrInsert(['user_id' => $c->uid(), 'course_id' => $cid], ['status' => 'active', 'source' => 'free', 'expires_at' => $exp]);
+        \App\Support\Grants::autoBatch($c->uid(), $cid);
         $row = DB::table('enrollments')->where('user_id', $c->uid())->where('course_id', $cid)->first(['id', 'status', 'expires_at']);
         Comms::staffEnrollment($row->id);
         return ['enrolled' => true, 'enrollment' => Shape::row('enrollments', $row)];
@@ -333,6 +335,7 @@ class LmsHandlers
         $days = isset($d['accessDays']) && $d['accessDays'] !== null ? self::intIn($d['accessDays'], 1, 3650, 'access days') : $course->access_days;
         $exp = Rules::accessExpiry($days);
         DB::table('enrollments')->updateOrInsert(['user_id' => $pid, 'course_id' => $cid], ['status' => 'active', 'source' => 'manual', 'granted_by' => $c->uid(), 'note' => $note, 'expires_at' => $exp]);
+        \App\Support\Grants::autoBatch($pid, $cid);
         $row = DB::table('enrollments')->where('user_id', $pid)->where('course_id', $cid)->first(['id']);
         self::audit($c->uid(), 'enrollment.grant', 'enrollment', $row->id, ['course_id' => $cid, 'user_id' => $pid, 'reason' => $note, 'expires_at' => $exp?->format('Y-m-d\TH:i:s.v\Z')]);
         Comms::staffEnrollment($row->id);

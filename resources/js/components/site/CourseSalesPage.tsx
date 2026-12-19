@@ -6,6 +6,7 @@ import { CoursePreview } from "@/components/site/CoursePreview";
 import { CourseOutline } from "@/components/site/CourseOutline";
 import { CourseReviews } from "@/components/site/CourseReviews";
 import { EnrollBox } from "@/components/site/EnrollBox";
+import { EnrollClosed } from "@/components/site/EnrollClosed";
 import { WishlistButton } from "@/components/student/WishlistButton";
 import { discountPct, Price } from "@/components/site/cards";
 import { Button } from "@/components/ui/button";
@@ -223,23 +224,30 @@ function Body({ s, c, slug, buy }: { s: PageSection; c: any; slug: string; buy: 
   }
 }
 
+/** Header-less wrapper used by the admin live preview. */
+function PreviewShell({ children }: { children: ReactNode }) {
+  return <div className="public-shell min-h-screen">{children}</div>;
+}
+
 /** Course details page built from the sections an admin arranged in Course → Page Design. */
-export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
+export function CourseSalesPage({ c, design, preview = false }: { c: any; design: PageDesign; preview?: boolean }) {
   const slug: string = c.slug;
   const pct = discountPct(c.price, c.sale_price);
   const free = Number(c.price) === 0;
   const h = design.hero;
   const cta = free ? "ফ্রি এনরোল করুন" : h.cta || "এখনই এনরোল করুন";
   const addToCart = () => track("AddToCart", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
-  const button = (cls: string, label = cta) => <Button asChild size="lg" className={`cta-pulse h-12 rounded-full text-base font-semibold shadow-glow ${cls}`}><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{label}</Link></Button>;
-  const buy = button("w-full !h-14 text-lg");
+  const closed = !!c.enrollment_closed;
+  const button = (cls: string, label = cta) => closed ? <EnrollClosed compact note={c.enrollment_closed_note} /> : <Button asChild size="lg" className={`cta-pulse h-12 rounded-full text-base font-semibold shadow-glow ${cls}`}><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{label}</Link></Button>;
+  const buy = closed ? <EnrollClosed note={c.enrollment_closed_note} /> : button("w-full !h-14 text-lg");
 
+  const Shell = preview ? PreviewShell : PublicLayout;
   return (
-    <PublicLayout>
+    <Shell>
       <div className="relative">
         <div className="dark pointer-events-none absolute inset-x-0 top-0 h-[430px] bg-stage"><div className="absolute inset-0 bg-glow opacity-80" /></div>
         <div className="relative mx-auto grid max-w-6xl gap-x-10 gap-y-6 px-4 pt-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:pt-12">
-          <header className="dark min-w-0 text-center text-foreground lg:col-start-1 lg:text-left">
+          <header data-sid="hero" className="dark min-w-0 text-center text-foreground lg:col-start-1 lg:text-left">
             <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
               {c.offer_label && <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">{c.offer_label}</span>}
               {pct > 0 && <span className="rounded-full border border-primary/50 px-3 py-1 text-xs font-semibold text-primary">{pct}% OFF</span>}
@@ -257,7 +265,7 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
 
           <aside id="enroll" className="scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="space-y-4 lg:sticky lg:top-24">
-            {c.batch && <BatchCard b={c.batch} />}
+            {c.batch && !closed && <BatchCard b={c.batch} />}
             <div className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-glow">
               <div>
                 <div className="flex items-center justify-between gap-2"><span className="text-sm text-muted-foreground">Course fee</span>{pct > 0 && <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">{pct}% ছাড়</span>}</div>
@@ -266,7 +274,7 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
               </div>
               <Countdown until={c.offer_ends_at} />
               <EnrollBox course={c} />
-              {c.batch && <p className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-primary"><Zap className="h-3.5 w-3.5 shrink-0" />সিট ফিল আপ হওয়ার আগেই এনরোলমেন্ট কমপ্লিট করুন</p>}
+              {c.batch && !closed && <p className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-primary"><Zap className="h-3.5 w-3.5 shrink-0" />সিট ফিল আপ হওয়ার আগেই এনরোলমেন্ট কমপ্লিট করুন</p>}
               <WishlistButton courseId={c.id} />
               {h.includes.length > 0 && (
                 <div className="rounded-2xl bg-muted/50 p-4">
@@ -281,7 +289,7 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
 
           <div className="min-w-0 space-y-14 pb-28 pt-6 lg:col-start-1 lg:pb-16">
             {design.sections.filter((s) => s.enabled).map((s) => (
-              <section key={s.id} className="scroll-mt-28">
+              <section key={s.id} data-sid={s.id} className="scroll-mt-28">
                 <Heading s={s} />
                 <Body s={s} c={c} slug={slug} buy={buy} />
               </section>
@@ -297,6 +305,6 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
           {button("h-11 shrink-0 px-5 text-sm", free ? "ফ্রি এনরোল করুন" : "এনরোল করুন")}
         </div>
       </div>
-    </PublicLayout>
+    </Shell>
   );
 }

@@ -15,6 +15,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CoursePreviewRouteImport } from './routes/course-preview'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
@@ -154,6 +155,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursePreviewRoute = CoursePreviewRouteImport.update({
+  id: '/course-preview',
+  path: '/course-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -792,6 +798,7 @@ export interface FileRoutesByFullPath {
   '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/course-preview': typeof CoursePreviewRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
@@ -910,6 +917,7 @@ export interface FileRoutesByTo {
   '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/course-preview': typeof CoursePreviewRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
@@ -1028,6 +1036,7 @@ export interface FileRoutesById {
   '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/course-preview': typeof CoursePreviewRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
@@ -1148,6 +1157,7 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/auth'
     | '/contact'
+    | '/course-preview'
     | '/faq'
     | '/forgot-password'
     | '/login'
@@ -1266,6 +1276,7 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/auth'
     | '/contact'
+    | '/course-preview'
     | '/faq'
     | '/forgot-password'
     | '/login'
@@ -1383,6 +1394,7 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/auth'
     | '/contact'
+    | '/course-preview'
     | '/faq'
     | '/forgot-password'
     | '/login'
@@ -1503,6 +1515,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  CoursePreviewRoute: typeof CoursePreviewRoute
   FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
@@ -1575,6 +1588,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/course-preview': {
+      id: '/course-preview'
+      path: '/course-preview'
+      fullPath: '/course-preview'
+      preLoaderRoute: typeof CoursePreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -2572,6 +2592,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  CoursePreviewRoute: CoursePreviewRoute,
   FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,

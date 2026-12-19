@@ -11,6 +11,7 @@ export type CourseCardData = {
   access_days?: number | null;
   offer_label?: string | null;
   offer_ends_at?: string | null;
+  enrollment_closed?: boolean;
   course_mentors?: { mentor: { name: string } | null }[];
 };
 
@@ -57,7 +58,9 @@ export function CourseCard({ c }: { c: CourseCardData }) {
           <div className="flex h-full items-center justify-center text-primary"><BookOpen className="h-8 w-8" /></div>
         )}
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          {c.offer_label ? (
+          {c.enrollment_closed ? (
+            <span className="inline-flex items-center rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background">ভর্তি বন্ধ</span>
+          ) : c.offer_label ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary bg-gradient-cta px-2.5 py-1 text-[11px] font-semibold text-primary-foreground shadow-glow">
               <Sparkles className="h-3 w-3" />{c.offer_label}
             </span>

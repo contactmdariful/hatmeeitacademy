@@ -65,6 +65,8 @@ export const RESOURCES = {
       { key: "access_days", label: "Access length (days)", type: "number", hint: "Leave empty for lifetime access." },
       { key: "duration_text", label: "Duration", type: "text", hint: "e.g. 8 weeks, 24 lessons" },
       { key: "mentor_ids", label: "Mentors", type: "mentors" },
+      { key: "enrollment_closed", label: "এনরোলমেন্ট বন্ধ রাখুন (নতুন কেউ ভর্তি হতে পারবে না)", type: "switch" },
+      { key: "enrollment_closed_note", label: "বন্ধ থাকলে কোর্স পেজে যা দেখাবে", type: "text", max: 300, hint: "ফাঁকা রাখলে ডিফল্ট লেখা দেখাবে: এই কোর্সের এনরোলমেন্ট আপাতত বন্ধ রয়েছে।" },
       { key: "is_featured", label: "Feature on home page", type: "switch" },
       { key: "status", label: "Status", type: "select", options: ["draft", "review", "published", "scheduled", "unpublished", "archived"] },
       { key: "scheduled_at", label: "Publication time (your local timezone)", type: "datetime" },

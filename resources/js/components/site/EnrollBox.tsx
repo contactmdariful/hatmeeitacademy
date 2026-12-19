@@ -8,8 +8,9 @@ import { enrollFree, lq } from "@/lib/lms.functions";
 import { payq, startCheckout } from "@/lib/payments.functions";
 import { isFreeCourse } from "@/lib/lms-rules";
 import { track } from "@/components/site/Tracking";
+import { EnrollClosed } from "@/components/site/EnrollClosed";
 
-export function EnrollBox({ course }: { course: { id: string; slug: string; price: number; sale_price: number | null } }) {
+export function EnrollBox({ course }: { course: { id: string; slug: string; price: number; sale_price: number | null; enrollment_closed?: boolean; enrollment_closed_note?: string | null } }) {
   const { session, ready } = useSession();
   const free = isFreeCourse(course.price, course.sale_price);
   const access = useQuery({ ...lq.access(course.id), enabled: !!session });
@@ -33,6 +34,7 @@ export function EnrollBox({ course }: { course: { id: string; slug: string; pric
   if (session && access.data?.enrollment?.status === "revoked")
     return <Button className="w-full" size="lg" disabled>অ্যাক্সেস বন্ধ আছে — সাপোর্টে যোগাযোগ করুন</Button>;
   void ready; void m; void PayButtons;
+  if (course.enrollment_closed) return <EnrollClosed note={course.enrollment_closed_note} />;
   return (
     <Button asChild className="cta-pulse w-full" size="lg">
       <Link to="/checkout/$slug" params={{ slug: course.slug }} onClick={() => track("AddToCart", { content_ids: [course.id], content_type: "product", value: Number(course.sale_price ?? course.price), currency: "BDT" })}>{free ? "ফ্রি এনরোল করুন" : "এখনই এনরোল করুন"}</Link>

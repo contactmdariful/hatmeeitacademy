@@ -2,11 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useFloatingBottomInset } from '@/components/site/useFloatingBottomInset';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { MessageCircle, Send, X, RotateCcw, Copy } from 'lucide-react';
+import { MessageCircle, Send, X, RotateCcw, Copy, Headset } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { readGuestChat, recoverGuestChat, sendGuestChat } from '@/lib/live-support.functions';
 import { readStudentChat, sendStudentChat } from '@/lib/live-support.functions';
 import { myAccessQuery } from '@/lib/access.functions';
@@ -22,6 +21,7 @@ export function LiveSupportWidget() {
   const qc = useQueryClient();
   const bottomInset = useFloatingBottomInset();
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [body, setBody] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -32,6 +32,7 @@ export function LiveSupportWidget() {
   const [error, setError] = useState('');
   const [offline, setOffline] = useState(false);
   useEffect(() => { const update = () => setOffline(!navigator.onLine); update(); window.addEventListener('online', update); window.addEventListener('offline', update); return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update); }; }, []);
+  useEffect(() => { if (!menu) return; const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); }; const away = (e: MouseEvent) => { if (!(e.target as Element | null)?.closest?.('.hm-care-fab, .hm-care-menu')) setMenu(false); }; window.addEventListener('keydown', esc); document.addEventListener('mousedown', away); return () => { window.removeEventListener('keydown', esc); document.removeEventListener('mousedown', away); }; }, [menu]);
   const pendingId = useRef<string | null>(null);
   const send = useServerFn(sendGuestChat);
   const studentSend = useServerFn(sendStudentChat);
@@ -87,17 +88,23 @@ export function LiveSupportWidget() {
         </div>
       </>
     </section>}
-    <TooltipProvider delayDuration={150}>
-      <div className={`flex w-fit flex-col items-center gap-2.5 ${open ? "" : "max-lg:[body:has(.checkout-form)_&]:hidden"}`}>
-        <Tooltip><TooltipTrigger asChild><span className="inline-flex rounded-full" tabIndex={!wa ? 0 : undefined}>
-          <Button size="icon" variant="outline" aria-label="Open WhatsApp" disabled={!wa} className="size-12 rounded-full border-success/40 bg-card text-success shadow-lg transition-transform hover:scale-105 hover:bg-card hover:text-success motion-reduce:transform-none disabled:opacity-60" onClick={() => { if (wa) { window.open(wa, '_blank', 'noopener,noreferrer'); const id = crypto.randomUUID(); trackSupportContact('whatsapp_click', id, config.data?.ga4_delivery === 'gtm' ? 'gtm' : 'direct'); if (permission('advertising') || permission('analytics')) void reportWhatsApp({ data: { eventId: id } }).catch(() => {}); } }}>
-            <svg viewBox="0 0 24 24" fill="currentColor" className="size-6" aria-hidden="true"><path d="M20.5 3.5A11.9 11.9 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.4-1.7c1.7.9 3.6 1.4 5.6 1.4h.1c6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.1-3.5-8.3ZM12 21.7c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4a9.8 9.8 0 1 1 8.4 4.7Zm5.4-7.3c-.3-.1-1.8-.9-2.1-1-.3-.1-.5-.1-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.4-.5-.7-.5h-.6c-.2 0-.6.1-.8.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.3 3.1c.2.2 2.1 3.3 5.1 4.6.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4Z" /></svg>
-          </Button>
-        </span></TooltipTrigger><TooltipContent side="top">{wa ? 'WhatsApp' : 'WhatsApp unavailable'}</TooltipContent></Tooltip>
-        <Tooltip><TooltipTrigger asChild><span className="inline-flex rounded-full" tabIndex={!config.data?.enabled ? 0 : undefined}>
-          <Button size="icon" aria-label={open ? 'Hide live chat' : 'Open live chat'} aria-expanded={open} disabled={!config.data?.enabled && !open} className="size-12 rounded-full shadow-lg transition-transform hover:scale-105 motion-reduce:transform-none" onClick={() => setOpen(!open)}>{open ? <X className="size-5" /> : <MessageCircle className="size-6" />}</Button>
-        </span></TooltipTrigger><TooltipContent side="top">{open ? 'Close live chat' : config.data?.enabled ? 'Live Chat' : 'Live Chat unavailable'}</TooltipContent></Tooltip>
-      </div>
-    </TooltipProvider>
+    <div className={`relative flex w-fit flex-col items-start gap-3 ${open ? "" : "max-lg:[body:has(.checkout-form)_&]:hidden"}`}>
+      {menu && !open && <div role="menu" aria-label="কাস্টমার কেয়ার" className="hm-care-menu flex w-[230px] max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-2xl border border-border bg-card p-2.5 shadow-xl">
+        <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">কীভাবে যোগাযোগ করতে চান?</p>
+        <button type="button" role="menuitem" disabled={!config.data?.enabled} onClick={() => { setMenu(false); setOpen(true); }} className="flex items-center gap-3 rounded-xl bg-primary/10 px-3 py-2.5 text-left transition-colors hover:bg-primary/20 disabled:opacity-50">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><MessageCircle className="size-[18px]" /></span>
+          <span className="min-w-0"><span className="block text-sm font-semibold">লাইভ চ্যাট</span><span className="block text-[11px] text-muted-foreground">{config.data?.enabled ? (config.data.online ? 'এখন অনলাইনে আছি' : 'মেসেজ রেখে যান, উত্তর দেব') : 'এখন বন্ধ আছে'}</span></span>
+        </button>
+        <button type="button" role="menuitem" disabled={!wa} onClick={() => { setMenu(false); if (wa) { window.open(wa, '_blank', 'noopener,noreferrer'); const id = crypto.randomUUID(); trackSupportContact('whatsapp_click', id, config.data?.ga4_delivery === 'gtm' ? 'gtm' : 'direct'); if (permission('advertising') || permission('analytics')) void reportWhatsApp({ data: { eventId: id } }).catch(() => {}); } }} className="flex items-center gap-3 rounded-xl bg-success/10 px-3 py-2.5 text-left transition-colors hover:bg-success/20 disabled:opacity-50">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success text-white"><svg viewBox="0 0 24 24" fill="currentColor" className="size-[18px]" aria-hidden="true"><path d="M20.5 3.5A11.9 11.9 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.4-1.7c1.7.9 3.6 1.4 5.6 1.4h.1c6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.1-3.5-8.3ZM12 21.7c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4a9.8 9.8 0 1 1 8.4 4.7Zm5.4-7.3c-.3-.1-1.8-.9-2.1-1-.3-.1-.5-.1-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.4-.5-.7-.5h-.6c-.2 0-.6.1-.8.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.3 3.1c.2.2 2.1 3.3 5.1 4.6.7.3 1.3.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4Z" /></svg></span>
+          <span className="min-w-0"><span className="block text-sm font-semibold">WhatsApp</span><span className="block text-[11px] text-muted-foreground">{wa ? 'WhatsApp-এ মেসেজ দিন' : 'এখন পাওয়া যাচ্ছে না'}</span></span>
+        </button>
+      </div>}
+      <button type="button" aria-label={open || menu ? 'বন্ধ করুন' : 'কাস্টমার কেয়ার'} aria-expanded={open || menu} aria-haspopup="menu" onClick={() => { if (open) setOpen(false); else setMenu(m => !m); }} className="hm-care-fab group relative grid size-14 place-items-center rounded-full bg-gradient-cta text-primary-foreground shadow-glow transition-transform hover:scale-105 active:scale-95 motion-reduce:transform-none">
+        {!open && !menu && <><span aria-hidden className="hm-care-ring absolute inset-0 rounded-full" /><span aria-hidden className="hm-care-ring hm-care-ring-2 absolute inset-0 rounded-full" /></>}
+        {open || menu ? <X className="relative size-6" /> : <Headset className="hm-care-icon relative size-7" />}
+        {!open && !menu && <span aria-hidden className="absolute -right-0.5 -top-0.5 size-3.5 rounded-full border-2 border-background bg-success" />}
+      </button>
+    </div>
   </div>;
 }

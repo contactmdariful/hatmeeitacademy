@@ -25,6 +25,7 @@ import paystationLogo from "@/assets/paystation-logo.webp";
 import { signUpSchema } from "@/lib/validation";
 import { redirectOrNotFound } from "@/lib/seo";
 import { track, identifyVisitor } from "@/components/site/Tracking";
+import { EnrollClosed } from "@/components/site/EnrollClosed";
 
 export const Route = createFileRoute("/checkout/$slug")({
   validateSearch: (s: SearchRaw): { bundle?: boolean } => ({ bundle: s.bundle === true || s.bundle === "true" || s.bundle === "1" || s.bundle === 1 ? true : undefined }),
@@ -61,7 +62,7 @@ export const Route = createFileRoute("/checkout/$slug")({
 type Gateway = "bkash" | "paystation";
 
 /** What the checkout sells: a course, or a bundle shaped like one. */
-type Item = { id: string; slug: string; title: string; cover_url: string | null; price: number | string; sale_price: number | string | null; offer_label?: string | null; line: string; kind: "course" | "bundle"; ownsAll?: boolean; guarantee?: string };
+type Item = { id: string; slug: string; title: string; cover_url: string | null; price: number | string; sale_price: number | string | null; offer_label?: string | null; line: string; kind: "course" | "bundle"; ownsAll?: boolean; guarantee?: string; closed?: boolean; closedNote?: string | null };
 
 function CheckoutPage() {
   const { slug } = Route.useParams();
@@ -74,7 +75,7 @@ function CourseCheckout({ slug }: { slug: string }) {
   if (!c) return null;
   const design = (c as { page_sections?: { sections?: { type: string; enabled: boolean; title: string }[] } | null }).page_sections;
   const guarantee = design?.sections?.find((x) => x.enabled && x.type === "guarantee")?.title;
-  return <CheckoutView c={{ ...c, kind: "course", guarantee, line: `${c.delivery} · ${c.duration_text || "Self-paced"} · ${c.access_days ? `${c.access_days} days access` : "Lifetime access"}` }} />;
+  return <CheckoutView c={{ ...c, kind: "course", guarantee, closed: !!(c as any).enrollment_closed, closedNote: (c as any).enrollment_closed_note, line: `${c.delivery} · ${c.duration_text || "Self-paced"} · ${c.access_days ? `${c.access_days} days access` : "Lifetime access"}` }} />;
 }
 
 function BundleCheckout({ slug }: { slug: string }) {
@@ -213,7 +214,7 @@ function CheckoutView({ c }: { c: Item }) {
     </div>
   );
   const paying = !free && total > 0;
-  const disabled = !!busy || (noGateway && total > 0) || enrolled;
+  const disabled = !!busy || (noGateway && total > 0) || enrolled || (!!c.closed && !enrolled);
   const payLabel = busy ? <><Loader2 className="h-4 w-4 animate-spin" />{busy}</> : !paying ? "Complete free enrollment" : <><Lock className="h-4 w-4" />Pay {formatBdt(total)} & complete enrollment</>;
   const head = "flex items-center gap-2.5 text-base font-bold sm:gap-3 sm:text-lg";
   const headIcon = "grid h-8 w-8 shrink-0 sm:h-9 sm:w-9 place-items-center rounded-full bg-primary/15 text-primary";
@@ -237,6 +238,7 @@ function CheckoutView({ c }: { c: Item }) {
             </div>
 
             <div className="min-w-0 lg:rounded-3xl lg:border lg:border-border lg:bg-card">
+              {c.closed && !enrolled && <div className="m-5 mb-0 sm:m-7 sm:mb-0"><EnrollClosed note={c.closedNote} /></div>}
               {enrolled && (
                 <div className="m-5 mb-0 rounded-2xl border border-primary/40 bg-primary-soft p-4 text-sm sm:m-7 sm:mb-0">
                   {c.kind === "course" ? <>You already have this course. <Link to="/learn/$slug" params={{ slug: c.slug }} className="font-semibold text-primary underline">Continue learning</Link></> : <>You already have every course in this bundle. <Link to="/dashboard" className="font-semibold text-primary underline">Go to my courses</Link></>}

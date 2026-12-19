@@ -105,6 +105,7 @@ class PaymentsHandlers
             if (! $co || $co->status !== 'published') {
                 throw new RpcException('This course is not available.');
             }
+            \App\Support\Grants::assertEnrollmentOpen($co->id);
             $amount = Rules::effectivePrice($co->price, $co->sale_price);
             if ($amount <= 0) {
                 throw new RpcException('This course is free — enroll directly.');
@@ -118,6 +119,9 @@ class PaymentsHandlers
             $b = DB::table('bundles')->where('id', $bundleId)->first(['id', 'title', 'status', 'price', 'sale_price']);
             if (! $b || $b->status !== 'published') {
                 throw new RpcException('This bundle is not available.');
+            }
+            foreach (DB::table('bundle_courses')->where('bundle_id', $b->id)->pluck('course_id') as $bcid) {
+                \App\Support\Grants::assertEnrollmentOpen($bcid);
             }
             $owned = DB::table('bundle_courses as bc')->join('enrollments as e', 'e.course_id', '=', 'bc.course_id')->where('bc.bundle_id', $b->id)->where('e.user_id', $c->uid())->where('e.status', 'active')
                 ->where(fn ($q) => $q->whereNull('e.expires_at')->orWhere('e.expires_at', '>', now()))->count();
