@@ -1,6 +1,5 @@
 ** WARNING: connection is not using a post-quantum key exchange algorithm.
 ** This session may be vulnerable to "store now, decrypt later" attacks.
 ** The server may need to be upgraded. See https://openssh.com/pq.html
-status=paid amount=10.00 gateway=bkash paid_at=set
-enrolled=1
-track meta sent
+db backup ok: 244K
+code backup ok: 13M
