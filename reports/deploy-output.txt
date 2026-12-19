@@ -1,6 +1,8 @@
-# deploy 2026-12-19T17:42:18Z result=success
+# deploy 2026-12-19T21:06:00Z result=success
 
-   INFO  Nothing to migrate.  
+   INFO  Running migrations.  
+
+  2026_12_20_000100_course_enrollment_toggle .................... 27.54ms DONE
 
 
    INFO  Configuration cached successfully.  
