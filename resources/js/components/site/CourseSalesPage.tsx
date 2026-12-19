@@ -229,7 +229,7 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
   const pct = discountPct(c.price, c.sale_price);
   const free = Number(c.price) === 0;
   const h = design.hero;
-  const cta = free ? "Enroll free" : h.cta || "Enroll now";
+  const cta = free ? "ফ্রি এনরোল করুন" : h.cta || "এখনই এনরোল করুন";
   const addToCart = () => track("AddToCart", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
   const button = (cls: string, label = cta) => <Button asChild size="lg" className={`cta-pulse h-12 rounded-full text-base font-semibold shadow-glow ${cls}`}><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{label}</Link></Button>;
   const buy = button("w-full !h-14 text-lg");
@@ -294,7 +294,7 @@ export function CourseSalesPage({ c, design }: { c: any; design: PageDesign }) {
       <div data-mobile-enroll-bar className="scroll-surface fixed inset-x-0 bottom-0 z-30 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="min-w-0"><Price price={c.price} sale={c.sale_price} /></div>
-          {button("h-11 shrink-0 px-5 text-sm", free ? "Enroll free" : "এনরোল করুন")}
+          {button("h-11 shrink-0 px-5 text-sm", free ? "ফ্রি এনরোল করুন" : "এনরোল করুন")}
         </div>
       </div>
     </PublicLayout>

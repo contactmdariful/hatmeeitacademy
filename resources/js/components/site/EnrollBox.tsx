@@ -29,13 +29,13 @@ export function EnrollBox({ course }: { course: { id: string; slug: string; pric
   });
 
   if (session && access.data?.enrolled)
-    return <Button asChild className="w-full" size="lg"><Link to="/learn/$slug" params={{ slug: course.slug }}>Continue learning</Link></Button>;
+    return <Button asChild className="w-full" size="lg"><Link to="/learn/$slug" params={{ slug: course.slug }}>শেখা চালিয়ে যান</Link></Button>;
   if (session && access.data?.enrollment?.status === "revoked")
-    return <Button className="w-full" size="lg" disabled>Access removed — contact support</Button>;
+    return <Button className="w-full" size="lg" disabled>অ্যাক্সেস বন্ধ আছে — সাপোর্টে যোগাযোগ করুন</Button>;
   void ready; void m; void PayButtons;
   return (
     <Button asChild className="cta-pulse w-full" size="lg">
-      <Link to="/checkout/$slug" params={{ slug: course.slug }} onClick={() => track("AddToCart", { content_ids: [course.id], content_type: "product", value: Number(course.sale_price ?? course.price), currency: "BDT" })}>{free ? "Enroll for free" : "Enroll now"}</Link>
+      <Link to="/checkout/$slug" params={{ slug: course.slug }} onClick={() => track("AddToCart", { content_ids: [course.id], content_type: "product", value: Number(course.sale_price ?? course.price), currency: "BDT" })}>{free ? "ফ্রি এনরোল করুন" : "এখনই এনরোল করুন"}</Link>
     </Button>
   );
 }
