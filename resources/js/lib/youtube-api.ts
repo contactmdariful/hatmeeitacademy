@@ -3,6 +3,17 @@ declare global {
   interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void }
 }
 
+/** Resolves once the page has finished loading and the browser is idle, so heavy third-party code never competes with first paint. */
+export function afterLoadIdle(extraMs = 1200): Promise<void> {
+  return new Promise((resolve) => {
+    const go = () => window.setTimeout(() => {
+      const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => void) | undefined;
+      if (ric) ric(() => resolve(), { timeout: 2500 }); else resolve();
+    }, extraMs);
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+  });
+}
+
 let ytLoading: Promise<any> | null = null;
 
 /** Loads the YouTube IFrame API once and shares it between every player on the page. */

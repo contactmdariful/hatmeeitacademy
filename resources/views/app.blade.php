@@ -22,6 +22,7 @@
     @foreach(($seo['jsonld'] ?? []) as $ld)<script data-ssr type="application/ld+json">{!! json_encode($ld, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     @endforeach
     <meta name="theme-color" content="#0C0B0A">
+    @if(!empty($seo['preload']))<link data-ssr rel="preload" as="image" href="{{ $seo['preload'] }}" fetchpriority="high">@endif
     <link rel="icon" href="{{ $seo['favicon'] ?? '/favicon.png' }}">
     <link rel="apple-touch-icon" href="{{ $seo['favicon'] ?? '/icons/apple-touch-icon.png' }}">
     <link rel="manifest" href="/manifest.webmanifest">

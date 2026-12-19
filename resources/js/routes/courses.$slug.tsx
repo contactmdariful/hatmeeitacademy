@@ -7,7 +7,9 @@ import {
   MessagesSquare, MonitorPlay, ShieldCheck, Smartphone, Sparkles, User, Users,
 } from "lucide-react";
 import { PublicLayout } from "@/components/site/PublicLayout";
-import { Markdown } from "@/components/site/Markdown";
+import { lazy, Suspense } from "react";
+// Only the plain (non-designed) course page needs Markdown; keep its ~160 KB out of the designed page's first load.
+const Markdown = lazy(() => import("@/components/site/Markdown").then((m) => ({ default: m.Markdown })));
 import { discountPct, offerDaysLeft, Price } from "@/components/site/cards";
 import { RouteError, RouteNotFound } from "@/components/site/RouteStates";
 import { EnrollBox } from "@/components/site/EnrollBox";
@@ -186,7 +188,7 @@ function CoursePage() {
               </div>
             )}
             <h2 className="mt-10 text-2xl font-bold">About this course</h2>
-            <div className="mt-4">{c.description ? <Markdown>{c.description}</Markdown> : <p className="text-muted-foreground">Details coming soon.</p>}</div>
+            <div className="mt-4">{c.description ? <Suspense fallback={<div className="h-24" />}><Markdown>{c.description}</Markdown></Suspense> : <p className="text-muted-foreground">Details coming soon.</p>}</div>
           </section>
 
           <section id="curriculum" className="scroll-mt-32 pt-12">
