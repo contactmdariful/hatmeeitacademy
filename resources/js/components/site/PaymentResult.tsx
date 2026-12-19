@@ -53,9 +53,6 @@ export function PaymentResult({ order, course, expected }: { order?: string | un
     track("Purchase", { value: Number(o.amount), currency: o.currency ?? "BDT", transaction_id: o.order_number, content_name: o.item_title }, id);
   }, [o?.id, o?.status]);
 
-  if (order && q.isLoading) return <Shell><Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" /><p className="mt-4 text-center text-muted-foreground">Checking your payment…</p></Shell>;
-  if (!order && course && (freeCourse.isLoading || freeAccess.isLoading)) return <Shell><Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" /><p className="mt-4 text-center text-muted-foreground">Checking your enrollment…</p></Shell>;
-
   useEffect(() => {
     if (!o?.id || !["failed", "cancelled"].includes(o.status)) return;
     const k = `fail-${o.id}`;
@@ -63,6 +60,9 @@ export function PaymentResult({ order, course, expected }: { order?: string | un
     firedPurchases.add(k);
     trackCustom("PaymentFailed", { content_name: o.item_title, value: Number(o.amount), currency: o.currency ?? "BDT", status: o.status });
   }, [o?.id, o?.status]);
+
+  if (order && q.isLoading) return <Shell><Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" /><p className="mt-4 text-center text-muted-foreground">Checking your payment…</p></Shell>;
+  if (!order && course && (freeCourse.isLoading || freeAccess.isLoading)) return <Shell><Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" /><p className="mt-4 text-center text-muted-foreground">Checking your enrollment…</p></Shell>;
 
   if (paid) return (
     <Shell>

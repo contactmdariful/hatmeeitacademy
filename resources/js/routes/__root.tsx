@@ -48,6 +48,10 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(diagnostic(error, "tanstack_root_error_component"));
+  // A page opened before the latest release can't find its new code: reload once instead of showing an error.
+  if (typeof window !== "undefined" && /dynamically imported module|Importing a module script failed|error loading dynamically imported/i.test(String((error as { message?: string } | undefined)?.message))) {
+    try { const k = "hatmee-chunk-reload"; if (Date.now() - Number(sessionStorage.getItem(k) || 0) > 30_000) { sessionStorage.setItem(k, String(Date.now())); window.location.reload(); } } catch { /* ignore */ }
+  }
   const router = useRouter();
   useEffect(() => { try { const r = new URLSearchParams(window.location.search).get("ref"); if (r && /^[A-Za-z0-9]{4,12}$/.test(r)) localStorage.setItem("hatmee_ref", r.toUpperCase()); } catch { /* ignore */ } }, []);
   useEffect(() => {

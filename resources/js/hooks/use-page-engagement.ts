@@ -7,6 +7,7 @@ import { trackCustom } from "@/components/site/Tracking";
  */
 export function usePageEngagement(name: string, id?: string) {
   useEffect(() => {
+    if (!name) return; // caller has nothing to measure yet
     const fired = new Set<number>();
     const base = { content_name: name, ...(id ? { content_id: id } : {}) };
     const onScroll = () => {

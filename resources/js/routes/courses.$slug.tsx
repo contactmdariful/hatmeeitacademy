@@ -61,6 +61,15 @@ function CoursePage() {
   const { data: c } = useSuspenseQuery(pq.course(slug));
   const reviews = useQuery({ ...cq2.reviews(c?.id ?? ""), enabled: !!c });
   const design = (c as { page_sections?: PageDesign | null } | null)?.page_sections;
+  // Course detail view → ViewContent; every Enroll click → AddToCart (deduped per course per mount).
+  // Hooks stay above every early return so the order never changes between renders.
+  const plain = !!c && !design?.enabled;
+  useEffect(() => {
+    if (!c || !plain) return;
+    track("ViewContent", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c?.id, plain]);
+  usePageEngagement(plain ? c!.title : "", plain ? c!.id : "");
   if (c && design?.enabled) return <CourseSalesWithTracking c={c} design={design} />;
   if (!c) return null;
   const mentors = c.mentors as { name: string; slug: string; headline: string; photo_url: string | null }[];
@@ -71,12 +80,6 @@ function CoursePage() {
   const free = Number(c.price) === 0;
   const access = c.access_days ? `${c.access_days} days access` : "Lifetime access";
 
-  // Course detail view → ViewContent; every Enroll click → AddToCart (deduped per course per mount).
-  useEffect(() => {
-    track("ViewContent", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [c.id]);
-  usePageEngagement(c.title, c.id);
   const addToCart = () => track("AddToCart", { content_ids: [c.id], content_name: c.title, content_type: "product", value: Number(c.sale_price ?? c.price), currency: "BDT" });
 
   const facts = [
