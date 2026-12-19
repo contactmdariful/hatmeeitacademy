@@ -22,10 +22,20 @@ export function discountPct(price: number, sale: number | null) {
   return Math.round(((p - s) / p) * 100);
 }
 
+/**
+ * When an offer really ends. An admin who types just a date (stored as midnight UTC) means the end of
+ * that day in Bangladesh (11:59 PM, UTC+6), not 6 AM of that morning.
+ */
+export function offerEndMs(endsAt?: string | null): number {
+  if (!endsAt) return NaN;
+  const t = Date.parse(endsAt);
+  return t % 86_400_000 === 0 ? t + 18 * 3_600_000 - 1000 : t;
+}
+
 /** Whole days left on an offer, or null when there is no (future) end date. */
 export function offerDaysLeft(endsAt?: string | null) {
   if (!endsAt) return null;
-  const ms = Date.parse(endsAt) - Date.now();
+  const ms = offerEndMs(endsAt) - Date.now();
   if (Number.isNaN(ms) || ms <= 0) return null;
   return Math.ceil(ms / 86_400_000);
 }

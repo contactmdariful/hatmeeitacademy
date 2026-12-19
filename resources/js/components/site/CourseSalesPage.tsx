@@ -8,7 +8,7 @@ import { CourseReviews } from "@/components/site/CourseReviews";
 import { EnrollBox } from "@/components/site/EnrollBox";
 import { EnrollClosed } from "@/components/site/EnrollClosed";
 import { WishlistButton } from "@/components/student/WishlistButton";
-import { discountPct, Price } from "@/components/site/cards";
+import { discountPct, offerEndMs, Price } from "@/components/site/cards";
 import { Button } from "@/components/ui/button";
 import { formatBdt } from "@/lib/format";
 import { track } from "@/components/site/Tracking";
@@ -26,7 +26,7 @@ function Countdown({ until }: { until?: string | null }) {
     return () => clearInterval(t);
   }, [until]);
   if (!until || now == null) return null;
-  const left = Math.floor((new Date(until).getTime() - now) / 1000);
+  const left = Math.floor((offerEndMs(until) - now) / 1000);
   if (!(left > 0)) return null;
   const parts = [[Math.floor(left / 86400), "দিন"], [Math.floor(left / 3600) % 24, "ঘণ্টা"], [Math.floor(left / 60) % 60, "মিনিট"], [left % 60, "সেকেন্ড"]] as const;
   return (

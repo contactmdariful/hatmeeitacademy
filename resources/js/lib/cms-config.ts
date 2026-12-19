@@ -57,7 +57,7 @@ export const RESOURCES = {
       { key: "audience", label: "Who this course is for", type: "textarea", hint: "One point per line." },
       { key: "requirements", label: "Requirements", type: "textarea", hint: "One point per line." },
       { key: "offer_label", label: "Offer badge", type: "text", max: 60, hint: "e.g. Early bird offer. Leave empty for none." },
-      { key: "offer_ends_at", label: "Offer ends (date)", type: "text", hint: "Optional, e.g. 2026-11-30. Shows a countdown." },
+      { key: "offer_ends_at", label: "Offer ends (date)", type: "text", hint: "শুধু তারিখ লিখুন, যেমন 2026-12-31। ওই দিন রাত ১১:৫৯ (বাংলাদেশ সময়) পর্যন্ত টাইমার চলবে।" },
       { key: "level", label: "Level", type: "select", options: ["beginner", "intermediate", "advanced", "all"] },
       { key: "delivery", label: "Delivery", type: "select", options: ["recorded", "live", "hybrid"] },
       { key: "price", label: "Price (BDT)", type: "number", required: true },
