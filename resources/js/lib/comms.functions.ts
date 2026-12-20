@@ -13,8 +13,8 @@ const tagId = z.string().trim().max(40).regex(/^[A-Za-z0-9-]*$/, "Letters, numbe
 
 /** Public pixel/tag IDs (not secrets) for loading browser scripts. */
 export const getTrackingConfig = createServerFn({ method: "GET" }).handler(async () => {
-  const { data } = await createPublicServerClient().from("tracking_settings").select("ga4_id, gtm_id, meta_pixel_id, tiktok_pixel_id, google_ads_id, google_ads_label, meta_test_event_code, enabled, require_consent").eq("id", 1).maybeSingle();
-  return data ?? { ga4_id: null, gtm_id: null, meta_pixel_id: null, tiktok_pixel_id: null, google_ads_id: null, google_ads_label: null, meta_test_event_code: null, enabled: false, require_consent: true };
+  const { data } = await createPublicServerClient().from("tracking_settings").select("ga4_id, gtm_id, meta_pixel_id, tiktok_pixel_id, clarity_id, google_ads_id, google_ads_label, meta_test_event_code, enabled, require_consent").eq("id", 1).maybeSingle();
+  return data ?? { ga4_id: null, gtm_id: null, meta_pixel_id: null, tiktok_pixel_id: null, clarity_id: null, google_ads_id: null, google_ads_label: null, meta_test_event_code: null, enabled: false, require_consent: true };
 });
 
 export const adminCommsOverview = createServerFn({ method: "GET" })
@@ -70,6 +70,7 @@ export const saveTracking = createServerFn({ method: "POST" })
     gtm_id: tagId.refine((v) => !v || /^GTM-[A-Z0-9]+$/.test(v), "GTM IDs look like GTM-XXXXXX"),
     meta_pixel_id: tagId.refine((v) => !v || /^\d{8,20}$/.test(v), "Meta Pixel IDs are 8–20 digits"),
     tiktok_pixel_id: tagId,
+    clarity_id: z.string().trim().max(20).regex(/^[a-z0-9]*$/, "Clarity Project IDs use lowercase letters and numbers"),
     google_ads_id: tagId.refine((v) => !v || /^AW-\d+$/.test(v), "Google Ads IDs look like AW-123456789"),
     google_ads_label: z.string().trim().max(60).regex(/^[A-Za-z0-9_-]*$/, "Letters, numbers, dashes and underscores only"),
     meta_test_event_code: z.string().trim().max(40).regex(/^[A-Za-z0-9_-]*$/, "Letters, numbers, dashes and underscores only"),

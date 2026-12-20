@@ -147,7 +147,7 @@ export function DeliveryLog({ channel }: { channel: "email" | "sms" }) {
   </Section>;
 }
 
-type TrackKey = "ga4_id" | "gtm_id" | "meta_pixel_id" | "tiktok_pixel_id" | "google_ads_id" | "google_ads_label" | "meta_test_event_code";
+type TrackKey = "ga4_id" | "gtm_id" | "meta_pixel_id" | "tiktok_pixel_id" | "clarity_id" | "google_ads_id" | "google_ads_label" | "meta_test_event_code";
 /** Saves only the listed public tag IDs; other tracking settings are untouched. */
 export function TagIdForm({ title, description, fields }: { title: string; description: string; fields: { key: TrackKey; label: string; placeholder: string }[] }) {
   const { data: c } = useSuspenseQuery(cq.tracking());
