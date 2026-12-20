@@ -1,8 +1,12 @@
 import { z } from "zod";
 
 export const STAFF_ENROLLMENT_KEY = "staff_enrollment";
+const phoneChannel = z.object({ enabled: z.boolean(), numbers: z.array(z.string().trim().min(1).max(30)).max(10), message: z.string().max(4000) });
 export const staffEmailSchema = z.object({
   enabled: z.boolean(),
+  whatsapp: phoneChannel.optional(),
+  sms: phoneChannel.optional(),
+  ready: z.object({ email: z.boolean(), sms: z.boolean(), whatsapp: z.boolean() }).optional(),
   recipients: z.array(z.string().trim().email().max(255).toLowerCase()).transform((emails) => [...new Set(emails)]),
   subject: z.string().trim().min(1).max(300),
   message: z.string().trim().min(1).max(20000),
