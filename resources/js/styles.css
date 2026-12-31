@@ -542,11 +542,12 @@ body[data-admin-shell="true"] [role="dialog"], body[data-student-shell="true"] [
 /* Sidebar rhythm: even gaps between menus and sub-menus */
 .admin-shell .admin-sidebar nav[aria-label="Admin navigation"] { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
 .admin-shell .admin-sidebar nav[aria-label="Admin navigation"] > div { padding: 0; }
-.admin-shell .adm-link { min-height: 44px; padding: 8px 14px; font-size: 14px; }
-.admin-shell .adm-link.adm-sub { min-height: 38px; padding: 7px 12px; font-size: 13.5px; }
+.admin-shell .adm-link, .student-shell .st-link { min-height: 46px; padding: 10px 14px; border-radius: 13px; font-size: 14.5px; font-weight: 600; color: #5E5B78; }
+.admin-shell .adm-link:hover, .student-shell .st-link:hover { background: #FFF4EC; color: #E24E0B; }
+.admin-shell .adm-link.adm-sub { min-height: 40px; padding: 8px 12px; font-size: 13.5px; }
 .admin-shell .admin-sidebar nav[aria-label="Admin navigation"] > div > div { margin: 4px 0 6px 20px; padding-left: 10px; display: flex; flex-direction: column; gap: 4px; }
 /* Logo is white-on-dark artwork: keep it on a dark badge so it never disappears on the white sidebar */
-.admin-shell .admin-brand:has(img) { background: #17120E; border-radius: 14px; padding: 7px 16px; }
+
 .admin-shell .admin-sidebar, .student-shell .st-side { background: #fff; }
 .admin-shell .scroll-surface, .student-shell .scroll-surface { background: rgba(255, 255, 255, .72); }
 

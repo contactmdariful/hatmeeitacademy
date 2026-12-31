@@ -214,7 +214,11 @@ class AdminHandlers
         foreach (DB::table('course_mentors')->whereIn('course_id', $rows->pluck('id'))->get(['course_id', 'mentor_id']) as $m) {
             $ments[$m->course_id][] = $m->mentor_id;
         }
-        return ['rows' => $rows->map(fn ($r) => Shape::row('courses', $r) + ['mentor_ids' => $ments[$r->id] ?? []])->all(), 'count' => $count];
+        $ids = $rows->pluck('id');
+        $enr = DB::table('enrollments')->whereIn('course_id', $ids)->where('status', 'active')
+            ->groupBy('course_id')->selectRaw('course_id, count(*) as n, sum(completed_at is not null) as done')->get()->keyBy('course_id');
+        $less = DB::table('lessons')->whereIn('course_id', $ids)->groupBy('course_id')->selectRaw('course_id, count(*) as n')->pluck('n', 'course_id');
+        return ['rows' => $rows->map(fn ($r) => Shape::row('courses', $r) + ['mentor_ids' => $ments[$r->id] ?? [], 'stats' => (object) ['enrolled' => (int) ($enr[$r->id]->n ?? 0), 'completed' => (int) ($enr[$r->id]->done ?? 0), 'lessons' => (int) ($less[$r->id] ?? 0)]])->all(), 'count' => $count];
     }
 
     public static function duplicateBuilderCourse(Ctx $c, $d)

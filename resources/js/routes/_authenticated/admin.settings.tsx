@@ -32,6 +32,8 @@ function SettingsPage() {
       tagline: s.tagline,
       logo_url: s.logo_url ?? "",
       favicon_url: s.favicon_url ?? "",
+      admin_logo_url: s.admin_logo_url ?? "",
+      student_logo_url: s.student_logo_url ?? "",
       footer_text: s.footer_text,
     },
   });
@@ -65,6 +67,18 @@ function SettingsPage() {
           <ImageField id="logo_url" value={form.watch("logo_url")} onChange={(v) => form.setValue("logo_url", v, { shouldDirty: true, shouldValidate: true })} />
           <p className="text-xs text-muted-foreground">Shown in the header, footer and login pages. Leave empty to show the name as text.</p>
           {errs.logo_url && <p className="text-xs text-destructive">{errs.logo_url.message}</p>}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="admin_logo_url">Admin panel logo</Label>
+          <ImageField id="admin_logo_url" value={form.watch("admin_logo_url")} onChange={(v) => form.setValue("admin_logo_url", v, { shouldDirty: true, shouldValidate: true })} />
+          <p className="text-xs text-muted-foreground">Shown at the top of the admin sidebar (white background). Use a dark or coloured logo. Leave empty to show the name as text.</p>
+          {errs.admin_logo_url && <p className="text-xs text-destructive">{errs.admin_logo_url.message}</p>}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="student_logo_url">Student panel logo</Label>
+          <ImageField id="student_logo_url" value={form.watch("student_logo_url")} onChange={(v) => form.setValue("student_logo_url", v, { shouldDirty: true, shouldValidate: true })} />
+          <p className="text-xs text-muted-foreground">Shown at the top of the student and mentor sidebar (white background). Leave empty to show the name as text.</p>
+          {errs.student_logo_url && <p className="text-xs text-destructive">{errs.student_logo_url.message}</p>}
         </div>
         <div className="space-y-2">
           <Label htmlFor="favicon_url">Favicon (browser tab icon)</Label>

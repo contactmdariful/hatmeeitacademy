@@ -10,7 +10,7 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
   const client = createPublicServerClient();
   const { data, error } = await client
     .from("site_settings")
-    .select("site_name, tagline, logo_url, contact_email, contact_phone, address, footer_text, social_links, updated_at, theme_settings, favicon_url, contact_page")
+    .select("site_name, tagline, logo_url, contact_email, contact_phone, address, footer_text, social_links, updated_at, theme_settings, favicon_url, contact_page, admin_logo_url, student_logo_url")
     .eq("id", 1)
     .single();
   if (error) throw new Error("Could not load site settings");
@@ -36,10 +36,12 @@ export const updateSiteSettings = createServerFn({ method: "POST" })
         ...data,
         logo_url: data.logo_url || null,
         favicon_url: data.favicon_url || null,
+        admin_logo_url: data.admin_logo_url || null,
+        student_logo_url: data.student_logo_url || null,
         updated_by: context.userId,
       })
       .eq("id", 1)
-      .select("site_name, tagline, logo_url, contact_email, contact_phone, address, footer_text, social_links, updated_at, theme_settings, favicon_url, contact_page")
+      .select("site_name, tagline, logo_url, contact_email, contact_phone, address, footer_text, social_links, updated_at, theme_settings, favicon_url, contact_page, admin_logo_url, student_logo_url")
       .single();
     if (error) throw new Error("Could not save settings.");
     return row;
@@ -58,7 +60,7 @@ export const updateContactSettings = createServerFn({ method: "POST" })
     const { data: row, error } = await context.supabase.from("site_settings")
       .update({ ...details, ...(contact_page ? { contact_page } : {}), contact_email: data.contact_email || null, updated_by: context.userId })
       .eq("id", 1)
-      .select("site_name, tagline, logo_url, contact_email, contact_phone, address, footer_text, social_links, updated_at, theme_settings, favicon_url, contact_page")
+      .select("site_name, tagline, logo_url, contact_email, contact_phone, address, footer_text, social_links, updated_at, theme_settings, favicon_url, contact_page, admin_logo_url, student_logo_url")
       .single();
     if (error) throw new Error("Could not save contact settings.");
     return row;
@@ -71,7 +73,7 @@ export const updateThemeSettings = createServerFn({ method: "POST" })
     const { data: allowed, error: permissionError } = await context.supabase.rpc("has_permission", { _user_id: context.userId, _permission: "settings.manage" });
     if (permissionError || !allowed) throw new Error("You do not have permission to change theme settings.");
     const { data: row, error } = await context.supabase.from("site_settings").update({ theme_settings: data, updated_by: context.userId }).eq("id", 1)
-      .select("site_name, tagline, logo_url, contact_email, contact_phone, address, footer_text, social_links, updated_at, theme_settings, favicon_url, contact_page").single();
+      .select("site_name, tagline, logo_url, contact_email, contact_phone, address, footer_text, social_links, updated_at, theme_settings, favicon_url, contact_page, admin_logo_url, student_logo_url").single();
     if (error) throw new Error("Could not save theme settings.");
     return row;
   });

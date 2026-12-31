@@ -66,6 +66,8 @@ export const siteSettingsSchema = z.object({
   tagline: z.string().trim().max(240),
   logo_url: z.string().trim().max(500).regex(/^(https:\/\/\S+|\/media\/uploads\/[\w.-]+)?$/, "Use an uploaded image or an https:// link"),
   favicon_url: z.string().trim().max(500).regex(/^(https:\/\/\S+|\/media\/uploads\/[\w.-]+)?$/, "Use an uploaded image or an https:// link"),
+  admin_logo_url: z.string().trim().max(500).regex(/^(https:\/\/\S+|\/media\/uploads\/[\w.-]+)?$/, "Use an uploaded image or an https:// link").optional(),
+  student_logo_url: z.string().trim().max(500).regex(/^(https:\/\/\S+|\/media\/uploads\/[\w.-]+)?$/, "Use an uploaded image or an https:// link").optional(),
   footer_text: z.string().trim().max(500),
 });
 export type SiteSettingsInput = z.infer<typeof siteSettingsSchema>;

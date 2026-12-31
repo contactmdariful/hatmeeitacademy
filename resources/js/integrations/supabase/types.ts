@@ -2054,6 +2054,8 @@ export type Database = {
           footer_text: string
           id: number
           logo_url: string | null
+          admin_logo_url: string | null
+          student_logo_url: string | null
           site_name: string
           social_links: Json
           tagline: string
@@ -2071,6 +2073,8 @@ export type Database = {
           footer_text?: string
           id?: number
           logo_url?: string | null
+          admin_logo_url?: string | null
+          student_logo_url?: string | null
           site_name?: string
           social_links?: Json
           tagline?: string
@@ -2088,6 +2092,8 @@ export type Database = {
           footer_text?: string
           id?: number
           logo_url?: string | null
+          admin_logo_url?: string | null
+          student_logo_url?: string | null
           site_name?: string
           social_links?: Json
           tagline?: string

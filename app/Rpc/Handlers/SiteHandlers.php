@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 /** Port of lib/site.functions.ts. */
 class SiteHandlers
 {
-    private const COLS = ['site_name', 'tagline', 'logo_url', 'contact_email', 'contact_phone', 'address', 'footer_text', 'social_links', 'updated_at', 'theme_settings', 'favicon_url', 'contact_page'];
+    private const COLS = ['site_name', 'tagline', 'logo_url', 'contact_email', 'contact_phone', 'address', 'footer_text', 'social_links', 'updated_at', 'theme_settings', 'favicon_url', 'contact_page', 'admin_logo_url', 'student_logo_url'];
 
     public static function routes(): array
     {
@@ -56,6 +56,7 @@ class SiteHandlers
         DB::table('site_settings')->where('id', 1)->update([
             'site_name' => self::str($d, 'site_name', 2, 120), 'tagline' => self::str($d, 'tagline', 0, 240),
             'logo_url' => self::mediaUrl($d, 'logo_url'), 'favicon_url' => self::mediaUrl($d, 'favicon_url'),
+            'admin_logo_url' => self::mediaUrl($d, 'admin_logo_url'), 'student_logo_url' => self::mediaUrl($d, 'student_logo_url'),
             'footer_text' => self::str($d, 'footer_text', 0, 500), 'updated_by' => $c->uid(),
         ]);
         return self::get();

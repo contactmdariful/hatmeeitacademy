@@ -16,7 +16,7 @@ export const listBuilderCourses = createServerFn({ method: "GET" }).middleware([
   if (data.category !== "all") q = q.eq("category_id", data.category);
   const { data: rows, count, error } = await q.range((data.page - 1) * 20, data.page * 20 - 1);
   if (error) throw new Error("Could not load courses.");
-  return { rows: (rows ?? []).map(({ course_mentors, ...r }) => ({ ...r, mentor_ids: (course_mentors ?? []).map((m) => m.mentor_id) })), count: count ?? 0 };
+  return { rows: (rows ?? []).map(({ course_mentors, ...r }) => ({ ...r, mentor_ids: (course_mentors ?? []).map((m) => m.mentor_id), stats: { enrolled: 0, completed: 0, lessons: 0 } })), count: count ?? 0 };
 });
 export const duplicateBuilderCourse = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v)).handler(async ({ data, context }) => {
   const { data: row, error } = await context.supabase.rpc("duplicate_course_builder", { _id: data.id });
