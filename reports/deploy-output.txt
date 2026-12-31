@@ -1,8 +1,6 @@
-# deploy 2026-12-31T21:10:33Z result=success
+# deploy 2026-12-31T21:42:53Z result=success
 
-   INFO  Running migrations.  
-
-  2027_01_01_000100_panel_logos ................................. 50.86ms DONE
+   INFO  Nothing to migrate.  
 
 
    INFO  Configuration cached successfully.  
