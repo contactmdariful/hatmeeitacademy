@@ -24,7 +24,7 @@ function ReviewsAdmin() {
   const qc = useQueryClient();
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["admin", "reviews"] }); void qc.invalidateQueries({ queryKey: ["public", "course-reviews"] }); };
   const auto = useMutation({ mutationFn: (value: boolean) => moderateReview({ setting: "auto_publish", value }), onSuccess: () => { toast.success("Saved"); refresh(); } });
-  return <div className="mx-auto max-w-4xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <SettingsHeader title="Course reviews" description="Enrolled students can rate courses from 1 to 5 stars. Approve reviews to show them on the course page, and reply publicly." />
     <Section title="Approval" description="When on, 4★ and 5★ reviews appear immediately; lower ratings still wait for you.">
       <label className="flex items-center gap-2 text-sm"><Switch checked={!!q.data?.auto_publish} disabled={!q.data || auto.isPending} onCheckedChange={(v) => auto.mutate(v)} />Publish 4★–5★ reviews automatically</label>

@@ -40,7 +40,7 @@ function PayoutsPage() {
   const pending = data.payouts.filter((p) => p.status === "pending").reduce((s, p) => s + Number(p.amount), 0);
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="max-w-[1440px] space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Mentor payouts</h1>
         <p className="text-sm text-muted-foreground">Private, staff-recorded compensation. Mentors see only their own entries. Pending total: {formatBdt(pending)}</p>

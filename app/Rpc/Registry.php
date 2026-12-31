@@ -5,6 +5,7 @@ namespace App\Rpc;
 use App\Rpc\Handlers\AccessHandlers;
 use App\Rpc\Handlers\AdminHandlers;
 use App\Rpc\Handlers\AuthHandlers;
+use App\Rpc\Handlers\MentorAdminHandlers;
 use App\Rpc\Handlers\CmsHandlers;
 use App\Rpc\Handlers\FinanceHandlers;
 use App\Rpc\Handlers\IntegrationHandlers;
@@ -60,6 +61,7 @@ class Registry
             CommerceHandlers::routes(),
             StudyHandlers::routes(),
             BatchHandlers::routes(),
+            MentorAdminHandlers::routes(),
             ExamHandlers::routes(),
             DataHandlers::routes(),
             RewardsHandlers::routes(),

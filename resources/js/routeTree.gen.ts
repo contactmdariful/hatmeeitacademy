@@ -71,6 +71,7 @@ import { Route as AuthenticatedAdminImportExportRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminIntegrationsRouteImport } from './routes/_authenticated/admin.integrations'
 import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authenticated/admin.media'
 import { Route as AuthenticatedAdminMembershipsRouteImport } from './routes/_authenticated/admin.memberships'
+import { Route as AuthenticatedAdminMentorsRouteImport } from './routes/_authenticated/admin.mentors'
 import { Route as AuthenticatedAdminNotificationSettingsRouteImport } from './routes/_authenticated/admin.notification-settings'
 import { Route as AuthenticatedAdminPaymentSettingsRouteImport } from './routes/_authenticated/admin.payment-settings'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
@@ -456,6 +457,12 @@ const AuthenticatedAdminMembershipsRoute =
   AuthenticatedAdminMembershipsRouteImport.update({
     id: '/memberships',
     path: '/memberships',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMentorsRoute =
+  AuthenticatedAdminMentorsRouteImport.update({
+    id: '/mentors',
+    path: '/mentors',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminNotificationSettingsRoute =
@@ -860,6 +867,7 @@ export interface FileRoutesByFullPath {
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/memberships': typeof AuthenticatedAdminMembershipsRoute
+  '/admin/mentors': typeof AuthenticatedAdminMentorsRoute
   '/admin/notification-settings': typeof AuthenticatedAdminNotificationSettingsRoute
   '/admin/payment-settings': typeof AuthenticatedAdminPaymentSettingsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
@@ -978,6 +986,7 @@ export interface FileRoutesByTo {
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/admin/media': typeof AuthenticatedAdminMediaRoute
   '/admin/memberships': typeof AuthenticatedAdminMembershipsRoute
+  '/admin/mentors': typeof AuthenticatedAdminMentorsRoute
   '/admin/notification-settings': typeof AuthenticatedAdminNotificationSettingsRoute
   '/admin/payment-settings': typeof AuthenticatedAdminPaymentSettingsRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
@@ -1100,6 +1109,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
   '/_authenticated/admin/media': typeof AuthenticatedAdminMediaRoute
   '/_authenticated/admin/memberships': typeof AuthenticatedAdminMembershipsRoute
+  '/_authenticated/admin/mentors': typeof AuthenticatedAdminMentorsRoute
   '/_authenticated/admin/notification-settings': typeof AuthenticatedAdminNotificationSettingsRoute
   '/_authenticated/admin/payment-settings': typeof AuthenticatedAdminPaymentSettingsRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
@@ -1222,6 +1232,7 @@ export interface FileRouteTypes {
     | '/admin/integrations'
     | '/admin/media'
     | '/admin/memberships'
+    | '/admin/mentors'
     | '/admin/notification-settings'
     | '/admin/payment-settings'
     | '/admin/payments'
@@ -1340,6 +1351,7 @@ export interface FileRouteTypes {
     | '/admin/integrations'
     | '/admin/media'
     | '/admin/memberships'
+    | '/admin/mentors'
     | '/admin/notification-settings'
     | '/admin/payment-settings'
     | '/admin/payments'
@@ -1461,6 +1473,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/integrations'
     | '/_authenticated/admin/media'
     | '/_authenticated/admin/memberships'
+    | '/_authenticated/admin/mentors'
     | '/_authenticated/admin/notification-settings'
     | '/_authenticated/admin/payment-settings'
     | '/_authenticated/admin/payments'
@@ -1995,6 +2008,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminMembershipsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/mentors': {
+      id: '/_authenticated/admin/mentors'
+      path: '/mentors'
+      fullPath: '/admin/mentors'
+      preLoaderRoute: typeof AuthenticatedAdminMentorsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/notification-settings': {
       id: '/_authenticated/admin/notification-settings'
       path: '/notification-settings'
@@ -2421,6 +2441,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminIntegrationsRoute: typeof AuthenticatedAdminIntegrationsRoute
   AuthenticatedAdminMediaRoute: typeof AuthenticatedAdminMediaRoute
   AuthenticatedAdminMembershipsRoute: typeof AuthenticatedAdminMembershipsRoute
+  AuthenticatedAdminMentorsRoute: typeof AuthenticatedAdminMentorsRoute
   AuthenticatedAdminNotificationSettingsRoute: typeof AuthenticatedAdminNotificationSettingsRoute
   AuthenticatedAdminPaymentSettingsRoute: typeof AuthenticatedAdminPaymentSettingsRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
@@ -2479,6 +2500,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminIntegrationsRoute: AuthenticatedAdminIntegrationsRoute,
   AuthenticatedAdminMediaRoute: AuthenticatedAdminMediaRoute,
   AuthenticatedAdminMembershipsRoute: AuthenticatedAdminMembershipsRoute,
+  AuthenticatedAdminMentorsRoute: AuthenticatedAdminMentorsRoute,
   AuthenticatedAdminNotificationSettingsRoute:
     AuthenticatedAdminNotificationSettingsRoute,
   AuthenticatedAdminPaymentSettingsRoute:

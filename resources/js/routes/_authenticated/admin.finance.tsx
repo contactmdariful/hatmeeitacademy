@@ -40,7 +40,7 @@ function FinancePage() {
   const max = Math.max(1, ...(d?.daily ?? []).map((x) => x.amount));
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="max-w-[1440px] space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Finance & reports</h1>
         <p className="text-sm text-muted-foreground">Figures come only from gateway-verified orders, recorded adjustments and mentor payouts. Dates use Dhaka time.</p>

@@ -19,17 +19,16 @@ function GradingPage() {
   const [status, setStatus] = useState<"submitted" | "graded">("submitted");
   const q = useQuery(learnq.submissions(status));
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="max-w-[1440px] space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Assignments</h1>
         <p className="text-sm text-muted-foreground">Review and grade student submissions. Mentors only see their assigned courses.</p>
       </div>
-      <Select value={status} onValueChange={(v) => setStatus(v as any)}>
-        <SelectTrigger className="max-w-xs"><SelectValue /></SelectTrigger>
-        <SelectContent><SelectItem value="submitted">Waiting for review</SelectItem><SelectItem value="graded">Graded</SelectItem></SelectContent>
-      </Select>
+      <div role="tablist" className="flex flex-wrap gap-2">
+        {([["submitted", "Waiting for review"], ["graded", "Graded"]] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={status === id} onClick={() => setStatus(id)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${status === id ? "bg-gradient-to-br from-[#FF8A2A] to-[#FF5B14] text-white shadow" : "border border-border bg-card text-muted-foreground hover:text-[#E24E0B]"}`}>{label}{id === "submitted" && status === "submitted" && q.data?.length ? <span className="ml-1.5 rounded-full bg-white/30 px-1.5 text-[11px]">{q.data.length}</span> : null}</button>)}
+      </div>
       {q.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-      {q.data?.length === 0 && <p className="text-sm text-muted-foreground">Nothing here.</p>}
+      {q.data?.length === 0 && <p className="v5-card p-10 text-center text-sm text-muted-foreground">{status === "submitted" ? "No submissions are waiting. New student assignments will appear here." : "No graded submissions yet."}</p>}
       <div className="space-y-4">{(q.data ?? []).map((s) => <SubmissionCard key={s.id} s={s} />)}</div>
     </div>
   );
@@ -46,7 +45,7 @@ function SubmissionCard({ s }: { s: any }) {
     onError: (e: Error) => toast.error(e.message),
   });
   return (
-    <div className="rounded-lg border border-border p-4">
+    <div className="v5-card p-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="flex-1 font-medium">{s.student?.full_name} <span className="text-xs text-muted-foreground">· {s.student?.email ?? s.student?.phone}</span></p>
         <Badge variant={s.status === "graded" ? "default" : "secondary"}>{s.status === "graded" ? `Graded ${s.grade}` : "New"}</Badge>

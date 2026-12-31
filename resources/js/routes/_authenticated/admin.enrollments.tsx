@@ -47,7 +47,7 @@ function EnrollmentsPage() {
   });
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="max-w-[1440px] space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Enrollments</h1>
         <p className="text-sm text-muted-foreground">Who has access to which course. Free courses enroll automatically; paid access can be granted here until online payment launches.</p>

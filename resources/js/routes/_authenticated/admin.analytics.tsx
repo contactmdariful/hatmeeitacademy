@@ -17,7 +17,7 @@ function Analytics() {
   const o = useQuery(aq.overview());
   const [cid, setCid] = useState("");
   const d = useQuery(aq.course(cid));
-  return <div className="mx-auto max-w-5xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <SettingsHeader title="Learning analytics" description="See which courses students finish, and the lesson where they stop." />
     {o.isLoading ? <Loader2 className="animate-spin" /> : <>
       <Stat label="Students who studied in the last 7 days" value={o.data?.active_students_7d ?? 0} />

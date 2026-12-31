@@ -22,7 +22,7 @@ function ExamsAdmin() {
   const courses = useQuery({ queryKey: ["admin", "exam-courses"], queryFn: () => adminBatches() });
   const [cid, setCid] = useState("");
   const [tab, setTab] = useState<"exams" | "bank">("exams");
-  return <div className="mx-auto max-w-5xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <SettingsHeader title="Exams & question bank" description="Build a bank of questions per course, then create timed exams that draw random questions from it. Grading and the timer run on the server." />
     <select className="h-10 w-full max-w-md rounded-md border border-input bg-background px-3 text-sm" value={cid} onChange={(e) => setCid(e.target.value)}>
       <option value="">Choose a course…</option>{courses.data?.courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>

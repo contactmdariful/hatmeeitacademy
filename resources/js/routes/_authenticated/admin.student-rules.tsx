@@ -23,7 +23,7 @@ function Page() {
   const [s, setS] = useState<StudentRules>(data);
   useEffect(() => setS(data), [data]);
   const m = useMutation({ mutationFn: () => saveStudentRules(s), onSuccess: () => { toast.success("Saved"); void qc.invalidateQueries({ queryKey: ["admin", "student-rules"] }); void qc.invalidateQueries({ queryKey: ["me", "rewards"] }); }, onError: (e: Error) => toast.error(e.message) });
-  return <div className="mx-auto max-w-3xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <SettingsHeader title="Student rules" description="Protect paid content from account sharing, and motivate students." />
     <Section title="Device limit" description="When a student signs in on more devices than allowed, the oldest device is signed out. 0 = no limit. Applies to students only.">
       <div className="max-w-[180px] space-y-1"><Label>Devices at once</Label><Input type="number" min={0} max={10} value={s.device_limit} onChange={(e) => setS({ ...s, device_limit: Number(e.target.value) })} /></div>

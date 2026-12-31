@@ -27,7 +27,7 @@ function ImportExport() {
   const batches = (meta.data?.batches ?? []).filter((b) => b.course_id === cid);
   const ex = useMutation({ mutationFn: exportCsv, onSuccess: (r) => downloadText(r.filename, r.csv), onError: (e: Error) => toast.error(e.message) });
   const imp = useMutation({ mutationFn: () => bulkEnroll({ courseId: cid, batchId: bid || undefined, csv, createMissing: create }), onSuccess: (r) => { setRes(r); toast.success(`Enrolled ${r.enrolled}, created ${r.created}`); }, onError: (e: Error) => toast.error(e.message) });
-  return <div className="mx-auto max-w-4xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <SettingsHeader title="Import & export" description="Download your data as CSV, or enroll many students at once." />
     <Section title="Export" description="Opens in Excel / Google Sheets.">
       <div className="flex flex-wrap gap-2">{(["students", "enrollments", "orders"] as const).map((k) => <Button key={k} variant="outline" disabled={ex.isPending} onClick={() => ex.mutate({ kind: k, courseId: k === "enrollments" && cid ? cid : undefined })} className="capitalize"><Download className="h-4 w-4" />{k}{k === "enrollments" && cid ? " (selected course)" : ""}</Button>)}</div>

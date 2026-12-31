@@ -29,7 +29,7 @@ function BundlesAdmin() {
   const qc = useQueryClient();
   const [edit, setEdit] = useState<Draft | null>(null);
   const del = useMutation({ mutationFn: (id: string) => deleteBundle(id), onSuccess: (r) => { toast.success(r.archived ? "Bundle has sales, so it was archived instead" : "Bundle deleted"); void qc.invalidateQueries({ queryKey: ["admin", "bundles"] }); }, onError: (e: Error) => toast.error(e.message) });
-  return <div className="mx-auto max-w-5xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <SettingsHeader title="Course bundles" description="Sell 2 or more courses together at one lower price. Buyers get every course in the bundle. Public page: /bundles" />
     <Section title={`${data.bundles.length} bundle${data.bundles.length === 1 ? "" : "s"}`} actions={<Button size="sm" onClick={() => setEdit({ course_ids: [], status: "draft", price: 0 })}><Plus className="h-4 w-4" />New bundle</Button>}>
       {data.bundles.length ? <div className="grid gap-3 sm:grid-cols-2">{data.bundles.map((b) => <div key={b.id} className="rounded-xl border border-border p-4">

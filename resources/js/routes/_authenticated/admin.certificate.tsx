@@ -24,7 +24,7 @@ function Page() {
   useEffect(() => setD(data), [data]);
   const m = useMutation({ mutationFn: () => saveCertificateDesign(d), onSuccess: () => { toast.success("Saved — applies to all certificates, including ones already issued"); void qc.invalidateQueries({ queryKey: ["public", "certificate-design"] }); }, onError: (e: Error) => toast.error(e.message) });
   const f = (k: keyof CertDesign, label: string, ph = "") => <div className="space-y-1"><Label>{label}</Label><Input value={String(d[k] ?? "")} placeholder={ph} onChange={(e) => setD({ ...d, [k]: e.target.value })} /></div>;
-  return <div className="mx-auto max-w-4xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <SettingsHeader title="Certificate design" description="Wording, colour, logo and signer. Changes apply to every certificate, including ones already issued." />
     <Section title="Preview" description=""><CertificateView d={d} name="Rahim Uddin" course="Landing Page Development Mastery Course" date="16 December 2026" code="HTM-DEMO-0001" /></Section>
     <Section title="Details" description="">

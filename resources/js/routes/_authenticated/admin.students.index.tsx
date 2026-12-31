@@ -33,18 +33,18 @@ function StudentsPage() {
   useEffect(() => { sessionStorage.setItem("admin-students-seg", segment); }, [segment]);
   const q = useQuery(studentsQuery({ search: term, segment, page, pageSize: PAGE }));
   const pages = pageCount(q.data?.total ?? 0, PAGE);
-  return <div className="max-w-6xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><h1 className="text-2xl font-bold">Students</h1><p className="text-sm text-muted-foreground">Registered means an account exists. Enrolled means at least one active, unexpired course access. Staff accounts are not listed.</p></div>
       {me.permissions.includes("students.manage") && <CreateStudent />}
     </div>
     <PanelKpis kind="students" />
     <div className="flex flex-wrap items-center gap-2">
-      {studentSegments.map(s => <Button key={s} size="sm" variant={segment === s ? "default" : "outline"} aria-pressed={segment === s} onClick={() => { setSegment(s); setPage(1); }}>{segmentLabels[s]}</Button>)}
+      {studentSegments.map(s => <Button key={s} size="sm" className="rounded-full font-bold" variant={segment === s ? "default" : "outline"} aria-pressed={segment === s} onClick={() => { setSegment(s); setPage(1); }}>{segmentLabels[s]}</Button>)}
       <Input aria-label="Search students" placeholder="Search name, email or phone" value={search} onChange={e => setSearch(e.target.value)} className="ml-auto w-full sm:w-72" />
     </div>
     {q.isError ? <div className="rounded-lg border border-destructive p-6 text-sm"><p>{(q.error as Error).message}</p><Button size="sm" variant="outline" className="mt-3" onClick={() => q.refetch()}>Try again</Button></div> :
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="v5-card overflow-x-auto">
       <Table>
         <TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Registered</TableHead><TableHead>Enrollment</TableHead><TableHead>Account</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>

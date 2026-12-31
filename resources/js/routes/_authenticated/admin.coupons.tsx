@@ -44,7 +44,7 @@ function CouponsPage() {
   const qc = useQueryClient();
   const [edit, setEdit] = useState<Draft | null>(null);
   const del = useMutation({ mutationFn: (id: string) => deleteCoupon(id), onSuccess: (r) => { toast.success(r.deactivated ? "Coupon was used before, so it was turned off instead" : "Coupon deleted"); void qc.invalidateQueries({ queryKey: ["admin", "coupons"] }); }, onError: (e: Error) => toast.error(e.message) });
-  return <div className="mx-auto max-w-5xl space-y-5">
+  return <div className="max-w-[1440px] space-y-5">
     <SettingsHeader title="Coupons" description="Discount codes students type at checkout. Limit by course, dates, total uses and uses per student." />
     <Section title={`${data.coupons.length} coupon${data.coupons.length === 1 ? "" : "s"}`} actions={<Button size="sm" onClick={() => setEdit({ ...blank })}><Plus className="h-4 w-4" />New coupon</Button>}>
       {data.coupons.length ? <div className="overflow-x-auto"><table className="w-full text-sm">
