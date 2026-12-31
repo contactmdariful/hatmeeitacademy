@@ -9,7 +9,8 @@ import {
   HeadContent,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
+import { toast } from "sonner";
 
 // Not needed for first paint: load after the page shell so they stay out of the entry bundle.
 const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
@@ -18,7 +19,7 @@ const TrackingManager = lazy(() => import("@/components/site/Tracking").then((m)
 
 import { diagnostic } from "../lib/error-diagnostics";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, revalidateSession } from "@/integrations/supabase/client";
 import { pq } from "@/lib/public.functions";
 import { siteSettingsQuery } from "@/lib/site.functions";
 import { parseThemeSettings } from "@/lib/theme-rules";
@@ -160,6 +161,7 @@ function RootComponent() {
       <AppMode />
       <ServerHeadCleanup />
       <NavProgress />
+      <SessionWatcher />
       <Outlet />
       <Suspense fallback={null}>
         <Toaster theme="dark" position="top-center" />
@@ -220,6 +222,40 @@ function ServerHeadCleanup() {
     o.observe(document.head, { childList: true });
     return () => o.disconnect();
   }, []);
+  return null;
+}
+
+/**
+ * Keeps the login alive while a page stays open, and notices when it has expired (long idle, phone asleep).
+ * Instead of a broken page, the person is sent to sign in again and brought back to where they were.
+ */
+function SessionWatcher() {
+  const router = useRouter();
+  const protectedPage = useRouterState({ select: (s) => s.matches.some((m) => m.routeId.startsWith("/_authenticated")) });
+  const away = useRef(0);
+  useEffect(() => {
+    if (!protectedPage) return;
+    let busy = false;
+    const check = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        if (await revalidateSession()) return;
+        const here = window.location.pathname + window.location.search;
+        toast.error("আপনার সেশন শেষ হয়ে গেছে। আবার সাইন ইন করুন।");
+        void router.navigate({ to: here.startsWith("/admin") ? "/admin-login" : "/login", search: { redirect: here } as never, replace: true });
+      } catch { /* offline: try again next time */ } finally { busy = false; }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "hidden") { away.current = Date.now(); return; }
+      if (away.current && Date.now() - away.current > 3 * 60_000) void check();
+      away.current = 0;
+    };
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void check(); }, 8 * 60_000);
+    window.addEventListener("hm:unauthorized", check);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { window.clearInterval(timer); window.removeEventListener("hm:unauthorized", check); document.removeEventListener("visibilitychange", onVisible); };
+  }, [protectedPage, router]);
   return null;
 }
 

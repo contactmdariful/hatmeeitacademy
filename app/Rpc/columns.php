@@ -60,6 +60,7 @@ return [
 "updated_at" => "ts"
 ],
 "courses" => [
+"enrollment_closed" => "bool",
 "page_sections" => "json",
 "price" => "num",
 "sale_price" => "num",

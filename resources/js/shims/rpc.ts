@@ -28,19 +28,23 @@ export async function rpc<T = unknown>(id: string, data?: unknown, init?: { keep
     }
   }
   if (isForm) (data as FormData).set("id", id);
-  const res = await fetch("/_rpc", {
+  const send = () => fetch("/_rpc", {
     keepalive: init?.keepalive,
     method: "POST",
     credentials: "same-origin",
     headers: { ...(isForm ? {} : { "Content-Type": "application/json" }), Accept: "application/json", "X-XSRF-TOKEN": xsrf(), "X-Requested-With": "XMLHttpRequest" },
     body: isForm ? (data as FormData) : JSON.stringify({ id, data: data ?? null }),
   });
+  let res = await send();
+  // A stale page token (419) is replaced by the cookie on that very response: one quiet retry fixes it.
+  if (res.status === 419 && !isForm) res = await send();
   let body: { result?: T; error?: { message?: string; status?: number; redirect?: string } } | null = null;
   try {
     body = await res.json();
   } catch {
     /* non-JSON error page */
   }
+  if ((res.status === 401 || res.status === 419) && !id.startsWith("auth:") && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("hm:unauthorized"));
   if (!res.ok || body?.error) {
     throw new RpcError(body?.error?.message || `Request failed (${res.status})`, body?.error?.status || res.status);
   }

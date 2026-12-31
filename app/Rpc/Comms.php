@@ -181,31 +181,59 @@ class Comms
         return $out;
     }
 
-    /** Called only after a successful enrollment write. Failure must never undo enrollment. */
+    /**
+     * Called only after a successful enrollment write. Failure must never undo enrollment.
+     * Tells the student on WhatsApp, then alerts staff on each channel the admin has switched on
+     * (email, WhatsApp, SMS), every channel with its own recipient list. Each send happens once per enrollment.
+     */
     public static function staffEnrollment(string $enrollmentId): void
     {
         try {
             $e = DB::table('enrollments as e')->leftJoin('courses as c', 'c.id', '=', 'e.course_id')->leftJoin('profiles as p', 'p.id', '=', 'e.user_id')->where('e.id', $enrollmentId)
-                ->first(['e.id', 'e.user_id', 'e.status', 'e.expires_at', 'e.source', 'c.title', 'p.full_name', 'p.email']);
-            $tpl = DB::table('message_templates')->where('key', 'staff_enrollment')->where('channel', 'email')->first(['subject', 'body', 'is_active']);
+                ->first(['e.id', 'e.user_id', 'e.status', 'e.expires_at', 'e.source', 'c.title', 'p.full_name', 'p.email', 'p.phone']);
             if (! $e || $e->status !== 'active' || ($e->expires_at && \Carbon\CarbonImmutable::parse($e->expires_at, 'UTC')->lte(now('UTC')))) {
                 return;
             }
             \App\Support\WhatsApp::event('enrollment', $e->user_id, "enrollment:{$e->id}:whatsapp", ['course' => (string) ($e->title ?? 'Course')]);
-            if (! $tpl || ! $tpl->is_active) {
+            $tpl = DB::table('message_templates')->where('key', 'staff_enrollment')->where('channel', 'email')->first(['subject', 'body', 'is_active']);
+            $cfg = $tpl ? json_decode($tpl->body, true) : null;
+            if (! is_array($cfg)) {
                 return;
             }
-            $cfg = json_decode($tpl->body, true);
-            if (! is_array($cfg) || empty($cfg['recipients']) || empty($cfg['message'])) {
-                return;
+            $vars = ['student_name' => $e->full_name ?? 'Student', 'student_email' => $e->email ?? 'Not provided', 'student_phone' => $e->phone ?: 'Not provided', 'item' => $e->title ?? 'Course',
+                'source' => $e->source, 'url' => self::siteOrigin().'/admin/enrollments'];
+
+            if ($tpl->is_active && ! empty($cfg['recipients']) && ! empty($cfg['message'])) {
+                foreach (array_unique(array_map(fn ($r) => strtolower(trim($r)), $cfg['recipients'])) as $to) {
+                    try {
+                        $row = self::enqueue(['event_key' => "staff_enrollment:{$e->id}:{$to}", 'channel' => 'email', 'template_key' => 'staff_enrollment', 'user_id' => $e->user_id, 'recipient' => $to,
+                            'subject' => self::render($tpl->subject, $vars), 'body' => self::render($cfg['message'], $vars)]);
+                        if ($row) {
+                            self::deliver($row);
+                        }
+                    } catch (\Throwable $x) {
+                        report($x);
+                    }
+                }
             }
-            $vars = ['student_name' => $e->full_name ?? 'Student', 'student_email' => $e->email ?? 'Not provided', 'item' => $e->title ?? 'Course', 'source' => $e->source,
-                'url' => self::siteOrigin().'/admin/enrollments'];
-            foreach (array_unique(array_map(fn ($r) => strtolower(trim($r)), $cfg['recipients'])) as $to) {
-                $row = self::enqueue(['event_key' => "staff_enrollment:{$e->id}:{$to}", 'channel' => 'email', 'template_key' => 'staff_enrollment', 'user_id' => $e->user_id, 'recipient' => $to,
-                    'subject' => self::render($tpl->subject, $vars), 'body' => self::render($cfg['message'], $vars)]);
-                if ($row) {
-                    self::deliver($row);
+            $wa = $cfg['whatsapp'] ?? [];
+            if (! empty($wa['enabled']) && ! empty($wa['numbers']) && ! empty($wa['message'])) {
+                foreach (array_unique((array) $wa['numbers']) as $num) {
+                    \App\Support\WhatsApp::queueStaff('staff_enrollment', "staff_enrollment:{$e->id}:wa:{$num}", (string) $num, self::render($wa['message'], $vars));
+                }
+            }
+            $sms = $cfg['sms'] ?? [];
+            if (! empty($sms['enabled']) && ! empty($sms['numbers']) && ! empty($sms['message'])) {
+                foreach (array_unique((array) $sms['numbers']) as $num) {
+                    try {
+                        $row = self::enqueue(['event_key' => "staff_enrollment:{$e->id}:sms:{$num}", 'channel' => 'sms', 'template_key' => 'staff_enrollment', 'user_id' => $e->user_id, 'recipient' => (string) $num,
+                            'subject' => '', 'body' => mb_substr(self::render($sms['message'], $vars), 0, 1000)]);
+                        if ($row) {
+                            self::deliver($row);
+                        }
+                    } catch (\Throwable $x) {
+                        report($x);
+                    }
                 }
             }
         } catch (\Throwable $e) {

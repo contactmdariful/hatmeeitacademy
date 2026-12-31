@@ -126,11 +126,11 @@ class BatchHandlers
     {
         self::need($c, 'courses.update');
         $id = self::uuid($d['id'] ?? null);
-        // Sessions of the batch stay, but become course-wide so nothing silently disappears.
-        DB::transaction(function () use ($id) {
-            DB::table('live_sessions')->where('batch_id', $id)->update(['batch_id' => null]);
-            DB::table('batches')->where('id', $id)->delete();
-        });
+        // A batch with students or classes is never deleted: its classes would otherwise turn course-wide and leak to other batches.
+        if (DB::table('batch_students')->where('batch_id', $id)->exists() || DB::table('live_sessions')->where('batch_id', $id)->exists()) {
+            throw new RpcException('এই ব্যাচে স্টুডেন্ট বা ক্লাস আছে, তাই ডিলিট করা যাবে না। এর বদলে ব্যাচটি "Completed" (বন্ধ) করে দিন।', 422);
+        }
+        DB::table('batches')->where('id', $id)->delete();
         return ['ok' => true];
     }
 

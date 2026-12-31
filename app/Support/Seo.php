@@ -103,6 +103,8 @@ class Seo
             $seo['description'] = $c->seo_description ?: ($c->subtitle ?: $c->title);
             $seo['type'] = 'product';
             $image = $c->cover_url ?: null;
+            // The page's biggest picture: let the browser start fetching it from the HTML, before any script runs.
+            $seo['preload'] = $c->cover_url && preg_match('#^(https://|/media/)#i', (string) $c->cover_url) ? (string) $c->cover_url : null;
             $price = $c->sale_price ?? $c->price;
             $seo['jsonld'][] = ['@context' => 'https://schema.org', '@type' => 'Course', 'name' => $c->title, 'description' => self::plain($seo['description'], 300), 'provider' => $org,
                 'offers' => ['@type' => 'Offer', 'price' => (float) $price, 'priceCurrency' => 'BDT', 'category' => (float) $price > 0 ? 'Paid' : 'Free']];

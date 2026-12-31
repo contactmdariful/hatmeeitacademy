@@ -149,7 +149,7 @@ class DataHandlers
                 if ($had) {
                     $res['already']++;
                 } else {
-                    DB::transaction(fn () => Grants::course($uid, $cid, null, 'manual', 'Bulk enrollment'));
+                    DB::transaction(fn () => Grants::course($uid, $cid, null, 'manual', 'Bulk enrollment', ! $bid));
                     $res['enrolled']++;
                 }
                 if ($bid && ! DB::table('batch_students as bs')->join('batches as b', 'b.id', '=', 'bs.batch_id')->where('b.course_id', $cid)->where('bs.user_id', $uid)->exists()) {

@@ -357,17 +357,22 @@ class AdminHandlers
     private const STAFF_KEY = 'staff_enrollment';
     private const STAFF_DEFAULTS = ['enabled' => false, 'recipients' => [], 'subject' => 'New enrollment — {{item}}',
         'message' => "A student has enrolled.\n\nStudent: {{student_name}}\nEmail: {{student_email}}\nCourse: {{item}}\nEnrollment type: {{source}}\n\nView enrollments: {{url}}\n\n— Hatmee IT Academy"];
+    private const STAFF_WA_MESSAGE = "🎉 নতুন enrollment!\n\nস্টুডেন্ট: {{student_name}}\nফোন: {{student_phone}}\nকোর্স: {{item}}\nধরন: {{source}}\n\n{{url}}";
+    private const STAFF_SMS_MESSAGE = 'Hatmee: new enrollment - {{student_name}} ({{student_phone}}) - {{item}}';
 
     private static function staffConfig(?object $row): array
     {
-        if (! $row) {
-            return self::STAFF_DEFAULTS;
-        }
-        $body = json_decode($row->body, true);
-        if (! is_array($body)) {
+        $body = $row ? json_decode($row->body, true) : [];
+        if ($row && ! is_array($body)) {
             throw new RpcException('Invalid staff email settings.');
         }
-        return ['enabled' => (bool) $row->is_active, 'recipients' => array_values($body['recipients'] ?? []), 'subject' => $row->subject, 'message' => (string) ($body['message'] ?? '')];
+        $chan = fn (string $k, string $msg) => ['enabled' => (bool) ($body[$k]['enabled'] ?? false), 'numbers' => array_values($body[$k]['numbers'] ?? []), 'message' => (string) (($body[$k]['message'] ?? '') ?: $msg)];
+        $base = $row ? ['enabled' => (bool) $row->is_active, 'recipients' => array_values($body['recipients'] ?? []), 'subject' => $row->subject, 'message' => (string) ($body['message'] ?? '')] : self::STAFF_DEFAULTS;
+        return $base + [
+            'whatsapp' => $chan('whatsapp', self::STAFF_WA_MESSAGE),
+            'sms' => $chan('sms', self::STAFF_SMS_MESSAGE),
+            'ready' => ['email' => \App\Rpc\Comms::emailConfigured(), 'sms' => \App\Rpc\Comms::smsConfigured(), 'whatsapp' => \App\Support\WhatsApp::config()['enabled']],
+        ];
     }
 
     public static function getStaffEmailSettings(Ctx $c): array
@@ -376,6 +381,23 @@ class AdminHandlers
             throw new RpcException('You do not have permission for this action.', 403);
         }
         return self::staffConfig(DB::table('message_templates')->where('key', self::STAFF_KEY)->where('channel', 'email')->first(['subject', 'body', 'is_active']));
+    }
+
+    /** Valid Bangladeshi mobile numbers only, normalised to 8801XXXXXXXXX, no duplicates. */
+    private static function staffNumbers($list, string $label): array
+    {
+        $out = [];
+        foreach ((array) $list as $n) {
+            $p = \App\Rpc\Comms::normalizePhone((string) $n);
+            if (! $p) {
+                throw new RpcException("{$label}: ‘".mb_substr((string) $n, 0, 20)."’ সঠিক মোবাইল নাম্বার নয় (যেমন 01XXXXXXXXX)।", 422);
+            }
+            $out[$p] = $p;
+        }
+        if (count($out) > 10) {
+            throw new RpcException("{$label}: সর্বোচ্চ ১০টি নাম্বার দেওয়া যায়।", 422);
+        }
+        return array_values($out);
     }
 
     public static function saveStaffEmailSettings(Ctx $c, $d): array
@@ -401,9 +423,23 @@ class AdminHandlers
         if ($enabled && ! $recipients) {
             throw new RpcException('Add at least one recipient before enabling alerts.', 422);
         }
+        $extra = [];
+        foreach (['whatsapp' => ['WhatsApp', self::STAFF_WA_MESSAGE, 4000], 'sms' => ['SMS', self::STAFF_SMS_MESSAGE, 1000]] as $k => [$label, $default, $max]) {
+            $on = (bool) ($d[$k]['enabled'] ?? false);
+            $msg = trim((string) ($d[$k]['message'] ?? '')) ?: $default;
+            $nums = self::staffNumbers($d[$k]['numbers'] ?? [], $label);
+            if ($on && ! $nums) {
+                throw new RpcException("{$label} চালু করার আগে অন্তত একটি নাম্বার দিন।", 422);
+            }
+            if (mb_strlen($msg) > $max) {
+                throw new RpcException("{$label} মেসেজ অনেক বড় (সর্বোচ্চ {$max} অক্ষর)।", 422);
+            }
+            $extra[$k] = ['enabled' => $on, 'numbers' => $nums, 'message' => $msg];
+        }
         DB::table('message_templates')->updateOrInsert(['key' => self::STAFF_KEY, 'channel' => 'email'],
-            ['name' => 'Staff enrollment alert', 'subject' => $subject, 'body' => json_encode(['recipients' => $recipients, 'message' => $message], JSON_UNESCAPED_UNICODE), 'is_active' => $enabled ? 1 : 0]);
-        LmsHandlers::audit($c->uid(), 'notification.staff_settings', 'message_template', self::STAFF_KEY, ['enabled' => $enabled, 'recipient_count' => count($recipients)]);
+            ['name' => 'Staff enrollment alert', 'subject' => $subject, 'body' => json_encode(['recipients' => $recipients, 'message' => $message] + $extra, JSON_UNESCAPED_UNICODE), 'is_active' => $enabled ? 1 : 0]);
+        LmsHandlers::audit($c->uid(), 'notification.staff_settings', 'message_template', self::STAFF_KEY, ['email' => $enabled, 'whatsapp' => $extra['whatsapp']['enabled'], 'sms' => $extra['sms']['enabled'],
+            'recipient_count' => count($recipients), 'whatsapp_numbers' => count($extra['whatsapp']['numbers']), 'sms_numbers' => count($extra['sms']['numbers'])]);
         return self::staffConfig(DB::table('message_templates')->where('key', self::STAFF_KEY)->where('channel', 'email')->first(['subject', 'body', 'is_active']));
     }
 }

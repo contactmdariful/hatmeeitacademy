@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Play, VolumeX } from "lucide-react";
-import { loadYouTube } from "@/lib/youtube-api";
+import { afterLoadIdle, loadYouTube } from "@/lib/youtube-api";
 import { trackCustom } from "@/components/site/Tracking";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -46,6 +46,8 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
     let cancelled = false;
     (async () => {
       try {
+        await afterLoadIdle();
+        if (cancelled) return;
         const YT = await loadYouTube();
         if (cancelled || !host.current) return;
         player.current = new YT.Player(host.current, {
@@ -142,7 +144,7 @@ export function PreviewPlayer({ videoId, start = 0, title, cover }: { videoId: s
 
         {/* Poster: stands in for the video until real frames play, and whenever it is paused. */}
         <div data-testid="preview-poster" className={`pointer-events-none absolute inset-0 z-[5] bg-black transition-opacity duration-500 ${poster ? "opacity-100" : "opacity-0"}`}>
-          {cover && <img src={cover} alt="" className="h-full w-full object-cover" />}
+          {cover && <img src={cover} alt="" width={960} height={540} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />}
         </div>
 
         <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 z-[6] h-[22%] bg-gradient-to-b from-black from-55% to-transparent transition-opacity duration-700 ${mask && shown ? "opacity-100" : "opacity-0"}`} />

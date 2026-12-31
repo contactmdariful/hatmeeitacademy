@@ -141,6 +141,21 @@ class WhatsApp
         }
     }
 
+    /** Queues a message to a staff number (not a student), if WhatsApp sending is switched on. Never throws. */
+    public static function queueStaff(string $kind, string $eventKey, string $phone, string $body): bool
+    {
+        try {
+            if (! self::config()['enabled'] || ! ($to = Comms::normalizePhone($phone))) {
+                return false;
+            }
+            return (bool) DB::table('whatsapp_messages')->insertOrIgnore(['id' => (string) Str::uuid(), 'event_key' => mb_substr($eventKey, 0, 191), 'kind' => $kind, 'user_id' => null,
+                'phone' => $to, 'body' => mb_substr($body, 0, 4000), 'next_attempt_at' => now(), 'created_at' => now()]);
+        } catch (\Throwable $e) {
+            report($e);
+            return false;
+        }
+    }
+
     /** Scheduler, every minute: sends a few queued messages, spaced out. */
     public static function dispatchDue(int $limit = 5, int $pauseSeconds = 3): int
     {

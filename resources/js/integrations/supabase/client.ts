@@ -26,6 +26,14 @@ function emit(e: Event) {
   listeners.forEach((l) => l(e, current ?? null));
 }
 
+/** Re-asks the server whether the login is still valid. Returns false (and signs the UI out) if it has expired. */
+export async function revalidateSession(): Promise<boolean> {
+  const had = !!current;
+  await load(true);
+  if (had && !current) emit("SIGNED_OUT");
+  return !!current;
+}
+
 const ok = { error: null as null | { message: string } };
 const fail = (e: unknown) => ({ error: { message: e instanceof Error ? e.message : String(e) } });
 

@@ -27,9 +27,10 @@ function BatchesPage() {
   const [attOf, setAttOf] = useState<Batch | null>(null);
   const refresh = () => void qc.invalidateQueries({ queryKey: ["admin"] });
   const del = useMutation({ mutationFn: deleteBatch, onSuccess: () => { toast.success("Batch deleted"); refresh(); }, onError: (e: Error) => toast.error(e.message) });
+  const close = useMutation({ mutationFn: (b: Batch) => saveBatch({ ...b, courseId: b.course_id, status: "completed" }), onSuccess: () => { toast.success("ব্যাচ বন্ধ হয়েছে। নতুন এনরোল আর এই ব্যাচে ঢুকবে না।"); refresh(); }, onError: (e: Error) => toast.error(e.message) });
   const liveCourses = (q.data?.courses ?? []).filter((c) => c.delivery !== "recorded");
   return <div className="mx-auto max-w-5xl space-y-5">
-    <SettingsHeader title="Batches" description="Live and hybrid courses run in batches. Students only see live classes of their own batch. Recorded courses need no batch." />
+    <SettingsHeader title="Batches" description="Live and hybrid courses run in batches. নতুন স্টুডেন্ট এনরোল করলে নিজে থেকেই চলমান/আসন্ন ব্যাচে যোগ হয়। এক ব্যাচের ক্লাস অন্য ব্যাচ দেখতে পায় না। ব্যাচ শেষ হলে ‘ব্যাচ বন্ধ করুন’ চাপুন, তারপর নতুন ব্যাচ খুললে নতুনরা সেখানে ঢুকবে।" />
     <Button onClick={() => setEdit({ status: "upcoming" })}><Plus className="h-4 w-4" />New batch</Button>
     {q.isLoading ? <Loader2 className="animate-spin" /> : !q.data?.batches.length ? <p className="text-sm text-muted-foreground">No batches yet. Set a course's delivery to Live or Hybrid, then create its first batch.</p> :
       <div className="grid gap-3 md:grid-cols-2">{q.data.batches.map((b) => <div key={b.id} className="admin-card space-y-3 p-4">
@@ -42,8 +43,9 @@ function BatchesPage() {
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => setStudentsOf(b)}><Users className="h-4 w-4" />Students</Button>
           <Button size="sm" variant="outline" onClick={() => setAttOf(b)}><CalendarCheck className="h-4 w-4" />Attendance</Button>
+          {b.status !== "completed" && <Button size="sm" variant="outline" disabled={close.isPending} onClick={() => { if (confirm("এই ব্যাচ বন্ধ করবেন? বর্তমান স্টুডেন্টরা আগের মতোই থাকবে, শুধু নতুন এনরোল আর এই ব্যাচে যোগ হবে না।")) close.mutate(b); }}>ব্যাচ বন্ধ করুন</Button>}
           <Button size="sm" variant="ghost" onClick={() => setEdit(b)}><Pencil className="h-4 w-4" /></Button>
-          <Button size="sm" variant="ghost" onClick={() => { if (confirm("Delete this batch? Its classes become course-wide.")) del.mutate(b.id); }}><Trash2 className="h-4 w-4" /></Button>
+          <Button size="sm" variant="ghost" title="স্টুডেন্ট বা ক্লাস থাকলে ডিলিট করা যায় না" onClick={() => { if (confirm("Delete this batch? (শুধু ফাঁকা ব্যাচ ডিলিট করা যায়)")) del.mutate(b.id); }}><Trash2 className="h-4 w-4" /></Button>
         </div>
       </div>)}</div>}
     {edit && <BatchForm draft={edit} courses={liveCourses} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />}

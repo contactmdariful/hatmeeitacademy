@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Heart } from "lucide-react";
@@ -20,6 +19,7 @@ export function WishlistButton({ courseId }: { courseId: string }) {
     onError: () => toast.error("Could not update your wishlist."),
   });
   if (!ready) return null;
-  if (!session) return <Button asChild variant="outline" className="w-full"><Link to="/login"><Heart />Sign in to save</Link></Button>;
+  // Signed-out visitors get no wishlist prompt: it sat right under Enroll and pulled them to /login instead of checkout.
+  if (!session) return null;
   return <Button variant="outline" className="w-full" aria-pressed={saved} disabled={m.isPending} onClick={() => m.mutate()}><Heart className={saved ? "fill-primary text-primary" : ""} />{saved ? "Saved to wishlist" : "Add to wishlist"}</Button>;
 }

@@ -32,6 +32,8 @@ return [
             ['key' => 'access_days', 'type' => 'number'],
             ['key' => 'duration_text', 'type' => 'text'],
             ['key' => 'mentor_ids', 'type' => 'mentors'],
+            ['key' => 'enrollment_closed', 'type' => 'switch'],
+            ['key' => 'enrollment_closed_note', 'type' => 'text', 'max' => 300],
             ['key' => 'is_featured', 'type' => 'switch'],
             ['key' => 'status', 'type' => 'select', 'options' => ['draft', 'review', 'published', 'scheduled', 'unpublished', 'archived']],
             ['key' => 'scheduled_at', 'type' => 'datetime'],

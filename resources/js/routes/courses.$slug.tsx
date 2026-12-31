@@ -7,10 +7,13 @@ import {
   MessagesSquare, MonitorPlay, ShieldCheck, Smartphone, Sparkles, User, Users,
 } from "lucide-react";
 import { PublicLayout } from "@/components/site/PublicLayout";
-import { Markdown } from "@/components/site/Markdown";
+import { lazy, Suspense } from "react";
+// Only the plain (non-designed) course page needs Markdown; keep its ~160 KB out of the designed page's first load.
+const Markdown = lazy(() => import("@/components/site/Markdown").then((m) => ({ default: m.Markdown })));
 import { discountPct, offerDaysLeft, Price } from "@/components/site/cards";
 import { RouteError, RouteNotFound } from "@/components/site/RouteStates";
 import { EnrollBox } from "@/components/site/EnrollBox";
+import { EnrollClosed } from "@/components/site/EnrollClosed";
 import { CourseReviews } from "@/components/site/CourseReviews";
 import { cq2 } from "@/lib/commerce.functions";
 import { WishlistButton } from "@/components/student/WishlistButton";
@@ -185,7 +188,7 @@ function CoursePage() {
               </div>
             )}
             <h2 className="mt-10 text-2xl font-bold">About this course</h2>
-            <div className="mt-4">{c.description ? <Markdown>{c.description}</Markdown> : <p className="text-muted-foreground">Details coming soon.</p>}</div>
+            <div className="mt-4">{c.description ? <Suspense fallback={<div className="h-24" />}><Markdown>{c.description}</Markdown></Suspense> : <p className="text-muted-foreground">Details coming soon.</p>}</div>
           </section>
 
           <section id="curriculum" className="scroll-mt-32 pt-12">
@@ -233,7 +236,7 @@ function CoursePage() {
                 <h2 className="text-2xl font-bold">আজই শুরু করুন আপনার growth journey</h2>
                 <p className="mt-2 text-sm text-muted-foreground">{c.title}{c.offer_label ? ` · ${c.offer_label}` : ""}</p>
               </div>
-              <Button asChild size="lg" className="shrink-0 rounded-full px-6 shadow-glow"><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{free ? "Enroll free" : "Enroll now"}</Link></Button>
+              {(c as any).enrollment_closed ? <EnrollClosed compact note={(c as any).enrollment_closed_note} /> : <Button asChild size="lg" className="cta-pulse shrink-0 rounded-full px-6 shadow-glow"><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{free ? "ফ্রি এনরোল করুন" : "এখনই এনরোল করুন"}</Link></Button>}
             </div>
           </section>
         </div>
@@ -243,7 +246,7 @@ function CoursePage() {
       <div data-mobile-enroll-bar className="scroll-surface fixed inset-x-0 bottom-0 z-30 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="min-w-0"><Price price={c.price} sale={c.sale_price} />{days != null && <p className="text-xs text-primary">Ends in {days}d</p>}</div>
-          <Button asChild className="shrink-0 rounded-full px-5"><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{free ? "Enroll free" : "Enroll now"}</Link></Button>
+          {(c as any).enrollment_closed ? <EnrollClosed compact note={(c as any).enrollment_closed_note} /> : <Button asChild className="cta-pulse shrink-0 rounded-full px-5"><Link to="/checkout/$slug" params={{ slug }} onClick={addToCart}>{free ? "ফ্রি এনরোল করুন" : "এখনই এনরোল করুন"}</Link></Button>}
         </div>
       </div>
     </PublicLayout>

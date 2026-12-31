@@ -234,6 +234,41 @@
 }
 @keyframes hm-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
+/* Enroll CTAs: a slow shine sweep over a soft glow pulse, so the button is the first thing the eye lands on. */
+@utility cta-pulse {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: hm-cta-glow 2.8s ease-in-out infinite;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: -80px;
+    width: 60px;
+    transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 38%), transparent);
+    animation: hm-cta-shine 2.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    &::after { animation: none; display: none; }
+  }
+}
+@keyframes hm-cta-shine { 0% { left: -80px; } 55%, 100% { left: 110%; } }
+@keyframes hm-cta-glow {
+  0%, 100% { box-shadow: var(--shadow-glow); }
+  50% { box-shadow: inset 0 1px 0 oklch(1 0 0 / 14%), 0 18px 44px -14px color-mix(in oklab, var(--primary) 85%, transparent); }
+}
+
+/* Soft raised surface for the course page's section cards. */
+@utility card-surface {
+  background-color: var(--card);
+  background-image: linear-gradient(165deg, color-mix(in oklab, var(--primary) 5%, var(--card)), var(--card) 65%);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 6%), 0 14px 30px -24px oklch(0 0 0 / 90%);
+}
+
 @utility shadow-surface { box-shadow: var(--shadow-surface); }
 @utility shadow-header { box-shadow: var(--shadow-header); }
 @layer base {
@@ -465,3 +500,12 @@ body[data-admin-shell="true"] [role="dialog"], body[data-student-shell="true"] [
 .student-shell .st-bar { background: oklch(0.94 0.008 265); }
 .student-shell .student-content .bg-card { background-color: var(--card); border-radius: 14px; }
 .student-shell .st-card .bg-card\/80, .student-shell .bg-background\/80 { background-color: var(--card); }
+/* Customer-care floating button */
+.hm-care-ring { border: 2px solid color-mix(in oklab, var(--primary) 70%, transparent); animation: hm-care-ring 2.4s ease-out infinite; pointer-events: none; }
+.hm-care-ring-2 { animation-delay: 1.2s; }
+.hm-care-icon { transform-origin: 50% 80%; animation: hm-care-wiggle 3.6s ease-in-out infinite; }
+.hm-care-menu { animation: hm-care-pop .18s ease-out; transform-origin: bottom left; }
+@keyframes hm-care-ring { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes hm-care-wiggle { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-12deg); } 80% { transform: rotate(10deg); } 85% { transform: rotate(-8deg); } 90% { transform: rotate(6deg); } }
+@keyframes hm-care-pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-care-ring, .hm-care-icon, .hm-care-menu { animation: none; } .hm-care-ring { display: none; } }
