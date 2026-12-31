@@ -13,6 +13,14 @@ export type DashboardStats = {
   enrollmentSeries?: { day: string; count: number }[]; revenueSeries?: { day: string; count: number }[];
 };
 
+export type DashboardInsights = {
+  progress?: { completed: number; inProgress: number; notStarted: number; total: number };
+  journey?: { active7: number; completedStudents: number };
+  orderStatus?: Record<string, number>;
+  courses?: { id: string; title: string; price: number; enrolled: number; completed: number }[];
+  ops?: Record<string, number>;
+};
+
 export const getDashboardDetails = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ from: z.string(), to: z.string() }).refine(v => validRange(v.from, v.to), "Invalid date range").parse(input))
@@ -45,6 +53,6 @@ export const getDashboardDetails = createServerFn({ method: "GET" })
     if (stats.enrollmentSeries) stats.enrollmentSeries = fillDays(stats.enrollmentSeries, data.from, data.to);
     if (stats.revenueSeries) stats.revenueSeries = fillDays(stats.revenueSeries, data.from, data.to);
     const pick = (r: any) => { const v = (r?.data ?? {}) as DashboardStats; return { newRegistrations: v.newRegistrations, newEnrollments: v.newEnrollments, orders: v.orders, revenue: v.revenue }; };
-    return { capabilities, from: data.from, to: data.to, stats, month: { cur: pick(curRes), prev: pick(prevRes) }, users: ((users ?? []) as any[]).map(u => ({ id: u.id as string, full_name: u.full_name as string, email: u.email as string | null, status: u.status as string, created_at: u.created_at as string })), orders: orders ?? [], classes: classes ?? [], activity: activity ?? [] };
+    return { capabilities, insights: {} as DashboardInsights, from: data.from, to: data.to, stats, month: { cur: pick(curRes), prev: pick(prevRes) }, users: ((users ?? []) as any[]).map(u => ({ id: u.id as string, full_name: u.full_name as string, email: u.email as string | null, status: u.status as string, created_at: u.created_at as string })), orders: orders ?? [], classes: classes ?? [], activity: activity ?? [] };
   });
 export const dashboardDetailsQuery = (from: string, to: string) => queryOptions({ queryKey: ["admin", "dashboard-details", from, to], queryFn: () => getDashboardDetails({ data: { from, to } }), refetchInterval: 60_000 });

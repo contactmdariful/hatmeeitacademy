@@ -110,6 +110,40 @@ class AdminHandlers
         return $out;
     }
 
+    /** Extra dashboard blocks: student journey, course progress, order status, course performance, attention counts. Each block only when the admin may see its data. */
+    private static function insights(Ctx $c, string $start, string $end): array
+    {
+        $out = [];
+        if ($c->can('enrollments.view')) {
+            $active = DB::table('enrollments')->where('status', 'active');
+            $total = (clone $active)->count();
+            $done = (clone $active)->whereNotNull('completed_at')->count();
+            $started = (clone $active)->whereNull('completed_at')->whereExists(fn ($q) => $q->select(DB::raw(1))->from('lesson_progress as p')->whereColumn('p.user_id', 'enrollments.user_id')->whereColumn('p.course_id', 'enrollments.course_id'))->count();
+            $out['progress'] = ['completed' => $done, 'inProgress' => $started, 'notStarted' => max(0, $total - $done - $started), 'total' => $total];
+            $out['journey'] = [
+                'active7' => (int) DB::table('lesson_progress')->where('completed_at', '>=', now()->subDays(7))->distinct()->count('user_id'),
+                'completedStudents' => (int) DB::table('enrollments')->whereNotNull('completed_at')->distinct()->count('user_id'),
+            ];
+        }
+        if ($c->can('payments.view')) {
+            $rows = DB::table('orders')->where('created_at', '>=', $start)->where('created_at', '<', $end)->selectRaw('status, count(*) n')->groupBy('status')->get();
+            $out['orderStatus'] = $rows->mapWithKeys(fn ($r) => [(string) $r->status => (int) $r->n])->all();
+        }
+        if ($c->can('courses.view') && $c->can('enrollments.view')) {
+            $out['courses'] = DB::table('courses as co')->leftJoin('enrollments as e', function ($j) {
+                $j->on('e.course_id', '=', 'co.id')->where('e.status', '=', 'active');
+            })->where('co.status', 'published')->groupBy('co.id', 'co.title', 'co.price', 'co.sale_price')->orderByRaw('count(e.id) desc')->limit(6)
+                ->selectRaw('co.id, co.title, co.price, co.sale_price, count(e.id) enrolled, sum(e.completed_at is not null) done')->get()
+                ->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'price' => (float) ($r->sale_price ?? $r->price), 'enrolled' => (int) $r->enrolled, 'completed' => (int) $r->done])->all();
+        }
+        try {
+            $out['ops'] = FinanceHandlers::getOpsOverview($c);
+        } catch (\Throwable $e) {
+            $out['ops'] = [];
+        }
+        return $out;
+    }
+
     public static function getDashboardDetails(Ctx $c, $d): array
     {
         if (! $c->can('dashboard.view')) {
@@ -150,7 +184,7 @@ class AdminHandlers
             ->get(['l.id', 'l.title', 'l.starts_at', 'l.duration_minutes', 'l.join_url', 'co.title as ct'])
             ->map(fn ($l) => Shape::row('live_sessions', $l, ['id', 'title', 'starts_at', 'duration_minutes', 'join_url']) + ['course' => $l->ct !== null ? ['title' => $l->ct] : null])->all() : [];
         $activity = $cap['activity'] ? Shape::rows('audit_logs', DB::table('audit_logs')->orderByDesc('created_at')->orderByDesc('id')->limit(5)->get(['id', 'action', 'entity_type', 'created_at'])) : [];
-        return ['capabilities' => $cap, 'from' => $from, 'to' => $to, 'stats' => (object) $stats,
+        return ['capabilities' => $cap, 'insights' => (object) self::insights($c, $s, $e), 'from' => $from, 'to' => $to, 'stats' => (object) $stats,
             'month' => ['cur' => (object) $pick($today->format('Y-m-01'), $today->format('Y-m-d')), 'prev' => (object) $pick($prevStart->format('Y-m-d'), $prevTo->format('Y-m-d'))],
             'users' => $users, 'orders' => $orders, 'classes' => $classes, 'activity' => $activity];
     }

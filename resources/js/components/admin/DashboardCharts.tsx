@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartNoAxesCombined } from "lucide-react";
 import { finq } from "@/lib/finance.functions";
 import { formatBdt } from "@/lib/format";
@@ -14,4 +14,21 @@ export function DashboardRevenue({ from, to }: { from: string; to: string }) {
 export function RevenueChart({ rows }: { rows: { day: string; count: number }[] }) {
   if (!rows.some(r => r.count > 0)) return <div className="flex h-48 flex-col items-center justify-center gap-3 border-b border-dashed border-border text-muted-foreground"><ChartNoAxesCombined className="h-7 w-7 text-primary" /><p className="text-xs">No confirmed revenue in this period.</p></div>;
   return <div className="h-48 min-w-0" aria-label="Daily confirmed revenue"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows} margin={{ left: -12, right: 8, top: 8 }}><CartesianGrid vertical={false} stroke="var(--border)" /><XAxis dataKey="day" tickFormatter={(v: string) => v.slice(5)} stroke="var(--muted-foreground)" fontSize={10} tickLine={false} axisLine={false} minTickGap={20} /><YAxis stroke="var(--muted-foreground)" fontSize={10} tickLine={false} axisLine={false} /><Tooltip content={({ active, payload }) => active && payload?.length ? <div className="rounded-md border border-border bg-popover p-3 text-xs">{String(payload[0]?.payload.day)}<p className="mt-1 font-semibold text-primary">{formatBdt(Number(payload[0]?.value))}</p></div> : null} cursor={{ fill: "var(--muted)" }} /><defs><linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--amber)" /><stop offset="100%" stopColor="var(--primary)" stopOpacity={0.75} /></linearGradient></defs><Bar dataKey="count" fill="url(#revFill)" radius={[3, 3, 0, 0]} maxBarSize={24} /></BarChart></ResponsiveContainer></div>;
+}
+
+/** Revenue bars with the enrollment line on a second axis, one row per day. */
+export function RevenueEnrollmentChart({ revenue, enrollments }: { revenue: { day: string; count: number }[]; enrollments: { day: string; count: number }[] }) {
+  const enr = new Map(enrollments.map(r => [r.day, r.count]));
+  const rows = revenue.map(r => ({ day: r.day, revenue: r.count, enrolled: enr.get(r.day) ?? 0 }));
+  if (!rows.length) return <div className="flex h-60 flex-col items-center justify-center gap-3 text-muted-foreground"><ChartNoAxesCombined className="h-7 w-7 text-primary" /><p className="text-xs">No data in this period.</p></div>;
+  return <div className="h-60 min-w-0" aria-label="Daily confirmed revenue and new enrollments"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={rows} margin={{ left: -8, right: 4, top: 8 }}>
+    <defs><linearGradient id="v5Rev" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FF9A45" /><stop offset="100%" stopColor="#FF5B14" /></linearGradient></defs>
+    <CartesianGrid vertical={false} stroke="#EFEDF6" strokeDasharray="3 5" />
+    <XAxis dataKey="day" tickFormatter={(v: string) => v.slice(5)} stroke="#A9A6BE" fontSize={11} tickLine={false} axisLine={false} minTickGap={18} />
+    <YAxis yAxisId="r" stroke="#A9A6BE" fontSize={11} tickLine={false} axisLine={false} />
+    <YAxis yAxisId="e" orientation="right" hide allowDecimals={false} />
+    <Tooltip cursor={{ fill: "#F5F3FB" }} content={({ active, payload }) => active && payload?.length ? <div className="rounded-xl border border-border bg-popover p-3 text-xs shadow-surface">{String(payload[0]?.payload.day)}<p className="mt-1 font-bold" style={{ color: "#E24E0B" }}>{formatBdt(Number(payload[0]?.payload.revenue))}</p><p className="font-bold" style={{ color: "#6D4AF2" }}>{Number(payload[0]?.payload.enrolled)} enrollments</p></div> : null} />
+    <Bar yAxisId="r" dataKey="revenue" fill="url(#v5Rev)" radius={[8, 8, 3, 3]} maxBarSize={26} />
+    <Line yAxisId="e" dataKey="enrolled" type="monotone" stroke="#6D4AF2" strokeWidth={3} dot={rows.length <= 31 ? { r: 3, fill: "#fff", stroke: "#6D4AF2", strokeWidth: 2 } : false} />
+  </ComposedChart></ResponsiveContainer></div>;
 }

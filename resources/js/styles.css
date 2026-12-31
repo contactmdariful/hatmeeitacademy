@@ -509,3 +509,41 @@ body[data-admin-shell="true"] [role="dialog"], body[data-student-shell="true"] [
 @keyframes hm-care-wiggle { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-12deg); } 80% { transform: rotate(10deg); } 85% { transform: rotate(-8deg); } 90% { transform: rotate(6deg); } }
 @keyframes hm-care-pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hm-care-ring, .hm-care-icon, .hm-care-menu { animation: none; } .hm-care-ring { display: none; } }
+
+/* ===== Panel design v5: colourful, premium (admin and student panels only) ===== */
+.admin-shell, .student-shell { background-image: linear-gradient(180deg, #F7F5FC 0%, #FBF6F1 100%); background-attachment: fixed; }
+.k-or { --k1: #FF8A2A; --k2: #FF5B14; --kt: #FFF1E6; --kb: #FFE0C7; }
+.k-pu { --k1: #9B7BFF; --k2: #6D4AF2; --kt: #F0EBFF; --kb: #E1D8FF; }
+.k-bl { --k1: #4DA3FF; --k2: #2F6BFF; --kt: #E8F2FF; --kb: #CFE4FF; }
+.k-gr { --k1: #3DD68C; --k2: #16A765; --kt: #E6F8EF; --kb: #C6EFD9; }
+.k-pk { --k1: #FF7EB6; --k2: #E8408A; --kt: #FFEBF4; --kb: #FFD3E6; }
+.k-am { --k1: #FFC444; --k2: #F59E0B; --kt: #FFF6DD; --kb: #FFE9AA; }
+.k-rd { --k1: #FF7A7A; --k2: #E5484D; --kt: #FFECEC; --kb: #FFD2D2; }
+.v5-card { background: #fff; border: 1px solid #ECE9F4; border-radius: 20px; box-shadow: 0 10px 30px -22px rgba(40, 30, 90, .35); }
+.v5-kpi { background: linear-gradient(135deg, var(--kt) 0%, #fff 62%); border: 1px solid var(--kb); border-radius: 20px; box-shadow: 0 10px 30px -22px rgba(40, 30, 90, .35); }
+.v5-chip { display: grid; place-items: center; border-radius: 14px; background: linear-gradient(135deg, var(--k1), var(--k2)); color: #fff; box-shadow: 0 8px 16px -8px var(--k2); }
+.v5-soft { background: var(--kt); color: var(--k2); }
+.v5-bar { display: block; height: 8px; border-radius: 99px; background: #F0EEF7; overflow: hidden; }
+.v5-bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--k1), var(--k2)); }
+.v5-pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 800; }
+.v5-up { background: #E6F8EF; color: #16A765; } .v5-down { background: #FFECEC; color: #E5484D; }
+.v5-link { font-size: 12.5px; font-weight: 800; color: #E24E0B; }
+.v5-link:hover { text-decoration: underline; }
+.v5-btn-primary { display: inline-flex; height: 40px; align-items: center; gap: 8px; border-radius: 12px; padding: 0 16px; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #FF8A2A, #FF5B14); box-shadow: 0 10px 20px -10px rgba(255, 91, 20, .8); }
+.v5-btn-soft { display: inline-flex; height: 34px; align-items: center; gap: 6px; border-radius: 10px; padding: 0 12px; font-size: 12px; font-weight: 800; color: var(--k2); background: var(--kt); }
+.v5-table th { padding: 12px 20px; background: #FAF9FD; color: #9A97B3; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.v5-table td { padding: 13px 20px; border-top: 1px solid #F1EFF7; font-size: 13.5px; font-weight: 600; vertical-align: middle; }
+.v5-table tbody tr:hover { background: #FCFBFE; }
+/* Sidebar: active item is a solid orange pill (admin and student) */
+.admin-shell .adm-link[aria-current="page"], .admin-shell .adm-link.adm-mini[data-active="true"],
+.student-shell .st-link[aria-current="page"] { background-image: linear-gradient(135deg, #FF8A2A, #FF5B14); background-color: transparent; color: #fff; box-shadow: 0 8px 18px -8px rgba(255, 91, 20, .7); }
+.admin-shell .adm-link[aria-current="page"]:hover { background-color: transparent; filter: brightness(1.04); }
+.admin-shell .adm-link.adm-group[data-active="true"] { background-image: none; background-color: #FFF1E6; color: #E24E0B; box-shadow: none; font-weight: 700; }
+.admin-shell .admin-sidebar, .student-shell .st-side { background: #fff; }
+.admin-shell .scroll-surface, .student-shell .scroll-surface { background: rgba(255, 255, 255, .72); }
+
+/* Admin and student panel pages: colourful table headers, rounded cards, bolder headings */
+.admin-shell table thead th, .student-shell table thead th { background: #FAF9FD; color: #9A97B3; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.admin-shell table tbody tr:hover { background: #FCFBFE; }
+.admin-shell h1 { font-weight: 800; letter-spacing: -.01em; }
+.admin-shell .admin-card, .admin-shell .rounded-lg.border.bg-card { border-radius: 18px; }

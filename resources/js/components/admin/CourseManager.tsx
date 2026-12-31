@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { builderCourseQuery, duplicateBuilderCourse, setCourseHomePin, type CourseFilters } from "@/lib/course-builder.functions";
 import { myAccessQuery } from "@/lib/access.functions";
 import { adminDelete, adminSave } from "@/lib/cms.functions";
+import { PanelKpis } from "./PanelKpi";
 import { CourseHomePin } from "./CourseHomePin";
 import { resourceQuery, type Row } from "./ResourceManager";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function CourseManager({ filters }: { filters: CourseFilters }) {
   function change(key: keyof CourseFilters, value: string | number) { nav({ to: "/admin/content/$resource", params: { resource: "courses" }, search: { ...filters, [key]: value, page: key === "page" ? Number(value) : 1 }, replace: true }); }
   return <div>
     <div className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-2xl font-bold">Courses</h1><p className="text-sm text-muted-foreground">{data.count} total</p></div><Button onClick={() => nav({ to: "/admin/content/courses/new" })}><Plus />New course</Button></div>
+    <PanelKpis kind="courses" />
     <div className="mt-4 grid gap-2 sm:grid-cols-4">
       <Input aria-label="Search courses" placeholder="Filter…" value={filters.search} onChange={(e) => change("search", e.target.value)} />
       {([['status','All statuses', ['draft','review','published','scheduled','unpublished','archived']], ['delivery','All formats',['recorded','live','hybrid']]] as const).map(([key,label,options]) => <Select key={key} value={filters[key]} onValueChange={(v) => change(key,v)}><SelectTrigger aria-label={label}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{label}</SelectItem>{options.map((o) => <SelectItem key={o} value={o} className="capitalize">{o === "review" ? "Pending Review" : o}</SelectItem>)}</SelectContent></Select>)}

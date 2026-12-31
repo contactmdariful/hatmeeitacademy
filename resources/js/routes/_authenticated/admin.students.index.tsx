@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { myAccessQuery } from "@/lib/access.functions";
 import { createStudent, studentsQuery } from "@/lib/students.functions";
+import { PanelKpis } from "@/components/admin/PanelKpi";
 import { pageCount, segmentLabels, studentSegments, type StudentSegment } from "@/lib/student-admin-rules";
 
 const meta = (t: string, d: string) => ({ meta: [{ title: t }, { name: "robots", content: "noindex" }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] });
@@ -37,6 +38,7 @@ function StudentsPage() {
       <div><h1 className="text-2xl font-bold">Students</h1><p className="text-sm text-muted-foreground">Registered means an account exists. Enrolled means at least one active, unexpired course access. Staff accounts are not listed.</p></div>
       {me.permissions.includes("students.manage") && <CreateStudent />}
     </div>
+    <PanelKpis kind="students" />
     <div className="flex flex-wrap items-center gap-2">
       {studentSegments.map(s => <Button key={s} size="sm" variant={segment === s ? "default" : "outline"} aria-pressed={segment === s} onClick={() => { setSegment(s); setPage(1); }}>{segmentLabels[s]}</Button>)}
       <Input aria-label="Search students" placeholder="Search name, email or phone" value={search} onChange={e => setSearch(e.target.value)} className="ml-auto w-full sm:w-72" />

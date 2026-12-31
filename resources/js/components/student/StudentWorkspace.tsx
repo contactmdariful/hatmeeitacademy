@@ -3,13 +3,14 @@ import { JoinLiveButton } from "@/components/learn/JoinLiveButton";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRight, Award, BookOpen, CalendarDays, CheckCircle2, Flame, GraduationCap, Headphones, Heart, Play, TrendingUp, Video } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CalendarDays, CheckCircle2, Flame, GraduationCap, Headphones, Heart, Megaphone, Play, Star, TrendingUp, Trophy, Video } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { lq } from "@/lib/lms.functions";
+import { rwq } from "@/lib/rewards.functions";
 import { learnq } from "@/lib/learning.functions";
 import { myAccessQuery } from "@/lib/access.functions";
 import { markMessagesSeen, studentFeedQuery, toggleWishlist, wishlistQuery } from "@/lib/student.functions";
@@ -36,30 +37,60 @@ export function StudentWorkspace({view}:{view:StudentView}) {
 function Dashboard({name,courses,certs,continuing,resume}:{name:string;courses:any[];certs:number;continuing:any;resume?:ContinueItem}){
  const lessonSearch=resume?{lesson:resume.lesson_id}:{};
  const {data:feed}=useSuspenseQuery(studentFeedQuery());
+ const rw=useQuery(rwq.mine()).data?.gamification;
+ const [now,setNow]=useState(Date.now());useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer);},[]);
  const doneLessons=courses.reduce((s,c)=>s+c.done,0);const doneCourses=courses.filter(c=>courseTab(c.done,c.total)==="Completed").length;
  const pct=continuing?progressPercent(continuing.done,continuing.total):0;
  const mentor=continuing?.course.course_mentors?.map((m:any)=>m.mentor?.name).filter(Boolean).join(", ");
- return <div className="grid gap-5 min-[1360px]:grid-cols-[minmax(0,1fr)_368px]">
-  <div className="min-w-0 space-y-5">
-   <section className="st-hero relative min-h-[258px] xl:h-[258px] overflow-hidden">
-    <GraduationCap aria-hidden className="absolute -bottom-6 right-6 hidden h-44 w-44 text-primary/20 md:block" strokeWidth={1.2} />
-    <div className="relative max-w-[440px] px-6 py-8 sm:px-10 sm:py-9"><p className="text-2xl font-light text-foreground/85 sm:text-[26px]">Welcome back,</p><h1 className="mt-1 break-words text-3xl font-bold leading-tight sm:text-[38px]">{name}!</h1><p className="st-bangla mt-3 text-base leading-relaxed text-foreground/90 sm:text-[17px]">নতুন কিছু শিখুন, নিজের স্কিল বাড়ান<br />আর এগিয়ে নিন আপনার Future.</p><Button asChild className="mt-5 h-11 rounded-xl bg-gradient-cta px-5 text-sm font-semibold">{continuing?<Link to="/learn/$slug" params={{slug:continuing.course.slug}} search={lessonSearch}>Continue Learning<ArrowRight /></Link>:<Link to="/courses">Explore courses<ArrowRight /></Link>}</Button></div>
+ const upcoming=feed.live.filter(c=>classState(c.starts_at,c.duration_minutes,now)!=="ended");
+ const next=upcoming[0];const nextState=next?classState(next.starts_at,next.duration_minutes,now):null;
+ const mins=next?Math.max(0,Math.floor((new Date(next.starts_at).getTime()-now)/60000)):0;
+ const t=(d:Date)=>d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dhaka"});
+ const day=(d:Date)=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Asia/Dhaka"});
+ const stats=[{l:"Enrolled courses",v:courses.length,i:BookOpen,k:"or"},{l:"Completed courses",v:doneCourses,i:CheckCircle2,k:"gr"},{l:"Lessons done",v:doneLessons,i:Play,k:"bl"},{l:"Certificates",v:certs,i:Award,k:"pu"},{l:"Upcoming live",v:upcoming.length,i:Video,k:"pk"}];
+ const earned=(rw?.badges??[]).filter(b=>b.earned).slice(0,4);
+ return <div className="space-y-5">
+  <div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><h1 className="st-bangla break-words text-2xl font-extrabold sm:text-[28px]">আসসালামু আলাইকুম, {name} 👋</h1><p className="st-bangla mt-1 text-[13px] font-semibold text-muted-foreground">নতুন কিছু শিখুন, নিজের দক্ষতা বাড়ান।</p></div>
+   {rw&&<div className="flex flex-wrap gap-2"><span className="v5-pill k-or v5-soft px-3.5 py-2 text-[13px]"><Flame className="h-4 w-4" />{rw.streak} day streak</span><span className="v5-pill k-pu v5-soft px-3.5 py-2 text-[13px]"><Star className="h-4 w-4" />{rw.points.toLocaleString("en-US")} points</span></div>}</div>
+  <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+   <section className="relative overflow-hidden rounded-3xl p-6 text-white shadow-[0_20px_40px_-22px_rgba(255,91,20,.9)] sm:p-7" style={{backgroundImage:"linear-gradient(120deg,#FF8A2A 0%,#FF5B14 55%,#E8408A 130%)"}}>
+    <span aria-hidden className="absolute -right-10 -top-16 h-64 w-64 rounded-full bg-white/10" /><span aria-hidden className="absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-white/10" />
+    <div className="relative">{continuing?<><span className="inline-block rounded-full bg-white/20 px-3 py-1 text-[11px] font-extrabold tracking-wide">CONTINUE LEARNING</span>
+     <h2 className="mt-3.5 max-w-xl text-[22px] font-extrabold leading-tight sm:text-[26px]">{continuing.course.title}</h2>
+     <p className="mt-1 text-sm font-semibold text-white/90">{resume?.lesson_title?`Next: ${resume.lesson_title}`:`${continuing.done} of ${continuing.total} lessons completed`}{mentor?` · By ${mentor}`:""}</p>
+     <div className="my-5 flex max-w-md items-center gap-3.5"><div className="h-2.5 flex-1 rounded-full bg-white/30"><i className="block h-full rounded-full bg-white" style={{width:`${pct}%`}} /></div><b className="text-lg tabular-nums">{pct}%</b></div>
+     <Link to="/learn/$slug" params={{slug:continuing.course.slug}} search={lessonSearch} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[#E24E0B]"><Play className="h-4 w-4" />{continuing.done>0?"Resume lesson":"Start course"}</Link></>
+     :<><span className="inline-block rounded-full bg-white/20 px-3 py-1 text-[11px] font-extrabold tracking-wide">GET STARTED</span><h2 className="mt-3.5 text-[24px] font-extrabold">You have no course in progress</h2><p className="mt-1 text-sm font-semibold text-white/90">Pick a course and begin your first lesson today.</p><Link to="/courses" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[#E24E0B]">Browse courses<ArrowRight className="h-4 w-4" /></Link></>}</div>
    </section>
-   <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[{t:"Enrolled Courses",v:courses.length,i:BookOpen},{t:"Completed Lessons",v:doneLessons,i:Play},{t:"Completed Courses",v:doneCourses,i:GraduationCap},{t:"Certificates",v:certs,i:Award}].map(x=><div key={x.t} className="st-card flex min-w-0 items-center gap-3 px-3.5 py-5"><span className="st-tile h-11 w-11 shrink-0"><x.i className="h-5 w-5" /></span><div className="min-w-0"><p className="text-2xl font-bold tabular-nums">{x.v}</p><p className="text-xs leading-tight text-muted-foreground sm:text-[13px]">{x.t}</p></div></div>)}</div>
-   <section><SectionTitle title="Continue Learning" to="/dashboard/courses" label="View All Courses" />{continuing?<div className="st-card grid gap-5 p-3 sm:grid-cols-[216px_minmax(0,1fr)] sm:items-center">
-    <Link to="/learn/$slug" params={{slug:continuing.course.slug}} search={lessonSearch} className="relative block overflow-hidden rounded-xl" aria-label={`Open ${continuing.course.title}`}><Thumb c={continuing.course} className="aspect-[216/128]" /><span className="absolute inset-0 grid place-items-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-background/70 backdrop-blur"><Play className="h-5 w-5 fill-foreground" /></span></span><span className="absolute bottom-2 right-2 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold">{continuing.done}/{continuing.total}</span></Link>
-    <div className="grid min-w-0 gap-4 pb-2 pr-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"><div className="min-w-0">{continuing.course.category?.name&&<p className="text-xs text-muted-foreground">{continuing.course.category.name}</p>}<h3 className="mt-1 text-lg font-semibold">{continuing.course.title}</h3>{mentor&&<p className="mt-1 text-xs text-muted-foreground">By {mentor}</p>}{resume&&<p className="mt-1 text-xs text-primary">Left off at “{resume.lesson_title}” · {fmtTime(resume.position)}</p>}<div className="mt-4 flex items-center gap-4"><div className="st-bar flex-1"><span style={{width:`${pct}%`}} /></div><span className="text-xs text-muted-foreground">{pct}%</span></div></div><Button asChild className="h-11 rounded-xl bg-gradient-cta px-5 font-semibold"><Link to="/learn/$slug" params={{slug:continuing.course.slug}} search={lessonSearch}>{resume?"Resume Lesson":"Continue Lesson"}<ArrowRight /></Link></Button></div>
-   </div>:<div className="st-card p-6"><Empty>You have no course in progress. <Link to="/courses" className="text-primary">Browse courses →</Link></Empty></div>}</section>
-   <section><SectionTitle title="My Courses" to="/dashboard/courses" /><CourseList compact /></section>
+   <section className="v5-card k-pu min-w-0 p-5" style={{backgroundImage:"linear-gradient(160deg,#F0EBFF,#fff 70%)",borderColor:"#E1D8FF"}}>
+    <div className="flex items-center justify-between"><h2 className="text-[15px] font-extrabold">Next live class</h2>{next&&<span className="v5-pill v5-soft">{nextState==="live"?"Live now":day(new Date(next.starts_at))}</span>}</div>
+    {next?<><p className="mt-3.5 text-lg font-extrabold leading-snug">{next.title}</p><p className="mt-1 text-xs font-semibold text-muted-foreground">{t(new Date(next.starts_at))} · {next.course?.title}</p>
+     {nextState!=="live"&&<div className="my-4 grid grid-cols-3 gap-2 text-center">{[[Math.floor(mins/1440),"days"],[Math.floor((mins%1440)/60),"hours"],[mins%60,"min"]].map(([n,l])=><div key={String(l)} className="rounded-2xl border border-[#E1D8FF] bg-white py-2.5"><p className="text-[22px] font-extrabold tabular-nums text-[#6D4AF2]">{String(n).padStart(2,"0")}</p><p className="text-[10.5px] font-semibold text-muted-foreground">{l}</p></div>)}</div>}
+     {nextState==="live"?<JoinLiveButton sessionId={next.id} size="default" label="Join class" className="mt-4 h-11 w-full rounded-xl bg-gradient-to-br from-[#9B7BFF] to-[#6D4AF2] font-extrabold text-white" />:<Link to="/dashboard/live-classes" className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#9B7BFF] to-[#6D4AF2] text-sm font-extrabold text-white"><Video className="h-4 w-4" />All live classes</Link>}</>
+     :<p className="py-6 text-sm font-semibold text-muted-foreground">No live classes scheduled for your active courses.</p>}
+   </section>
   </div>
-  <aside className="grid min-w-0 content-start gap-5 md:max-[1359px]:grid-cols-2">
-   <section className="st-warm relative min-h-[126px] overflow-hidden p-5"><div className="relative z-10 flex max-w-[78%] gap-4"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-foreground/30 bg-background/20"><Flame className="h-7 w-7" /></span><div>{doneLessons>0?<><p className="text-lg font-bold">You're doing great!</p><p className="mt-1 text-sm text-foreground/80">Keep learning and make consistent progress.</p></>:<><p className="text-lg font-bold">Start your first lesson</p><p className="mt-1 text-sm text-foreground/80">Every big skill begins with one step.</p></>}</div></div><div aria-hidden className="absolute bottom-0 right-4 flex items-end gap-1.5">{[22,34,48,66,84].map(h=><span key={h} className="w-4 rounded-t-sm bg-gradient-to-t from-primary/40 to-primary" style={{height:h}} />)}</div><TrendingUp aria-hidden className="absolute right-3 top-3 h-12 w-12 text-foreground/80" /></section>
-   <section className="st-card p-5"><SectionTitle title="Upcoming Live Classes" to="/dashboard/live-classes" /><LiveClasses compact /></section>
-   <section className="st-warm st-cool relative min-h-[150px] overflow-hidden p-5"><div className="relative z-10 max-w-[66%]"><h2 className="text-lg font-bold">Support</h2><p className="mt-2 text-sm text-foreground/80">Get help from our support team</p><Button asChild className="mt-4 h-11 rounded-xl bg-gradient-cta px-4 text-[13px] font-semibold"><Link to="/support">Create Support Request<ArrowRight /></Link></Button></div><Headphones aria-hidden className="absolute -bottom-3 -right-2 h-24 w-24 text-chart-3/25" strokeWidth={1.4} /></section>
-   <section className="st-card p-5"><SectionTitle title="Recent Activity" to="/dashboard/activity" /><Activity compact /></section>
-  </aside>
+  <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">{stats.map(x=><div key={x.l} className={`k-${x.k} v5-card flex min-w-0 items-center gap-3 p-3.5 sm:p-4`} style={{backgroundImage:"linear-gradient(135deg,var(--kt),#fff 70%)",borderColor:"var(--kb)"}}><span className="v5-chip h-10 w-10 shrink-0"><x.i className="h-[19px] w-[19px]" /></span><div className="min-w-0"><p className="text-2xl font-extrabold leading-tight tabular-nums">{x.v}</p><p className="truncate text-xs font-semibold text-muted-foreground">{x.l}</p></div></div>)}</div>
+  <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+   <section className="v5-card overflow-hidden"><div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5"><div><h2 className="text-base font-extrabold">My courses</h2><p className="mt-0.5 text-xs font-semibold text-muted-foreground">Pick up where you left off</p></div><Link to="/dashboard/courses" className="v5-link">View all</Link></div>
+    {courses.length?courses.slice(0,4).map((c,i)=>{const p=progressPercent(c.done,c.total);const k=CYCLE_K[i%CYCLE_K.length];return <Link key={c.id} to="/learn/$slug" params={{slug:c.course.slug}} className={`k-${k} flex items-center gap-3.5 border-t border-[#F1EFF7] px-5 py-3.5 transition-colors hover:bg-[#FAF9FD]`}>{c.course.cover_url?<img src={c.course.cover_url} alt="" loading="lazy" className="h-[52px] w-[52px] shrink-0 rounded-[14px] object-cover" />:<span className="v5-chip h-[52px] w-[52px] shrink-0"><BookOpen className="h-6 w-6" /></span>}<div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><b className="truncate text-sm">{c.course.title}</b><b className="text-sm tabular-nums" style={{color:"var(--k2)"}}>{p}%</b></div><span className="v5-bar my-2"><i style={{width:`${p}%`}} /></span><p className="truncate text-xs font-semibold text-muted-foreground">{c.active?`${c.done} of ${c.total} lessons`:c.status==="revoked"?"Access removed":"Access expired"}{c.active&&c.expires_at?` · Access until ${new Date(c.expires_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}`:""}</p></div></Link>;})
+     :<p className="border-t border-[#F1EFF7] px-5 py-8 text-sm font-semibold text-muted-foreground">No courses yet. <Link to="/courses" className="text-primary">Browse courses →</Link></p>}
+   </section>
+   <section className="v5-card overflow-hidden"><div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5"><h2 className="text-base font-extrabold">Recent activity</h2><Link to="/dashboard/activity" className="v5-link">View all</Link></div><div className="border-t border-[#F1EFF7] px-5 py-4"><Activity compact /></div></section>
+  </div>
+  <div className="grid gap-5 lg:grid-cols-2">
+   <section className="v5-card overflow-hidden"><div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5"><h2 className="text-base font-extrabold">Announcements</h2><Link to="/dashboard/messages" className="v5-link">See all</Link></div>
+    {feed.announcements.length?feed.announcements.slice(0,3).map((a,i)=><Link key={a.id} to="/dashboard/messages" className={`k-${CYCLE_K[(i+1)%CYCLE_K.length]} flex items-center gap-3 border-t border-[#F1EFF7] px-5 py-3 hover:bg-[#FAF9FD]`}><span className="v5-soft grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px]"><Megaphone className="h-5 w-5" /></span><div className="min-w-0"><p className="truncate text-sm font-extrabold">{a.title}</p><p className="truncate text-xs font-semibold text-muted-foreground">{a.course?.title} · {timeAgo(a.created_at,now)}</p></div></Link>)
+     :<p className="border-t border-[#F1EFF7] px-5 py-8 text-sm font-semibold text-muted-foreground">No announcements for your active courses.</p>}
+   </section>
+   <section className="v5-card overflow-hidden pb-5"><div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5"><div><h2 className="text-base font-extrabold">Achievements</h2>{rw&&<p className="mt-0.5 text-xs font-semibold text-muted-foreground">{rw.badges.filter(b=>b.earned).length} of {rw.badges.length} unlocked</p>}</div><Link to="/dashboard/rewards" className="v5-link">Rewards</Link></div>
+    {earned.length?<div className="flex flex-wrap gap-4 px-5 pt-2">{earned.map((b,i)=><div key={b.key} className={`k-${CYCLE_K[i%CYCLE_K.length]} w-[88px] text-center`}><span className="v5-chip mx-auto mb-2 h-14 w-14 !rounded-full"><Trophy className="h-6 w-6" /></span><p className="text-xs font-extrabold leading-tight">{b.label}</p></div>)}</div>
+     :<p className="px-5 pt-2 text-sm font-semibold text-muted-foreground">Complete a lesson to unlock your first badge.</p>}
+   </section>
+  </div>
  </div>;
 }
+const CYCLE_K=["or","pu","bl","pk","gr","am"] as const;
 function Thumb({c,className=""}:{c:{title:string;cover_url:string|null};className?:string}){return c.cover_url?<img src={c.cover_url} alt={c.title} loading="lazy" className={`w-full object-cover ${className}`} />:<div className={`grid w-full place-items-center bg-stage ${className}`}><BookOpen className="h-8 w-8 text-primary" /></div>;}
 function SectionTitle({title,to,label="View All"}:{title:string;to:string;label?:string}){return <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><h2 className="min-w-0 text-lg font-semibold sm:text-xl">{title}</h2><Link to={to as any} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">{label}<ArrowRight className="h-4 w-4" /></Link></div>;}
 function Empty({children}:{children:React.ReactNode}) {return <p className="py-6 text-sm leading-relaxed text-muted-foreground">{children}</p>;}
