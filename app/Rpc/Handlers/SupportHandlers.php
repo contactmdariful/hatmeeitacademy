@@ -482,8 +482,8 @@ class SupportHandlers
 
     public static function getTrackingConfig(): array
     {
-        $row = DB::table('tracking_settings')->where('id', 1)->first(['ga4_id', 'gtm_id', 'meta_pixel_id', 'tiktok_pixel_id', 'google_ads_id', 'google_ads_label', 'meta_test_event_code', 'enabled', 'require_consent']);
-        return $row ? Shape::row('tracking_settings', $row) : ['ga4_id' => null, 'gtm_id' => null, 'meta_pixel_id' => null, 'tiktok_pixel_id' => null, 'google_ads_id' => null, 'google_ads_label' => null,
+        $row = DB::table('tracking_settings')->where('id', 1)->first(['ga4_id', 'gtm_id', 'meta_pixel_id', 'tiktok_pixel_id', 'clarity_id', 'google_ads_id', 'google_ads_label', 'meta_test_event_code', 'enabled', 'require_consent']);
+        return $row ? Shape::row('tracking_settings', $row) : ['ga4_id' => null, 'gtm_id' => null, 'meta_pixel_id' => null, 'tiktok_pixel_id' => null, 'clarity_id' => null, 'google_ads_id' => null, 'google_ads_label' => null,
             'meta_test_event_code' => null, 'enabled' => false, 'require_consent' => true];
     }
 
@@ -537,7 +537,7 @@ class SupportHandlers
     {
         self::need($c, 'settings.integrations.manage');
         $rules = ['ga4_id' => ['/^G-[A-Z0-9]+$/', 40, 'GA4 IDs look like G-XXXXXXX'], 'gtm_id' => ['/^GTM-[A-Z0-9]+$/', 40, 'GTM IDs look like GTM-XXXXXX'], 'meta_pixel_id' => ['/^\d{8,20}$/', 40, 'Meta Pixel IDs are 8–20 digits'],
-            'tiktok_pixel_id' => ['/^[A-Za-z0-9-]*$/', 40, 'Letters, numbers and dashes only'], 'google_ads_id' => ['/^AW-\d+$/', 40, 'Google Ads IDs look like AW-123456789'],
+            'tiktok_pixel_id' => ['/^[A-Za-z0-9-]*$/', 40, 'Letters, numbers and dashes only'], 'clarity_id' => ['/^[a-z0-9]{4,20}$/', 20, 'Clarity Project IDs are 4–20 lowercase letters and numbers (e.g. abcd1234ef)'], 'google_ads_id' => ['/^AW-\d+$/', 40, 'Google Ads IDs look like AW-123456789'],
             'google_ads_label' => ['/^[A-Za-z0-9_-]*$/', 60, 'Letters, numbers, dashes and underscores only'], 'meta_test_event_code' => ['/^[A-Za-z0-9_-]*$/', 40, 'Letters, numbers, dashes and underscores only']];
         $row = [];
         foreach ($rules as $k => [$re, $max, $msg]) {

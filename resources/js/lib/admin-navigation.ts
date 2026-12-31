@@ -1,4 +1,4 @@
-import { Download, LayoutDashboard, Settings, Users, ScrollText, ArrowLeft, LogOut, BookOpen, FolderTree, GraduationCap, FileText, Newspaper, Tags, Menu, HelpCircle, ArrowRightLeft, Image, Inbox, ListTree, UserCheck, Wallet, ClipboardCheck, CalendarClock, LifeBuoy, Crown, Send, BarChart3, HandCoins, Home, MessageSquareQuote, Phone, KeyRound, Mail, MessageSquare, CreditCard, Search, Bell, ShieldCheck, Activity, Cookie, Target, Music2, Facebook, TicketPercent, Layers, Star, ShoppingCart, BellRing, Clapperboard } from "lucide-react";
+import { Download, LayoutDashboard, Settings, Users, ScrollText, ArrowLeft, LogOut, BookOpen, FolderTree, GraduationCap, FileText, Newspaper, Tags, Menu, HelpCircle, ArrowRightLeft, Image, Inbox, ListTree, UserCheck, Wallet, ClipboardCheck, CalendarClock, LifeBuoy, Crown, Send, BarChart3, HandCoins, Home, MessageSquareQuote, Phone, KeyRound, Mail, MessageSquare, CreditCard, Search, Bell, ShieldCheck, Activity, Cookie, Target, Music2, Eye, Facebook, TicketPercent, Layers, Star, ShoppingCart, BellRing, Clapperboard } from "lucide-react";
 export type AdminItem = { to: string; label: string; icon: typeof Users; perm: string; exact?: boolean; resource?: string };
 export const adminItems: AdminItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, perm: "dashboard.view", exact: true },
@@ -53,6 +53,7 @@ export const adminItems: AdminItem[] = [
   { to: "/admin/tracking/meta", label: "Meta tracking", icon: Facebook, perm: "settings.integrations.manage" },
   { to: "/admin/tracking/google", label: "Google tracking", icon: Target, perm: "settings.integrations.manage" },
   { to: "/admin/tracking/tiktok", label: "TikTok tracking", icon: Music2, perm: "settings.integrations.manage" },
+  { to: "/admin/tracking/clarity", label: "Clarity (heatmaps)", icon: Eye, perm: "settings.integrations.manage" },
   { to: "/admin/tracking/events", label: "Events & diagnostics", icon: Activity, perm: "settings.integrations.manage" },
   { to: "/admin/tracking/consent", label: "Consent & privacy", icon: Cookie, perm: "settings.integrations.manage" },
   { to: "/admin/audit", label: "Audit log", icon: ScrollText, perm: "audit_logs.view" },
@@ -77,7 +78,7 @@ export const adminGroups: AdminGroup[] = [
  { label: "Blog Management", icon: Newspaper, keys: [], children: [{ label: "Blog Management", icon: Newspaper, keys: ["blog_posts", "blog_categories"] }] },
  { label: "Users & Roles", icon: Users, keys: [], children: [{ label: "Users & Roles", icon: Users, keys: ["/admin/access", "/admin/audit"] }] },
  { label: "Analytics & Reports", icon: BarChart3, keys: [], children: [{ label: "Analytics & Reports", icon: BarChart3, keys: ["/admin/finance", "/admin/analytics", "/admin/import-export"] }] },
- { label: "Marketing & Tracking", icon: Send, keys: [], children: [{ label: "Marketing & Tracking", icon: Send, keys: ["/admin/tracking/meta", "/admin/tracking/google", "/admin/tracking/tiktok", "/admin/tracking/events", "/admin/tracking/consent"] }] },
+ { label: "Marketing & Tracking", icon: Send, keys: [], children: [{ label: "Marketing & Tracking", icon: Send, keys: ["/admin/tracking/meta", "/admin/tracking/google", "/admin/tracking/tiktok", "/admin/tracking/clarity", "/admin/tracking/events", "/admin/tracking/consent"] }] },
  { label: "Settings", icon: Settings, keys: [], children: [{ label: "Settings", icon: Settings, keys: ["/admin/settings", "/admin/contact-settings", "/admin/email-settings", "/admin/sms-settings", "/admin/whatsapp", "/admin/campaigns", "/admin/study-reminders", "/admin/video-hosting", "/admin/certificate", "/admin/student-rules", "/admin/errors", "/admin/payment-settings", "/admin/seo-settings", "redirects", "/admin/notification-settings", "/admin/system"] }] },
 ];
 export const groupKeys = (group: AdminGroup) => [...group.keys, ...group.children.flatMap(branch => branch.keys)];

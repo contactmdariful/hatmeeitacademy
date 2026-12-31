@@ -116,6 +116,7 @@ import { Route as BlogCategorySlugRouteImport } from './routes/blog.category.$sl
 import { Route as AuthenticatedAdminContentResourceRouteImport } from './routes/_authenticated/admin.content.$resource'
 import { Route as AuthenticatedAdminStudentsIndexRouteImport } from './routes/_authenticated/admin.students.index'
 import { Route as AuthenticatedAdminStudentsIdRouteImport } from './routes/_authenticated/admin.students.$id'
+import { Route as AuthenticatedAdminTrackingClarityRouteImport } from './routes/_authenticated/admin.tracking.clarity'
 import { Route as AuthenticatedAdminTrackingConsentRouteImport } from './routes/_authenticated/admin.tracking.consent'
 import { Route as AuthenticatedAdminTrackingEventsRouteImport } from './routes/_authenticated/admin.tracking.events'
 import { Route as AuthenticatedAdminTrackingGoogleRouteImport } from './routes/_authenticated/admin.tracking.google'
@@ -725,6 +726,12 @@ const AuthenticatedAdminStudentsIdRoute =
     path: '/students/$id',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminTrackingClarityRoute =
+  AuthenticatedAdminTrackingClarityRouteImport.update({
+    id: '/tracking/clarity',
+    path: '/tracking/clarity',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminTrackingConsentRoute =
   AuthenticatedAdminTrackingConsentRouteImport.update({
     id: '/tracking/consent',
@@ -898,6 +905,7 @@ export interface FileRoutesByFullPath {
   '/support/': typeof AuthenticatedSupportIndexRoute
   '/admin/content/$resource': typeof AuthenticatedAdminContentResourceRoute
   '/admin/students/$id': typeof AuthenticatedAdminStudentsIdRoute
+  '/admin/tracking/clarity': typeof AuthenticatedAdminTrackingClarityRoute
   '/admin/tracking/consent': typeof AuthenticatedAdminTrackingConsentRoute
   '/admin/tracking/events': typeof AuthenticatedAdminTrackingEventsRoute
   '/admin/tracking/google': typeof AuthenticatedAdminTrackingGoogleRoute
@@ -1015,6 +1023,7 @@ export interface FileRoutesByTo {
   '/support': typeof AuthenticatedSupportIndexRoute
   '/admin/content/$resource': typeof AuthenticatedAdminContentResourceRoute
   '/admin/students/$id': typeof AuthenticatedAdminStudentsIdRoute
+  '/admin/tracking/clarity': typeof AuthenticatedAdminTrackingClarityRoute
   '/admin/tracking/consent': typeof AuthenticatedAdminTrackingConsentRoute
   '/admin/tracking/events': typeof AuthenticatedAdminTrackingEventsRoute
   '/admin/tracking/google': typeof AuthenticatedAdminTrackingGoogleRoute
@@ -1136,6 +1145,7 @@ export interface FileRoutesById {
   '/_authenticated/support/': typeof AuthenticatedSupportIndexRoute
   '/_authenticated/admin/content/$resource': typeof AuthenticatedAdminContentResourceRoute
   '/_authenticated/admin/students/$id': typeof AuthenticatedAdminStudentsIdRoute
+  '/_authenticated/admin/tracking/clarity': typeof AuthenticatedAdminTrackingClarityRoute
   '/_authenticated/admin/tracking/consent': typeof AuthenticatedAdminTrackingConsentRoute
   '/_authenticated/admin/tracking/events': typeof AuthenticatedAdminTrackingEventsRoute
   '/_authenticated/admin/tracking/google': typeof AuthenticatedAdminTrackingGoogleRoute
@@ -1257,6 +1267,7 @@ export interface FileRouteTypes {
     | '/support/'
     | '/admin/content/$resource'
     | '/admin/students/$id'
+    | '/admin/tracking/clarity'
     | '/admin/tracking/consent'
     | '/admin/tracking/events'
     | '/admin/tracking/google'
@@ -1374,6 +1385,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/admin/content/$resource'
     | '/admin/students/$id'
+    | '/admin/tracking/clarity'
     | '/admin/tracking/consent'
     | '/admin/tracking/events'
     | '/admin/tracking/google'
@@ -1494,6 +1506,7 @@ export interface FileRouteTypes {
     | '/_authenticated/support/'
     | '/_authenticated/admin/content/$resource'
     | '/_authenticated/admin/students/$id'
+    | '/_authenticated/admin/tracking/clarity'
     | '/_authenticated/admin/tracking/consent'
     | '/_authenticated/admin/tracking/events'
     | '/_authenticated/admin/tracking/google'
@@ -2297,6 +2310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStudentsIdRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/tracking/clarity': {
+      id: '/_authenticated/admin/tracking/clarity'
+      path: '/tracking/clarity'
+      fullPath: '/admin/tracking/clarity'
+      preLoaderRoute: typeof AuthenticatedAdminTrackingClarityRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/tracking/consent': {
       id: '/_authenticated/admin/tracking/consent'
       path: '/tracking/consent'
@@ -2420,6 +2440,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminContentResourceRoute: typeof AuthenticatedAdminContentResourceRoute
   AuthenticatedAdminStudentsIdRoute: typeof AuthenticatedAdminStudentsIdRoute
+  AuthenticatedAdminTrackingClarityRoute: typeof AuthenticatedAdminTrackingClarityRoute
   AuthenticatedAdminTrackingConsentRoute: typeof AuthenticatedAdminTrackingConsentRoute
   AuthenticatedAdminTrackingEventsRoute: typeof AuthenticatedAdminTrackingEventsRoute
   AuthenticatedAdminTrackingGoogleRoute: typeof AuthenticatedAdminTrackingGoogleRoute
@@ -2481,6 +2502,8 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminContentResourceRoute:
     AuthenticatedAdminContentResourceRoute,
   AuthenticatedAdminStudentsIdRoute: AuthenticatedAdminStudentsIdRoute,
+  AuthenticatedAdminTrackingClarityRoute:
+    AuthenticatedAdminTrackingClarityRoute,
   AuthenticatedAdminTrackingConsentRoute:
     AuthenticatedAdminTrackingConsentRoute,
   AuthenticatedAdminTrackingEventsRoute: AuthenticatedAdminTrackingEventsRoute,

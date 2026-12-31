@@ -43,7 +43,7 @@ function loadScript(src: string) {
 }
 
 let adsSendTo: string | null = null;
-function boot(c: { ga4_id: string | null; gtm_id: string | null; meta_pixel_id: string | null; tiktok_pixel_id: string | null; google_ads_id?: string | null; google_ads_label?: string | null }) {
+function boot(c: { ga4_id: string | null; gtm_id: string | null; meta_pixel_id: string | null; tiktok_pixel_id: string | null; clarity_id?: string | null; google_ads_id?: string | null; google_ads_label?: string | null }) {
   loaded = true;
   const win = w();
   win.dataLayer = win.dataLayer || [];
@@ -68,6 +68,17 @@ function boot(c: { ga4_id: string | null; gtm_id: string | null; meta_pixel_id: 
     const f: any = (win.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); });
     if (!win._fbq) win._fbq = f; f.push = f; f.loaded = true; f.version = "2.0"; f.queue = [];
     loadScript("https://connect.facebook.net/en_US/fbevents.js"); metaPixelId = c.meta_pixel_id; win.fbq("init", c.meta_pixel_id, pixelUserData(visitorCountry), { agent: "lovable" });
+  }
+  // Microsoft Clarity (heatmaps + session recordings) is analytics: loads only with analytics consent.
+  if (c.clarity_id && /^[a-z0-9]{4,20}$/.test(c.clarity_id)) {
+    if (permission("analytics")) {
+      if (!installed.has("clarity_id")) {
+        installed.add("clarity_id");
+        win.clarity = win.clarity || function () { (win.clarity.q = win.clarity.q || []).push(arguments); };
+        loadScript(`https://www.clarity.ms/tag/${encodeURIComponent(c.clarity_id)}`);
+      }
+      win.clarity?.("consent");
+    } else if (installed.has("clarity_id")) win.clarity?.("consent", false);
   }
   if (c.tiktok_pixel_id && permission("advertising") && !installed.has("tiktok_pixel_id")) { installed.add("tiktok_pixel_id");
     // TikTok's official loader: methods queue until events.js arrives, then replay in order.

@@ -2538,6 +2538,7 @@ export type Database = {
           meta_test_event_code: string | null
           require_consent: boolean
           tiktok_pixel_id: string | null
+          clarity_id: string | null
           updated_at: string
         }
         Insert: {
@@ -2551,6 +2552,7 @@ export type Database = {
           meta_test_event_code?: string | null
           require_consent?: boolean
           tiktok_pixel_id?: string | null
+          clarity_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -2564,6 +2566,7 @@ export type Database = {
           meta_test_event_code?: string | null
           require_consent?: boolean
           tiktok_pixel_id?: string | null
+          clarity_id?: string | null
           updated_at?: string
         }
         Relationships: []
