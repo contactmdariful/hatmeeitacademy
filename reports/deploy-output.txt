@@ -1,8 +1,6 @@
-# deploy 2026-12-31T19:20:56Z result=success
+# deploy 2026-12-31T20:06:15Z result=success
 
-   INFO  Running migrations.  
-
-  2026_12_20_000200_tracking_clarity ............................ 75.40ms DONE
+   INFO  Nothing to migrate.  
 
 
    INFO  Configuration cached successfully.  
