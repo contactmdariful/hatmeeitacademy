@@ -13,8 +13,8 @@ import { bq, deleteBatch, markAttendance, saveBatch, setBatchStudents, type Batc
 
 const STATUS_COLOR: Record<string, string> = { running: "bg-emerald-500/15 text-emerald-400", upcoming: "bg-amber-500/15 text-amber-400", completed: "bg-muted text-muted-foreground" };
 
-export function BatchesPanel() {
-  const q = useQuery(bq.list());
+export function BatchesPanel({ courseId }: { courseId?: string } = {}) {
+  const q = useQuery(bq.list(courseId));
   const qc = useQueryClient();
   const [edit, setEdit] = useState<Partial<Batch> | null>(null);
   const [studentsOf, setStudentsOf] = useState<Batch | null>(null);
@@ -25,7 +25,7 @@ export function BatchesPanel() {
   const liveCourses = (q.data?.courses ?? []).filter((c) => c.delivery !== "recorded");
   return <div className="space-y-5">
     <SettingsHeader title="Batches" description="Live and hybrid courses run in batches. নতুন স্টুডেন্ট এনরোল করলে নিজে থেকেই চলমান/আসন্ন ব্যাচে যোগ হয়। এক ব্যাচের ক্লাস অন্য ব্যাচ দেখতে পায় না। ব্যাচ শেষ হলে ‘ব্যাচ বন্ধ করুন’ চাপুন, তারপর নতুন ব্যাচ খুললে নতুনরা সেখানে ঢুকবে।" />
-    <Button onClick={() => setEdit({ status: "upcoming" })}><Plus className="h-4 w-4" />New batch</Button>
+    <Button onClick={() => setEdit({ status: "upcoming", course_id: courseId })}><Plus className="h-4 w-4" />New batch</Button>
     {q.isLoading ? <Loader2 className="animate-spin" /> : !q.data?.batches.length ? <p className="text-sm text-muted-foreground">No batches yet. Set a course's delivery to Live or Hybrid, then create its first batch.</p> :
       <div className="grid gap-3 md:grid-cols-2">{q.data.batches.map((b) => <div key={b.id} className="admin-card space-y-3 p-4">
         <div className="flex items-start justify-between gap-2">

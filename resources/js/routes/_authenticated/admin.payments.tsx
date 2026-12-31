@@ -74,7 +74,7 @@ function PaymentsPage() {
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {kpis.map((c) => <div key={c.label} className={`v5-kpi ${c.k} p-4`}><span className="v5-chip h-10 w-10"><c.icon className="h-5 w-5" /></span><p className="mt-3 text-xs font-bold text-muted-foreground">{c.label}</p><p className="mt-0.5 text-2xl font-extrabold">{c.v}</p><p className="text-xs font-semibold text-muted-foreground">{c.sub}</p></div>)}
       </div>
-      <div role="tablist" className="flex flex-wrap gap-2">
+      <div role="tablist" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => change(() => setTab(id))} className={`rounded-full px-4 py-2 text-sm font-bold transition ${tab === id ? "bg-gradient-to-br from-[#FF8A2A] to-[#FF5B14] text-white shadow" : "border border-border bg-card text-muted-foreground hover:text-[#E24E0B]"}`}>{label}{id === "refund" && sum.refundRequests ? <span className="ml-1.5 rounded-full bg-white/30 px-1.5 text-[11px]">{sum.refundRequests}</span> : null}</button>)}
       </div>
       {tab === "unfinished" ? <UnfinishedOrders /> : <>
