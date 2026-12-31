@@ -538,7 +538,15 @@ body[data-admin-shell="true"] [role="dialog"], body[data-student-shell="true"] [
 .admin-shell .adm-link[aria-current="page"], .admin-shell .adm-link.adm-mini[data-active="true"],
 .student-shell .st-link[aria-current="page"] { background-image: linear-gradient(135deg, #FF8A2A, #FF5B14); background-color: transparent; color: #fff; box-shadow: 0 8px 18px -8px rgba(255, 91, 20, .7); }
 .admin-shell .adm-link[aria-current="page"]:hover { background-color: transparent; filter: brightness(1.04); }
-.admin-shell .adm-link.adm-group[data-active="true"] { background-image: none; background-color: #FFF1E6; color: #E24E0B; box-shadow: none; font-weight: 700; }
+.admin-shell .adm-link.adm-group[data-active="true"] { background-image: none; background-color: transparent; color: #E24E0B; box-shadow: none; font-weight: 700; }
+/* Sidebar rhythm: even gaps between menus and sub-menus */
+.admin-shell .admin-sidebar nav[aria-label="Admin navigation"] { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
+.admin-shell .admin-sidebar nav[aria-label="Admin navigation"] > div { padding: 0; }
+.admin-shell .adm-link { min-height: 44px; padding: 8px 14px; font-size: 14px; }
+.admin-shell .adm-link.adm-sub { min-height: 38px; padding: 7px 12px; font-size: 13.5px; }
+.admin-shell .admin-sidebar nav[aria-label="Admin navigation"] > div > div { margin: 4px 0 6px 20px; padding-left: 10px; display: flex; flex-direction: column; gap: 4px; }
+/* Logo is white-on-dark artwork: keep it on a dark badge so it never disappears on the white sidebar */
+.admin-shell .admin-brand:has(img) { background: #17120E; border-radius: 14px; padding: 7px 16px; }
 .admin-shell .admin-sidebar, .student-shell .st-side { background: #fff; }
 .admin-shell .scroll-surface, .student-shell .scroll-surface { background: rgba(255, 255, 255, .72); }
 

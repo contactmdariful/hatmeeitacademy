@@ -1,9 +1,9 @@
 import { Download, LayoutDashboard, Settings, Users, ScrollText, ArrowLeft, LogOut, BookOpen, FolderTree, GraduationCap, FileText, Newspaper, Tags, Menu, HelpCircle, ArrowRightLeft, Image, Inbox, ListTree, UserCheck, Wallet, ClipboardCheck, CalendarClock, LifeBuoy, Crown, Send, BarChart3, HandCoins, Home, MessageSquareQuote, Phone, KeyRound, Mail, MessageSquare, CreditCard, Search, Bell, ShieldCheck, Activity, Cookie, Target, Music2, Eye, Facebook, TicketPercent, Layers, Star, ShoppingCart, BellRing, Clapperboard } from "lucide-react";
-export type AdminItem = { to: string; label: string; icon: typeof Users; perm: string; exact?: boolean; resource?: string };
+export type AdminItem = { to: string; label: string; icon: typeof Users; perm: string; exact?: boolean; resource?: string; hidden?: boolean };
 export const adminItems: AdminItem[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, perm: "dashboard.view", exact: true },
   { to: "/admin/content/$resource", resource: "courses", label: "Courses", icon: BookOpen, perm: "courses.update" },
-  { to: "/admin/curriculum", label: "Curriculum", icon: ListTree, perm: "courses.view" },
+  { to: "/admin/curriculum", label: "Curriculum", icon: ListTree, perm: "courses.view", hidden: true },
   { to: "/admin/students", label: "Students", icon: Users, perm: "students.view" },
   { to: "/admin/enrollments", label: "Enrollments", icon: UserCheck, perm: "enrollments.view" },
   { to: "/admin/grading", label: "Assignments", icon: ClipboardCheck, perm: "learning.grade" },
@@ -64,8 +64,7 @@ export type AdminGroup = { label: string; icon: typeof Users; keys: string[]; ch
 // Two navigation levels only: main menu -> its pages. Each group holds one same-named branch.
 export const adminGroups: AdminGroup[] = [
  { label: "Dashboard", icon: LayoutDashboard, keys: ["/admin"], children: [] },
- { label: "Course Management", icon: BookOpen, keys: [], children: [{ label: "Course Management", icon: BookOpen, keys: ["courses", "/admin/curriculum"] }] },
- { label: "Category Management", icon: FolderTree, keys: [], children: [{ label: "Category Management", icon: FolderTree, keys: ["course_categories"] }] },
+ { label: "Course Management", icon: BookOpen, keys: [], children: [{ label: "Course Management", icon: BookOpen, keys: ["courses", "course_categories", "/admin/curriculum"] }] },
  { label: "Mentor Management", icon: GraduationCap, keys: [], children: [{ label: "Mentor Management", icon: GraduationCap, keys: ["mentors", "/admin/payouts"] }] },
  { label: "Student Management", icon: Users, keys: [], children: [{ label: "Student Management", icon: Users, keys: ["/admin/students", "/admin/enrollments"] }] },
  { label: "Assignments & Quiz", icon: ClipboardCheck, keys: [], children: [{ label: "Assignments & Quiz", icon: ClipboardCheck, keys: ["/admin/grading", "/admin/exams"] }] },

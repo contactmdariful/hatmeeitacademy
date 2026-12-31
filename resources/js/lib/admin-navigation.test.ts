@@ -50,7 +50,7 @@ describe("Admin navigation preserves permission-scoped sections", () => {
     for (const g of adminGroups) for (const b of g.children) expect(b.label).toBe(g.label);
   });
   it("preserves course category breadcrumbs without duplicate destinations", () => {
-    expect(adminBreadcrumbs("/admin/content/course_categories", ["courses.update"])).toEqual(["Category Management", "Course categories"]);
+    expect(adminBreadcrumbs("/admin/content/course_categories", ["courses.update"])).toEqual(["Course Management", "Course categories"]);
     expect(new Set(adminItems.map(adminItemPath)).size).toBe(adminItems.length);
   });
 });

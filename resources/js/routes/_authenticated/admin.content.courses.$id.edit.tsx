@@ -5,6 +5,7 @@ import { resourceQuery } from "@/components/admin/ResourceManager";
 import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/content/courses/$id/edit")({
+  validateSearch: (s: Record<string, unknown>) => ({ tab: s["tab"] === "curriculum" || s["tab"] === "design" ? (s["tab"] as "curriculum" | "design") : undefined }),
   head: ({ params }) => seoHead({ title: "Edit course", description: "Manage course information, curriculum, mentors and publication at Hatmee IT Academy.", path: `/admin/content/courses/${params.id}/edit`, noindex: true }),
   loader: async ({ context, params }) => {
     const rows = await context.queryClient.ensureQueryData(resourceQuery("courses"));
@@ -16,8 +17,9 @@ export const Route = createFileRoute("/_authenticated/admin/content/courses/$id/
 
 function EditCourse() {
   const { id } = Route.useParams();
+  const { tab } = Route.useSearch();
   const { data } = useSuspenseQuery(resourceQuery("courses"));
   const row = data.find((item) => item.id === id);
   if (!row) throw notFound();
-  return <CourseBuilderPage row={row} />;
+  return <CourseBuilderPage row={row} initialTab={tab ?? "info"} />;
 }
