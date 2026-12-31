@@ -84,7 +84,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   useEffect(() => { setSearchOpen(false); setMobileOpen(false); }, [path]);
   const name = access.profile.full_name || "Admin";
   const ops = useQuery({ ...finq.ops(), refetchInterval: 60_000 }).data ?? {};
-  const health = useQuery({ queryKey: ["admin", "health"], queryFn: async () => { const r = await fetch("/api/public/health", { cache: "no-store" }); return (await r.json()) as { ok: boolean; ms: number; at: string }; }, refetchInterval: 120_000, retry: false });
+  const health = useQuery({ queryKey: ["admin", "health"], queryFn: async () => { const r = await fetch("/api/public/health", { cache: "no-store" }); return (await r.json()) as { ok: boolean; ms: number; at: string }; }, refetchInterval: 120_000, retry: 1, retryDelay: 3000 });
   const alerts = [{ k: "overdueTickets", l: "Overdue tickets", to: "/admin/support" }, { k: "unassignedTickets", l: "Unassigned tickets", to: "/admin/support" }, { k: "pendingRefunds", l: "Pending refunds", to: "/admin/payments" }, { k: "failedMessages", l: "Failed messages", to: "/admin/email-settings" }].filter(a => Number(ops[a.k] ?? 0) > 0 && items.some(i => i.to === a.to));
   const alertTotal = alerts.reduce((n, a) => n + Number(ops[a.k]), 0);
   const brand = <Link to="/admin" className="admin-brand flex min-w-0 items-center gap-2" aria-label="Hatmee Admin overview">{settings?.logo_url ? <img src={settings.logo_url} alt={settings.site_name || "Hatmee IT Academy"} className="h-9 max-w-40 object-contain" /> : <span className="text-base font-bold text-foreground">Hatmee <span className="text-primary">Admin</span></span>}</Link>;
