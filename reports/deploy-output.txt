@@ -1,16 +1,1 @@
-# deploy 2026-12-31T20:06:15Z result=success
-
-   INFO  Nothing to migrate.  
-
-
-   INFO  Configuration cached successfully.  
-
-
-   INFO  Routes cached successfully.  
-
-
-
-   INFO  Blade templates cached successfully.  
-
-Published to docroot of hatmeeitacademy.com
-Deploy finished.
+# deploy 2026-12-31T20:32:48Z result=cancelled
