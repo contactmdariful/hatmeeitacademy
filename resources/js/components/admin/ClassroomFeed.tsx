@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { deleteFeedItem, learnq, saveAnnouncement, saveLiveSession } from "@/lib/learning.functions";
 
-export function ClassroomFeed({ courseId }: { courseId: string }) {
+export function ClassroomFeed({ courseId, only }: { courseId: string; only?: "announcements" | "live" }) {
   const q = useQuery(learnq.feedAdmin(courseId));
   const batches = useQuery(bq.list(courseId));
   const qc = useQueryClient();
@@ -39,8 +39,8 @@ export function ClassroomFeed({ courseId }: { courseId: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
-      <Card>
+    <div className={only ? "grid gap-6" : "grid gap-6 xl:grid-cols-2"}>
+      {only !== "announcements" && <Card>
         <CardHeader><CardTitle className="text-base">Schedule a live class</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-1"><Label>Title</Label><Input value={l.title} onChange={(e) => setL({ ...l, title: e.target.value })} /></div>
@@ -64,8 +64,8 @@ export function ClassroomFeed({ courseId }: { courseId: string }) {
             ))}
           </div>
         </CardContent>
-      </Card>
-      <Card>
+      </Card>}
+      {only !== "live" && <Card>
         <CardHeader><CardTitle className="text-base">Post an announcement</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-1"><Label>Title</Label><Input value={a.title} onChange={(e) => setA({ ...a, title: e.target.value })} /></div>
@@ -80,7 +80,7 @@ export function ClassroomFeed({ courseId }: { courseId: string }) {
             ))}
           </div>
         </CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }

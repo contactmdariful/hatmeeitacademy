@@ -18,7 +18,7 @@ class PaymentsHandlers
     public static function routes(): array
     {
         $m = [];
-        foreach (['getGateways', 'startCheckout', 'listMyOrders', 'getMyOrder', 'recheckOrder', 'requestRefund', 'adminListOrders', 'decideRefund'] as $fn) {
+        foreach (['getGateways', 'startCheckout', 'listMyOrders', 'getMyOrder', 'recheckOrder', 'requestRefund', 'adminListOrders', 'adminOrderSummary', 'decideRefund'] as $fn) {
             $m['lib/payments.functions:'.$fn] = [self::class, $fn];
         }
         return $m;
@@ -243,11 +243,50 @@ class PaymentsHandlers
     public static function adminListOrders(Ctx $c, $d): array
     {
         $c->requirePermission('payments.view');
-        $q = DB::table('orders')->orderByDesc('created_at')->limit(300);
-        if (! empty($d['status'])) {
-            $q->where('status', (string) $d['status']);
+        $q = DB::table('orders')->orderByDesc('created_at')->limit(500);
+        $status = (string) ($d['status'] ?? '');
+        if ($status === 'refund') {
+            $q->whereExists(fn ($x) => $x->select(DB::raw(1))->from('refund_requests as r')->whereColumn('r.order_id', 'orders.id')->where('r.status', 'pending'));
+        } elseif ($status !== '' && $status !== 'all') {
+            $q->where('status', $status);
+        }
+        $gw = (string) ($d['gateway'] ?? '');
+        if ($gw !== '' && $gw !== 'all') {
+            $q->where('gateway', $gw);
+        }
+        foreach (['from' => '>=', 'to' => '<='] as $k => $op) {
+            $v = (string) ($d[$k] ?? '');
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) {
+                $q->where('created_at', $op, $k === 'from' ? $v.' 00:00:00' : $v.' 23:59:59');
+            }
+        }
+        $term = trim(preg_replace('/[%_\\\\]/', ' ', mb_substr((string) ($d['search'] ?? ''), 0, 100)));
+        if ($term !== '') {
+            $like = '%'.$term.'%';
+            $q->where(function ($w) use ($like) {
+                $w->where('order_number', 'like', $like)->orWhere('item_title', 'like', $like)
+                    ->orWhereIn('user_id', fn ($x) => $x->select('id')->from('profiles')->where('full_name', 'like', $like)->orWhere('email', 'like', $like)->orWhere('phone', 'like', $like))
+                    ->orWhereIn('id', fn ($x) => $x->select('order_id')->from('payment_attempts')->where('trx_id', 'like', $like)->orWhere('invoice_number', 'like', $like));
+            });
         }
         return self::orders($q->get(self::ORDER_COLS), true, true);
+    }
+
+    /** Numbers for the top of the orders page: last 30 days plus everything that still needs a decision. */
+    public static function adminOrderSummary(Ctx $c, $d): array
+    {
+        $c->requirePermission('payments.view');
+        $since = now()->subDays(30);
+        $by = DB::table('orders')->where('created_at', '>=', $since)->groupBy('status')->selectRaw('status, count(*) as n, coalesce(sum(amount),0) as amt')->get()->keyBy('status');
+        $n = fn (string $s) => (int) ($by[$s]->n ?? 0);
+        return [
+            'orders30' => (int) $by->sum('n'),
+            'paid30' => $n('paid'), 'revenue30' => (float) ($by['paid']->amt ?? 0),
+            'pendingNow' => DB::table('orders')->where('status', 'pending')->count(),
+            'failed30' => $n('failed') + $n('cancelled'),
+            'refunded30' => $n('refunded'), 'refundedAmount30' => (float) ($by['refunded']->amt ?? 0),
+            'refundRequests' => DB::table('refund_requests')->where('status', 'pending')->count(),
+        ];
     }
 
     public static function decideRefund(Ctx $c, $d): array

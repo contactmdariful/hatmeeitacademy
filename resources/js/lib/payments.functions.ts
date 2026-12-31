@@ -145,7 +145,7 @@ export const requestRefund = createServerFn({ method: "POST" })
 
 export const adminListOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ status: z.string().max(20).optional() }).parse(i ?? {}))
+  .inputValidator((i: unknown) => z.object({ status: z.string().max(20).optional(), search: z.string().max(100).optional(), gateway: z.string().max(20).optional(), from: z.string().max(10).optional(), to: z.string().max(10).optional() }).parse(i ?? {}))
   .handler(async ({ data, context }) => {
     await requirePermission(context, "payments.view");
     let q = context.supabase.from("orders")
@@ -155,6 +155,14 @@ export const adminListOrders = createServerFn({ method: "GET" })
     const { data: rows, error } = await q;
     if (error) throw new Error("Could not load orders");
     return (rows ?? []) as any[];
+  });
+
+export type OrderSummary = { orders30: number; paid30: number; revenue30: number; pendingNow: number; failed30: number; refunded30: number; refundedAmount30: number; refundRequests: number };
+export const adminOrderSummary = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requirePermission(context, "payments.view");
+    return { orders30: 0, paid30: 0, revenue30: 0, pendingNow: 0, failed30: 0, refunded30: 0, refundedAmount30: 0, refundRequests: 0 } as OrderSummary;
   });
 
 export const decideRefund = createServerFn({ method: "POST" })
@@ -193,5 +201,6 @@ export const payq = {
   gateways: () => queryOptions({ queryKey: ["public", "gateways"], queryFn: () => getGateways(), staleTime: 5 * 60_000 }),
   myOrders: () => queryOptions({ queryKey: ["me", "orders"], queryFn: () => listMyOrders() }),
   myOrder: (n: string) => queryOptions({ queryKey: ["me", "order", n], queryFn: () => getMyOrder({ data: { orderNumber: n } }) }),
-  adminOrders: (status?: string) => queryOptions({ queryKey: ["admin", "orders", status ?? "all"], queryFn: () => adminListOrders({ data: status ? { status } : {} }) }),
+  adminOrders: (f: { status?: string; search?: string; gateway?: string; from?: string; to?: string } = {}) => queryOptions({ queryKey: ["admin", "orders", f], queryFn: () => adminListOrders({ data: f }) }),
+  orderSummary: () => queryOptions({ queryKey: ["admin", "order-summary"], queryFn: () => adminOrderSummary() }),
 };

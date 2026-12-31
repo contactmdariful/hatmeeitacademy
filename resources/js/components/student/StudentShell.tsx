@@ -26,11 +26,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
  const active=(to:string)=>path===to||(to==="/orders"&&path.startsWith("/orders/"))||(to==="/support"&&path.startsWith("/support/"));
  const menu=<nav aria-label="Student navigation" className="space-y-1.5 px-5">{nav.map(item=><Link key={item.to} to={item.to as any} activeOptions={{exact:true}} activeProps={{}} onClick={()=>setMobile(false)} aria-current={active(item.to)?"page":undefined} className="st-link"><item.icon className="h-5 w-5 shrink-0" strokeWidth={1.6} /><span className="min-w-0 flex-1 truncate">{item.title}</span>{item.to==="/dashboard/messages"&&unread>0&&<span className="grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold text-destructive-foreground">{unread>99?"99+":unread}</span>}</Link>)}</nav>;
  const help=<div className="st-card mx-5 mt-6 p-4"><div className="flex gap-3"><span className="st-tile h-11 w-11 shrink-0"><Headphones className="h-5 w-5" /></span><div className="min-w-0"><p className="text-sm font-semibold">Need Help?</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Get support from our team.</p></div></div><Button asChild className="mt-4 h-11 w-full rounded-xl bg-gradient-cta text-sm font-semibold"><Link to="/support" onClick={()=>setMobile(false)}>Contact Support</Link></Button></div>;
- const logo=site?.student_logo_url?<img src={site.student_logo_url} alt={site.site_name} className="h-12 w-auto max-w-[170px] object-contain" />:<span className="text-lg font-bold text-primary">Hatmee</span>;
+ const logo=site?.student_logo_url?<img src={site.student_logo_url} alt={site.site_name} className="h-14 w-auto max-w-[200px] object-contain" />:<span className="text-lg font-bold text-primary">Hatmee</span>;
  return <div className="student-shell flex min-h-screen w-full">
   {path==="/dashboard"&&<AppDownloadPopup />}
   <aside className="st-side sticky top-0 hidden h-dvh w-[236px] shrink-0 flex-col lg:flex">
-   <Link to="/dashboard" className="flex h-[78px] items-center px-8" aria-label="Student dashboard">{logo}</Link>
+   <Link to="/dashboard" className="flex h-[88px] items-center px-6" aria-label="Student dashboard">{logo}</Link>
    <div className="min-h-0 flex-1 overflow-y-auto pb-6 pt-6">{menu}{help}</div>
   </aside>
   <div className="min-w-0 flex-1">

@@ -16,6 +16,8 @@ export type MyLive = {
   has_link: boolean; can_join: boolean; ended: boolean; recording_url: string | null; attendance: string | null;
 };
 
+export type LiveOverviewRow = { id: string; course_id: string; course_title: string; title: string; starts_at: string; duration_minutes: number; join_url: string | null; recording_url: string | null; batch_id: string | null; batch_name: string | null; present: number };
+export const adminLiveOverview = () => rpc<{ sessions: LiveOverviewRow[]; summary: { upcoming: number; thisWeek: number; runningBatches: number; openBatches: number } }>(id("adminLiveOverview"), {});
 export const adminBatches = (courseId?: string) => rpc<{ batches: Batch[]; courses: { id: string; title: string; delivery: string }[] }>(id("adminBatches"), { courseId });
 export const saveBatch = (d: Partial<Batch> & { courseId?: string }) => rpc<{ id: string }>(id("saveBatch"), d);
 export const deleteBatch = (batchId: string) => rpc<{ ok: true }>(id("deleteBatch"), { id: batchId });
@@ -29,6 +31,7 @@ export const myLive = () => rpc<{ sessions: MyLive[]; batches: { id: string; cou
 export const joinLive = (sessionId: string) => rpc<{ url: string }>(id("joinLive"), { sessionId });
 
 export const bq = {
+  overview: () => queryOptions({ queryKey: ["admin", "live-overview"], queryFn: adminLiveOverview }),
   list: (courseId?: string) => queryOptions({ queryKey: ["admin", "batches", courseId ?? "all"], queryFn: () => adminBatches(courseId) }),
   students: (batchId: string) => queryOptions({ queryKey: ["admin", "batch-students", batchId], queryFn: () => batchStudents(batchId) }),
   sessions: (batchId: string) => queryOptions({ queryKey: ["admin", "batch-sessions", batchId], queryFn: () => batchSessions(batchId) }),

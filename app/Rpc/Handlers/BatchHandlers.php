@@ -15,7 +15,7 @@ class BatchHandlers
     {
         $m = [];
         foreach (['adminBatches', 'saveBatch', 'deleteBatch', 'batchStudents', 'setBatchStudents', 'batchSessions',
-            'attendanceSheet', 'markAttendance', 'attendanceReport', 'myLive', 'joinLive'] as $fn) {
+            'attendanceSheet', 'markAttendance', 'attendanceReport', 'myLive', 'joinLive', 'adminLiveOverview'] as $fn) {
             $m['lib/batches.functions:'.$fn] = [self::class, $fn];
         }
         return $m;
@@ -62,6 +62,43 @@ class BatchHandlers
         $row['has_link'] = ! empty($row['join_url']);
         $row['join_url'] = null;
         return $row;
+    }
+
+    // ---------------------------------------------------------------- admin: live classes overview
+
+    /** All live classes across courses (last 60 days and everything upcoming) with batch name and attendance counts. */
+    public static function adminLiveOverview(Ctx $c, $d): array
+    {
+        self::need($c, 'learning.announce');
+        $since = now()->subDays(60)->toDateTimeString();
+        $rows = DB::table('live_sessions as l')
+            ->join('courses as c', 'c.id', '=', 'l.course_id')
+            ->leftJoin('batches as b', 'b.id', '=', 'l.batch_id')
+            ->where('l.starts_at', '>=', $since)
+            ->orderBy('l.starts_at')
+            ->limit(400)
+            ->get(['l.id', 'l.course_id', 'l.title', 'l.starts_at', 'l.duration_minutes', 'l.join_url', 'l.recording_url', 'l.batch_id',
+                'c.title as course_title', 'b.name as batch_name'])->all();
+        $ids = array_map(fn ($r) => $r->id, $rows);
+        $present = $ids ? DB::table('live_attendance')->whereIn('session_id', $ids)->whereIn('status', ['present', 'late'])
+            ->groupBy('session_id')->select('session_id', DB::raw('count(*) as n'))->pluck('n', 'session_id')->all() : [];
+        $out = array_map(fn ($r) => [
+            'id' => $r->id, 'course_id' => $r->course_id, 'course_title' => $r->course_title, 'title' => $r->title,
+            'starts_at' => $r->starts_at, 'duration_minutes' => (int) $r->duration_minutes, 'join_url' => $r->join_url,
+            'recording_url' => $r->recording_url, 'batch_id' => $r->batch_id, 'batch_name' => $r->batch_name,
+            'present' => (int) ($present[$r->id] ?? 0),
+        ], $rows);
+        $now = now()->toDateTimeString();
+        $weekEnd = now()->addDays(7)->toDateTimeString();
+        return [
+            'sessions' => $out,
+            'summary' => [
+                'upcoming' => count(array_filter($rows, fn ($r) => $r->starts_at >= $now)),
+                'thisWeek' => count(array_filter($rows, fn ($r) => $r->starts_at >= $now && $r->starts_at <= $weekEnd)),
+                'runningBatches' => (int) DB::table('batches')->where('status', 'running')->count(),
+                'openBatches' => (int) DB::table('batches')->where('status', 'upcoming')->count(),
+            ],
+        ];
     }
 
     // ---------------------------------------------------------------- admin: batches
