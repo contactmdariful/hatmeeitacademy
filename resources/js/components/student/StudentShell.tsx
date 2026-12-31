@@ -21,6 +21,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
  const {data:access}=useSuspenseQuery(myAccessQuery());const {data:site}=useSuspenseQuery(siteSettingsQuery());
  const {data:feed}=useQuery(studentFeedQuery());const unread=feed?.unread??0;
  const path=useRouterState({select:s=>s.location.pathname});const signOut=useSignOut();const [mobile,setMobile]=useState(false);
+ useEffect(()=>{document.body.dataset["studentShell"]="true";return()=>{delete document.body.dataset["studentShell"];};},[]);
  const name=access.profile.full_name || "Student";
  const active=(to:string)=>path===to||(to==="/orders"&&path.startsWith("/orders/"))||(to==="/support"&&path.startsWith("/support/"));
  const menu=<nav aria-label="Student navigation" className="space-y-1.5 px-5">{nav.map(item=><Link key={item.to} to={item.to as any} activeOptions={{exact:true}} activeProps={{}} onClick={()=>setMobile(false)} aria-current={active(item.to)?"page":undefined} className="st-link"><item.icon className="h-5 w-5 shrink-0" strokeWidth={1.6} /><span className="min-w-0 flex-1 truncate">{item.title}</span>{item.to==="/dashboard/messages"&&unread>0&&<span className="grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold text-destructive-foreground">{unread>99?"99+":unread}</span>}</Link>)}</nav>;

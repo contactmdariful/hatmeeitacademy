@@ -362,3 +362,106 @@ html.app-mode :is(input, textarea) { -webkit-user-select: text; user-select: tex
 .adm-link.adm-mini { justify-content: center; padding: 8px; }
 .adm-link.adm-group[data-active="true"] { background: color-mix(in oklab, var(--primary) 14%, transparent); color: var(--primary); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent); }
 .adm-link[aria-current="page"], .adm-link.adm-mini[data-active="true"] { background-image: linear-gradient(100deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--deep-brown))); color: var(--foreground); font-weight: 600; box-shadow: 0 10px 28px -12px var(--primary), inset 0 1px 0 color-mix(in oklab, var(--foreground) 20%, transparent); }
+
+/* ---------------------------------------------------------------------------
+   Light panel theme: admin and student panels only (never the public site).
+   Logo colours: orange, black, white. Soft accent chips add colour.
+   --------------------------------------------------------------------------- */
+.admin-shell, .student-shell, body[data-admin-shell="true"], body[data-student-shell="true"] {
+  color-scheme: light;
+  --background: oklch(0.973 0.006 265);
+  --foreground: oklch(0.21 0.02 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.02 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.02 265);
+  --primary: oklch(0.7 0.19 52);
+  --primary-foreground: oklch(0.2 0.02 50);
+  --primary-soft: oklch(0.96 0.032 65);
+  --amber: oklch(0.79 0.16 68);
+  --deep-brown: oklch(0.94 0.045 65);
+  --secondary: oklch(0.958 0.008 265);
+  --secondary-foreground: oklch(0.21 0.02 265);
+  --muted: oklch(0.958 0.008 265);
+  --muted-foreground: oklch(0.5 0.02 265);
+  --accent: oklch(0.965 0.025 65);
+  --accent-foreground: oklch(0.21 0.02 265);
+  --destructive: oklch(0.58 0.21 27);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.55 0.15 155);
+  --overlay: oklch(0.2 0.02 265 / 45%);
+  --border: oklch(0.925 0.01 265);
+  --input: oklch(0.88 0.012 265);
+  --chart-2: oklch(0.6 0.16 155);
+  --chart-3: oklch(0.6 0.19 262);
+  --chart-4: oklch(0.57 0.22 292);
+  --chart-5: oklch(0.6 0.2 355);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.38 0.02 265);
+  --sidebar-accent: oklch(0.96 0.032 65);
+  --sidebar-accent-foreground: oklch(0.21 0.02 265);
+  --shadow-surface: 0 1px 2px oklch(0.3 0.03 265 / 6%), 0 10px 26px -14px oklch(0.3 0.03 265 / 14%);
+  --shadow-header: 0 1px 0 var(--border);
+  --gradient-app: none;
+  --gradient-glass: linear-gradient(var(--card), var(--card));
+  --gradient-icon: linear-gradient(var(--primary-soft), var(--primary-soft));
+  --gradient-stage: linear-gradient(var(--primary-soft), var(--primary-soft));
+  --gradient-section: linear-gradient(var(--secondary), var(--secondary));
+  --scroll-surface: oklch(0.973 0.006 265 / 88%);
+  --glow-primary: none; --glow-soft: none;
+  --shadow-glow: 0 8px 20px -10px color-mix(in oklab, var(--primary) 55%, transparent);
+  --chip-blue-bg: #EAF0FF; --chip-blue: #2F6BFF;
+  --chip-green-bg: #E7F7EE; --chip-green: #0F8A47;
+  --chip-purple-bg: #F1EAFF; --chip-purple: #6D3CF0;
+  --chip-pink-bg: #FDE8F1; --chip-pink: #C2185B;
+  --chip-orange-bg: #FFF1E4; --chip-orange: #C2410C;
+}
+body[data-admin-shell="true"], body[data-student-shell="true"] { background-color: var(--background); color: var(--foreground); }
+:is(.admin-shell, .student-shell) .text-primary, :is(body[data-admin-shell="true"], body[data-student-shell="true"]) .text-primary { color: var(--chip-orange); }
+:is(.admin-shell, .student-shell) .bg-gradient-cta { background-image: none; background-color: var(--primary); color: var(--primary-foreground); }
+:is(.admin-shell, .student-shell) .bg-background\/80, :is(.admin-shell, .student-shell) .bg-background\/40 { background-color: color-mix(in oklab, var(--card) 88%, transparent); }
+
+/* Cards */
+.admin-shell .admin-card { background-image: none; background-color: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-surface); }
+.admin-shell .admin-content .bg-card, .admin-shell .admin-content .admin-panel { background-image: none; background-color: var(--card); border-radius: 14px; box-shadow: none; }
+.admin-shell .admin-content .admin-stat { background-image: none; border-top-color: var(--border); }
+.admin-shell .admin-content th { background: var(--muted); color: var(--muted-foreground); }
+.admin-shell .admin-content tbody tr:nth-child(even) { background-color: transparent; }
+.admin-shell .admin-content tbody tr:hover { background-color: var(--primary-soft); }
+.admin-shell .admin-content input, .admin-shell .admin-content textarea, .admin-shell .admin-content [role="combobox"],
+body[data-admin-shell="true"] [role="dialog"] input, body[data-admin-shell="true"] [role="dialog"] textarea { background-color: var(--card); border-color: var(--input); }
+body[data-admin-shell="true"] [role="dialog"], body[data-student-shell="true"] [role="dialog"] { background-color: var(--popover); }
+
+/* Soft colourful tiles */
+.admin-shell .admin-tile, .student-shell .st-tile { background-image: none; box-shadow: none; border-radius: 14px; background-color: var(--chip-orange-bg); color: var(--chip-orange); }
+.admin-shell .tile-purple { background-color: var(--chip-purple-bg); color: var(--chip-purple); }
+.admin-shell .tile-green { background-color: var(--chip-green-bg); color: var(--chip-green); }
+.admin-shell .tile-blue { background-color: var(--chip-blue-bg); color: var(--chip-blue); }
+.admin-shell .tile-pink { background-color: var(--chip-pink-bg); color: var(--chip-pink); }
+.admin-shell .tile-orange { background-color: var(--chip-orange-bg); color: var(--chip-orange); }
+
+/* Admin greeting banner */
+.admin-shell .admin-banner { background-image: linear-gradient(120deg, #FFF6EC 10%, #FFE6CC 100%); border: 1px solid #FFD9B3; border-radius: 22px; box-shadow: none; }
+.admin-shell .admin-glass-date { background: var(--card); border: 1px solid #FFD9B3; border-radius: 14px; }
+.admin-shell .admin-quick-primary { background-image: none; background-color: var(--primary-soft); border-color: #FFD9B3 !important; }
+
+/* Admin sidebar and top bar */
+.admin-shell .admin-sidebar { background: var(--sidebar); border-right: 1px solid var(--border); }
+.adm-link[aria-current="page"], .adm-link.adm-mini[data-active="true"], .adm-link.adm-group[data-active="true"] { background-image: none; background-color: var(--primary-soft); color: var(--chip-orange); font-weight: 600; box-shadow: none; }
+.adm-link:hover { background-color: var(--muted); }
+.adm-link[aria-current="page"]:hover, .adm-link.adm-group[data-active="true"]:hover { background-color: var(--primary-soft); }
+.admin-shell .scroll-surface, .student-shell .scroll-surface { border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); }
+
+/* Student panel */
+.student-shell { background-image: none; background-color: var(--background); }
+.student-shell .st-side { background: var(--card); border-right: 1px solid var(--border); }
+.student-shell .st-link { color: var(--sidebar-foreground); }
+.student-shell .st-link:hover { background-color: var(--muted); color: var(--foreground); }
+.student-shell .st-link[aria-current="page"] { background-image: none; background-color: var(--primary-soft); color: var(--chip-orange); font-weight: 600; box-shadow: none; }
+.student-shell .st-card { background-image: none; background-color: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-surface); }
+.student-shell .st-hero { background-image: linear-gradient(120deg, #FFF6EC 10%, #FFE6CC 100%); border: 1px solid #FFD9B3; border-radius: 22px; box-shadow: none; }
+.student-shell .st-warm { background-image: none; background-color: var(--chip-orange-bg); border: 1px solid #FFD9B3; border-radius: 18px; }
+.student-shell .st-warm.st-cool { background-color: var(--chip-blue-bg); border-color: #CFDCFF; }
+.student-shell .st-bar { background: oklch(0.94 0.008 265); }
+.student-shell .student-content .bg-card { background-color: var(--card); border-radius: 14px; }
+.student-shell .st-card .bg-card\/80, .student-shell .bg-background\/80 { background-color: var(--card); }

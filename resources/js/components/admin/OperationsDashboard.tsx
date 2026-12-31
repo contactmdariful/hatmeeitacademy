@@ -12,7 +12,6 @@ import { activityTitle, pctChange, timeAgo } from "@/lib/admin-dashboard-rules";
 import { formatBdt } from "@/lib/format";
 import { presetRange, rangeLabels, validRange, type RangePreset } from "@/lib/date-range";
 import { EnrollmentChart, RevenueChart } from "./DashboardCharts";
-import welcome from "@/assets/admin-welcome.jpg";
 
 function Card({ title, to, action, className = "", children }: { title: string; to?: string | undefined; action?: ReactNode; className?: string; children: ReactNode }) {
   return <section className={`admin-card min-w-0 p-4 sm:p-5 ${className}`}><div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-[17px] font-bold">{title}</h2>{action}{to && <Link to={to as any} className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary">View All<ArrowRight className="h-3.5 w-3.5" /></Link>}</div>{children}</section>;
@@ -56,7 +55,7 @@ function DashboardData({ from, to, preset, setPreset, custom, setCustom }: { fro
   const name = access.profile.full_name || "Admin";
   const now = new Date();
   const kpis = [
-    typeof st.registered === "number" && { tile: "tile-orange", icon: Users, value: String(st.registered), label: "Total Students", change: pctChange(mc.cur.newRegistrations ?? 0, mc.prev.newRegistrations ?? 0), changeLabel: "from last month", extra: `${st.enrolled} enrolled · ${st.notEnrolled} not enrolled` },
+    typeof st.registered === "number" && { tile: "tile-blue", icon: Users, value: String(st.registered), label: "Total Students", change: pctChange(mc.cur.newRegistrations ?? 0, mc.prev.newRegistrations ?? 0), changeLabel: "from last month", extra: `${st.enrolled} enrolled · ${st.notEnrolled} not enrolled` },
     typeof st.activeCourses === "number" && { tile: "tile-purple", icon: BookOpen, value: String(st.activeCourses), label: "Active Courses", change: undefined, changeLabel: "", extra: `${st.totalCourses} total incl. drafts` },
     typeof st.orders === "number" && { tile: "tile-green", icon: ShoppingCart, value: String(st.orders), label: "Total Orders", change: pctChange(mc.cur.orders ?? 0, mc.prev.orders ?? 0), changeLabel: "from last month", extra: `${label} · ${st.pendingPayments} pending payment` },
     typeof st.revenue === "number" && { tile: "tile-orange", icon: Wallet, value: formatBdt(Number(st.revenue)), label: "Confirmed Revenue", change: pctChange(mc.cur.revenue ?? 0, mc.prev.revenue ?? 0), changeLabel: "from last month", extra: `${label}${typeof st.activeMemberships === "number" ? ` · ${st.activeMemberships} active memberships` : ""}` },
@@ -69,11 +68,10 @@ function DashboardData({ from, to, preset, setPreset, custom, setCustom }: { fro
     { label: "Create Blog Post", icon: PenSquare, to: "/admin/content/$resource", params: { resource: "blog_posts" }, perm: "cms.edit" },
     { label: "Send Notification", icon: Send, to: "/admin/email-settings", perm: "settings.manage" },
   ].filter(q => perms.has(q.perm));
-  const actIcon = (e: string) => e.includes("order") || e.includes("payment") ? { i: ShoppingCart, t: "tile-orange" } : e.includes("profile") ? { i: User, t: "tile-purple" } : e.includes("course") || e.includes("lesson") ? { i: BookOpen, t: "tile-orange" } : e.includes("enrollment") ? { i: GraduationCap, t: "tile-green" } : e.includes("ticket") || e.includes("contact") ? { i: MessageSquare, t: "tile-purple" } : e.includes("testimonial") ? { i: Star, t: "tile-orange" } : { i: ScrollText, t: "tile-orange" };
+  const actIcon = (e: string) => e.includes("order") || e.includes("payment") ? { i: ShoppingCart, t: "tile-orange" } : e.includes("profile") ? { i: User, t: "tile-purple" } : e.includes("course") || e.includes("lesson") ? { i: BookOpen, t: "tile-blue" } : e.includes("enrollment") ? { i: GraduationCap, t: "tile-green" } : e.includes("ticket") || e.includes("contact") ? { i: MessageSquare, t: "tile-pink" } : e.includes("testimonial") ? { i: Star, t: "tile-orange" } : { i: ScrollText, t: "tile-orange" };
 
   return <div className="admin-grid">
     <section className="admin-banner area-banner relative isolate min-h-52 overflow-hidden">
-      <img src={welcome} width={1536} height={640} alt="" className="absolute inset-y-0 right-0 -z-10 hidden h-full w-auto max-w-[62%] object-cover sm:block object-right" style={{ maskImage: "linear-gradient(to right, transparent, black 35%)", WebkitMaskImage: "linear-gradient(to right, transparent, black 35%)" }} />
       <div className="p-6 sm:max-w-[60%] sm:p-8 lg:p-10"><p className="text-2xl font-semibold text-muted-foreground sm:text-[28px]">Welcome back,</p><h1 className="text-3xl font-extrabold leading-tight sm:text-[44px]">{name}<span className="text-primary">!</span></h1><p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">Here's what's happening with your academy today. Manage courses, students and grow bigger.</p></div>
       <div className="admin-glass-date absolute right-4 top-4 hidden px-4 py-3 sm:block"><p className="text-xs text-muted-foreground">Today</p><p className="text-lg font-bold">{now.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" })}</p><p className="text-xs text-muted-foreground">{now.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Asia/Dhaka" })}</p></div>
     </section>

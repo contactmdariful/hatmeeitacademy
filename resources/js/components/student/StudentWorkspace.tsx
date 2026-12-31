@@ -3,7 +3,7 @@ import { JoinLiveButton } from "@/components/learn/JoinLiveButton";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRight, Award, BookOpen, CalendarDays, CheckCircle2, Flame, GraduationCap, Heart, Play, TrendingUp, Video } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CalendarDays, CheckCircle2, Flame, GraduationCap, Headphones, Heart, Play, TrendingUp, Video } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,7 @@ import { myAccessQuery } from "@/lib/access.functions";
 import { markMessagesSeen, studentFeedQuery, toggleWishlist, wishlistQuery } from "@/lib/student.functions";
 import { progressPercent } from "@/lib/lms-rules";
 import { classState, courseTab, timeAgo } from "@/lib/student-rules";
-import heroImage from "@/assets/student-hero-3d.webp";
 import { fmtTime, sq, type ContinueItem } from "@/lib/study.functions";
-import supportImage from "@/assets/student-support-3d.webp";
 import { StudentShell } from "./StudentShell";
 import { Markdown } from "@/components/site/Markdown";
 import { formatBdt } from "@/lib/format";
@@ -44,8 +42,7 @@ function Dashboard({name,courses,certs,continuing,resume}:{name:string;courses:a
  return <div className="grid gap-5 min-[1360px]:grid-cols-[minmax(0,1fr)_368px]">
   <div className="min-w-0 space-y-5">
    <section className="st-hero relative min-h-[258px] xl:h-[258px] overflow-hidden">
-    <img src={heroImage} alt="Student celebrating progress on a laptop" width={1280} height={640} className="absolute inset-y-0 right-0 h-full w-full object-cover object-[78%_center] opacity-50 sm:w-[68%] sm:opacity-100 [mask-image:linear-gradient(90deg,transparent,black_30%)]" />
-    <div className="absolute right-5 top-12 hidden rounded-2xl border border-primary/40 bg-background/40 px-5 py-3 text-xl font-semibold leading-tight shadow-glow backdrop-blur-md md:block"><span className="text-primary">“</span>Learn<br />Build<br />Grow<span className="text-primary">”</span></div>
+    <GraduationCap aria-hidden className="absolute -bottom-6 right-6 hidden h-44 w-44 text-primary/20 md:block" strokeWidth={1.2} />
     <div className="relative max-w-[440px] px-6 py-8 sm:px-10 sm:py-9"><p className="text-2xl font-light text-foreground/85 sm:text-[26px]">Welcome back,</p><h1 className="mt-1 break-words text-3xl font-bold leading-tight sm:text-[38px]">{name}!</h1><p className="st-bangla mt-3 text-base leading-relaxed text-foreground/90 sm:text-[17px]">নতুন কিছু শিখুন, নিজের স্কিল বাড়ান<br />আর এগিয়ে নিন আপনার Future.</p><Button asChild className="mt-5 h-11 rounded-xl bg-gradient-cta px-5 text-sm font-semibold">{continuing?<Link to="/learn/$slug" params={{slug:continuing.course.slug}} search={lessonSearch}>Continue Learning<ArrowRight /></Link>:<Link to="/courses">Explore courses<ArrowRight /></Link>}</Button></div>
    </section>
    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[{t:"Enrolled Courses",v:courses.length,i:BookOpen},{t:"Completed Lessons",v:doneLessons,i:Play},{t:"Completed Courses",v:doneCourses,i:GraduationCap},{t:"Certificates",v:certs,i:Award}].map(x=><div key={x.t} className="st-card flex min-w-0 items-center gap-3 px-3.5 py-5"><span className="st-tile h-11 w-11 shrink-0"><x.i className="h-5 w-5" /></span><div className="min-w-0"><p className="text-2xl font-bold tabular-nums">{x.v}</p><p className="text-xs leading-tight text-muted-foreground sm:text-[13px]">{x.t}</p></div></div>)}</div>
@@ -58,7 +55,7 @@ function Dashboard({name,courses,certs,continuing,resume}:{name:string;courses:a
   <aside className="grid min-w-0 content-start gap-5 md:max-[1359px]:grid-cols-2">
    <section className="st-warm relative min-h-[126px] overflow-hidden p-5"><div className="relative z-10 flex max-w-[78%] gap-4"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-foreground/30 bg-background/20"><Flame className="h-7 w-7" /></span><div>{doneLessons>0?<><p className="text-lg font-bold">You're doing great!</p><p className="mt-1 text-sm text-foreground/80">Keep learning and make consistent progress.</p></>:<><p className="text-lg font-bold">Start your first lesson</p><p className="mt-1 text-sm text-foreground/80">Every big skill begins with one step.</p></>}</div></div><div aria-hidden className="absolute bottom-0 right-4 flex items-end gap-1.5">{[22,34,48,66,84].map(h=><span key={h} className="w-4 rounded-t-sm bg-gradient-to-t from-primary/40 to-primary" style={{height:h}} />)}</div><TrendingUp aria-hidden className="absolute right-3 top-3 h-12 w-12 text-foreground/80" /></section>
    <section className="st-card p-5"><SectionTitle title="Upcoming Live Classes" to="/dashboard/live-classes" /><LiveClasses compact /></section>
-   <section className="st-warm relative min-h-[150px] overflow-hidden p-5"><div className="relative z-10 max-w-[66%]"><h2 className="text-lg font-bold">Support</h2><p className="mt-2 text-sm text-foreground/80">Get help from our support team</p><Button asChild className="mt-4 h-11 rounded-xl bg-gradient-cta px-4 text-[13px] font-semibold"><Link to="/support">Create Support Request<ArrowRight /></Link></Button></div><img src={supportImage} alt="" width={816} height={816} loading="lazy" className="absolute -bottom-2 -right-4 h-[150px] w-auto" /></section>
+   <section className="st-warm st-cool relative min-h-[150px] overflow-hidden p-5"><div className="relative z-10 max-w-[66%]"><h2 className="text-lg font-bold">Support</h2><p className="mt-2 text-sm text-foreground/80">Get help from our support team</p><Button asChild className="mt-4 h-11 rounded-xl bg-gradient-cta px-4 text-[13px] font-semibold"><Link to="/support">Create Support Request<ArrowRight /></Link></Button></div><Headphones aria-hidden className="absolute -bottom-3 -right-2 h-24 w-24 text-chart-3/25" strokeWidth={1.4} /></section>
    <section className="st-card p-5"><SectionTitle title="Recent Activity" to="/dashboard/activity" /><Activity compact /></section>
   </aside>
  </div>;
