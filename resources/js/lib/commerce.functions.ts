@@ -40,7 +40,7 @@ export const deleteCoupon = (couponId: string) => rpc<{ ok: true; deactivated?: 
 export const adminBundles = () => rpc<{ bundles: Bundle[]; courses: { id: string; title: string; price: number }[] }>(id("adminBundles"));
 export const saveBundle = (d: Partial<Bundle> & { course_ids: string[] }) => rpc<{ id: string }>(id("saveBundle"), d);
 export const deleteBundle = (bundleId: string) => rpc<{ ok: true; archived?: boolean }>(id("deleteBundle"), { id: bundleId });
-export const adminReviews = (status: string) => rpc<{ reviews: AdminReview[]; counts: Record<"pending" | "published" | "hidden", number>; auto_publish: boolean }>(id("adminReviews"), { status });
+export const adminReviews = (status: string, courseId?: string) => rpc<{ reviews: AdminReview[]; counts: Record<"pending" | "published" | "hidden", number>; auto_publish: boolean }>(id("adminReviews"), { status, courseId });
 export const moderateReview = (d: { id?: string; status?: string; reply?: string; delete?: boolean; setting?: "auto_publish"; value?: boolean }) => rpc<{ ok: true }>(id("moderateReview"), d);
 export const abandonedOverview = () => rpc<AbandonedOverview>(id("abandonedOverview"));
 export const saveAbandonedSettings = (d: AbandonedSettings) => rpc<{ ok: true }>(id("saveAbandonedSettings"), d);
@@ -52,6 +52,6 @@ export const cq2 = {
   myReview: (courseId: string) => queryOptions({ queryKey: ["me", "review", courseId], queryFn: () => myReview(courseId) }),
   adminCoupons: () => queryOptions({ queryKey: ["admin", "coupons"], queryFn: adminCoupons }),
   adminBundles: () => queryOptions({ queryKey: ["admin", "bundles"], queryFn: adminBundles }),
-  adminReviews: (status: string) => queryOptions({ queryKey: ["admin", "reviews", status], queryFn: () => adminReviews(status) }),
+  adminReviews: (status: string, courseId?: string) => queryOptions({ queryKey: ["admin", "reviews", status, courseId ?? "all"], queryFn: () => adminReviews(status, courseId) }),
   abandoned: () => queryOptions({ queryKey: ["admin", "abandoned"], queryFn: abandonedOverview }),
 };

@@ -325,8 +325,8 @@ class CommerceHandlers
         self::need($c, 'courses.update');
         $status = in_array($d['status'] ?? 'pending', ['pending', 'published', 'hidden', 'all'], true) ? ($d['status'] ?? 'pending') : 'pending';
         $rows = DB::table('course_reviews as r')->join('profiles as p', 'p.id', '=', 'r.user_id')->join('courses as c', 'c.id', '=', 'r.course_id')
-            ->when($status !== 'all', fn ($q) => $q->where('r.status', $status))->orderByDesc('r.created_at')->limit(200)
-            ->get(['r.id', 'r.rating', 'r.body', 'r.status', 'r.reply', 'r.created_at', 'p.full_name', 'p.email', 'c.title as course_title', 'c.slug as course_slug']);
+            ->when($status !== 'all', fn ($q) => $q->where('r.status', $status))->when(! empty($d['courseId']) && is_string($d['courseId']), fn ($q) => $q->where('r.course_id', $d['courseId']))->orderByDesc('r.created_at')->limit(200)
+            ->get(['r.id', 'r.course_id', 'r.rating', 'r.body', 'r.status', 'r.reply', 'r.created_at', 'p.full_name', 'p.email', 'c.title as course_title', 'c.slug as course_slug']);
         $counts = DB::table('course_reviews')->selectRaw('status, count(*) n')->groupBy('status')->pluck('n', 'status');
         $cfg = json_decode((string) DB::table('app_settings')->where('section', 'reviews')->value('config'), true) ?: [];
         return ['reviews' => $rows->all(), 'counts' => ['pending' => (int) ($counts['pending'] ?? 0), 'published' => (int) ($counts['published'] ?? 0), 'hidden' => (int) ($counts['hidden'] ?? 0)],

@@ -35,7 +35,7 @@ function SupportAdmin() {
   const read = useServerFn(markSupportRead);
   useSupportRealtime();
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1440px] space-y-6">
       <h1 className="text-2xl font-bold">Support tickets</h1>
       <div className="flex items-center gap-3"><Switch id="chat-availability" checked={available} onCheckedChange={async value => { try { await presence({ data: { available: value } }); setAvailable(value); } catch { toast.error('Availability not saved'); } }} /><Label htmlFor="chat-availability">Available for live chat</Label></div>
       <div className="flex flex-wrap items-center gap-4">
@@ -50,7 +50,7 @@ function SupportAdmin() {
         <div className="flex items-center gap-2"><Switch id="mine" checked={mine} onCheckedChange={setMine} /><Label htmlFor="mine">Assigned to me</Label></div>
       </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <div className="divide-y divide-border rounded-lg border border-border bg-card">
+        <div className="v5-card divide-y divide-border">
           {list.isLoading && <p className="p-4 text-sm text-muted-foreground">Loading…</p>}
           {list.data?.length === 0 && <p className="p-4 text-sm text-muted-foreground">No tickets here.</p>}
           {list.data?.map((t) => (
